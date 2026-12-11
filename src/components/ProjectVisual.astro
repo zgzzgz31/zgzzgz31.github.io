@@ -1,0 +1,693 @@
+---
+interface Props {
+  visualKey: string;
+  compact?: boolean;
+}
+
+const { visualKey, compact = false } = Astro.props;
+---
+
+<div class:list={['pv-stage', `pv-stage--${visualKey}`, { 'pv-stage--compact': compact }]}>
+  {visualKey === 'rag-agent' && (
+    <div class="pv-canvas pv-canvas--clay">
+      <div class="pv-grid-dots"></div>
+      <svg class="pv-connectors" viewBox="0 0 560 320" fill="none" aria-hidden="true">
+        <path d="M175 110 C235 110, 240 184, 300 184" stroke="#1c1c1a" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="5 5"/>
+        <path d="M295 104 C355 104, 370 154, 415 154" stroke="#b85d3b" stroke-width="2"/>
+        <circle cx="175" cy="110" r="4" fill="#1c1c1a"/>
+        <circle cx="300" cy="184" r="4" fill="#3d6d99"/>
+      </svg>
+      <div class="pv-node pv-node--light" style="left: 6%; top: 16%; transform: rotate(-1.5deg);">
+        <span class="pv-tag" style="background: #f3e6df; color: #5e2a17;">WORKFLOW 8→6</span>
+        <strong>LangGraph 意图路由</strong>
+        <p>必经查单与政策检索由确定性图节点调度。</p>
+      </div>
+      <div class="pv-node pv-node--clay" style="left: 52%; top: 14%; transform: rotate(1.8deg);">
+        <span class="pv-tag" style="background: rgba(255,255,255,0.22); color: #fff;">RECALL@5 95.3%</span>
+        <strong>BGE-M3 + BM25 + RRF</strong>
+        <p>混合召回后经 Reranker 精排注入上下文。</p>
+      </div>
+      <div class="pv-node pv-node--dark" style="left: 34%; top: 53%; transform: rotate(-1deg);">
+        <span class="pv-tag" style="background: #ebe9f4; color: #383361;">CONFIDENCE GATE</span>
+        <strong>两级幻觉门控 · 拒答 100%</strong>
+        <div class="pv-bars">
+          <span style="width: 86%;"></span>
+          <span style="width: 68%;"></span>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {visualKey === 'voice-control' && (
+    <div class="pv-canvas pv-canvas--blue">
+      <div class="pv-voice-shell">
+        <div class="pv-voice-head">
+          <span class="mono-label">16kHz WS STREAM · SILERO-VAD</span>
+          <span class="pv-badge-verify">声纹校验 PASS</span>
+        </div>
+        <div class="pv-wave-row" aria-hidden="true">
+          <span style="height:14px;"></span><span style="height:26px;"></span><span style="height:18px;"></span>
+          <span style="height:34px;"></span><span style="height:22px;"></span><span style="height:38px;"></span>
+          <span style="height:28px;"></span><span style="height:16px;"></span><span style="height:30px;"></span>
+          <span style="height:20px;"></span><span style="height:32px;"></span><span style="height:14px;"></span>
+        </div>
+        <div class="pv-voice-cards">
+          <div class="pv-vc-item">
+            <span class="mono-label">ECAPA-TDNN + TOKEN</span>
+            <strong>98%+ 误触发拦截</strong>
+          </div>
+          <div class="pv-vc-item">
+            <span class="mono-label">LORA · JSON ACTION</span>
+            <strong>99%+ 指令合法率</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {visualKey === 'eval-bench' && (
+    <div class="pv-canvas pv-canvas--purple">
+      <div class="pv-bench-card">
+        <div class="pv-bench-top">
+          <span class="pv-dot-group"><i></i><i></i><i></i></span>
+          <span class="mono-label">5-bucket-eval.jsonl</span>
+          <span class="pv-badge-pass">ONNX · F1 96%+</span>
+        </div>
+        <div class="pv-bench-rows">
+          <div class="pv-bench-row">
+            <span class="pv-step-pill" style="background:#ebe9f4;color:#383361;">STAGE 01</span>
+            <span>混合召回与 MRR 基准</span>
+            <span class="mono-label">Recall 98%</span>
+          </div>
+          <div class="pv-bench-row">
+            <span class="pv-step-pill" style="background:#dce6f0;color:#223b54;">STAGE 02</span>
+            <span>置信度闸门拒答边界</span>
+            <span class="mono-label">误放 0%</span>
+          </div>
+          <div class="pv-bench-row">
+            <span class="pv-step-pill" style="background:#efe7cc;color:#57491d;">STAGE 03</span>
+            <span>RoBERTa 知识缺口归因</span>
+            <span class="mono-label">17 类分布</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {(visualKey === 'jing-web' || visualKey === 'squircle-motion') && (
+    <div class="pv-canvas pv-canvas--sand">
+      <div class="pv-squircle-grid">
+        <div class="pv-sq-tile pv-sq-tile--a">
+          <span>brand</span>
+          <strong>静 · JING.</strong>
+        </div>
+        <div class="pv-sq-tile pv-sq-tile--b">
+          <span>surface</span>
+          <strong>#f6f5f0</strong>
+        </div>
+        <div class="pv-sq-tile pv-sq-tile--c">
+          <span>motion</span>
+          <strong>0.28s hop</strong>
+        </div>
+        <div class="pv-sq-tile pv-sq-tile--d">
+          <span>runtime</span>
+          <strong>Zero-JS</strong>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {visualKey === 'local-first' && (
+    <div class="pv-canvas pv-canvas--sand">
+      <div class="pv-rss-stack">
+        <div class="pv-rss-card pv-rss-card--back"></div>
+        <div class="pv-rss-card pv-rss-card--front">
+          <div class="pv-rss-head">
+            <span class="pv-rss-dot"></span>
+            <span class="mono-label">LOCAL-FIRST · HLC SYNC</span>
+          </div>
+          <strong>IndexedDB + OPFS 增量同步</strong>
+          <p>操作日志分片持久化 · 断网可编辑 · 混合逻辑时钟合并</p>
+          <div class="pv-rss-pills">
+            <span>CRDT</span>
+            <span>HLC</span>
+            <span>OPFS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {(visualKey === 'agentic-canvas' || visualKey === 'astro-content') && (
+    <div class="pv-canvas pv-canvas--editorial">
+      <div class="pv-editorial-sheet">
+        <div class="pv-editorial-bar">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="pv-editorial-grid">
+          <div class="pv-ed-box pv-ed-box--accent">
+            <span class="mono-label">{visualKey === 'agentic-canvas' ? 'WORKFLOW' : 'CONTENT LAYER'}</span>
+            <strong>{visualKey === 'agentic-canvas' ? 'State Machine + UI' : 'Zero-JS Islands'}</strong>
+          </div>
+          <div class="pv-ed-lines">
+            <span></span>
+            <span></span>
+            <span style="width: 72%;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+<style>
+  .pv-stage {
+    --pv-bg: #eceae2;
+    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #f6f5f0, #e6e3da);
+    --pv-clay-bg: radial-gradient(circle at 20% 20%, #f6f1ec, #e8dfd7);
+    --pv-purple-bg: radial-gradient(circle at 80% 20%, #eeecf6, #e1deec);
+    --pv-blue-bg: radial-gradient(circle at 25% 25%, #ebf1f6, #dce5ee);
+    --pv-sand-bg: radial-gradient(circle at 75% 25%, #f6f2e4, #e9e2ce);
+    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #fcfbf8, #e9e6de);
+    --pv-dots: rgba(28, 28, 26, 0.13);
+    --pv-connector: rgba(28, 28, 26, 0.45);
+    --pv-connector-dot: #1c1c1a;
+    --pv-card-bg: #fcfbf8;
+    --pv-card-border: rgba(28, 28, 26, 0.12);
+    --pv-card-border-subtle: rgba(28, 28, 26, 0.08);
+    --pv-card-ink: #1c1c1a;
+    --pv-card-muted: #5c5a54;
+    --pv-sub-bg: #f6f5f0;
+    --pv-wave-bg: #efede7;
+    --pv-wave-bar: #3d6d99;
+    --pv-pill-bg: #e9e6de;
+    --pv-pill-ink: #1c1c1a;
+    --pv-ed-bar-bg: #e9e6de;
+    --pv-ed-bar-dot: rgba(28, 28, 26, 0.22);
+    --pv-ed-line: #e9e6de;
+    --pv-rss-back: #efe7cc;
+    --pv-rss-back-border: rgba(178, 147, 73, 0.25);
+    --pv-badge-verify-bg: #dce6f0;
+    --pv-badge-verify-ink: #223b54;
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--pv-bg);
+    color: var(--pv-card-ink);
+  }
+
+  .pv-stage--compact {
+    min-height: 176px;
+  }
+
+  .pv-canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--pv-canvas-bg);
+  }
+
+  .pv-canvas--clay {
+    background: var(--pv-clay-bg);
+  }
+
+  .pv-canvas--purple {
+    background: var(--pv-purple-bg);
+  }
+
+  .pv-canvas--blue {
+    background: var(--pv-blue-bg);
+  }
+
+  .pv-canvas--sand {
+    background: var(--pv-sand-bg);
+  }
+
+  .pv-canvas--editorial {
+    background: var(--pv-editorial-bg);
+  }
+
+  .pv-grid-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--pv-dots) 1px, transparent 1px);
+    background-size: 18px 18px;
+    pointer-events: none;
+  }
+
+  .pv-connectors {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pv-connectors path[stroke='#1c1c1a'] {
+    stroke: var(--pv-connector);
+  }
+
+  .pv-connectors circle[fill='#1c1c1a'] {
+    fill: var(--pv-connector-dot);
+  }
+
+  .pv-node {
+    position: absolute;
+    width: 44%;
+    min-width: 145px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-sticky);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .pv-node strong {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+  }
+
+  .pv-node p {
+    margin: 4px 0 0;
+    opacity: 0.86;
+    font-size: 0.72rem;
+  }
+
+  .pv-node--light {
+    background: var(--pv-card-bg);
+    border: 1px solid var(--pv-card-border);
+    color: var(--pv-card-ink);
+  }
+
+  .pv-node--clay {
+    background: #8f472d;
+    color: #f6f5f0;
+  }
+
+  .pv-node--dark {
+    background: #1c1c1a;
+    color: #f4f2ec;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .pv-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+  }
+
+  .pv-bars {
+    display: grid;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .pv-bars span {
+    display: block;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* VoiceGuard card */
+  .pv-voice-shell {
+    width: 92%;
+    background: var(--pv-card-bg);
+    border: 1px solid var(--pv-card-border);
+    color: var(--pv-card-ink);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: 14px;
+  }
+
+  .pv-voice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--pv-card-muted);
+  }
+
+  .pv-badge-verify {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--pv-badge-verify-bg);
+    color: var(--pv-badge-verify-ink);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+
+  .pv-wave-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--pv-wave-bg);
+  }
+
+  .pv-wave-row span {
+    flex: 1;
+    border-radius: 99px;
+    background: var(--pv-wave-bar);
+    opacity: 0.78;
+  }
+
+  .pv-voice-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .pv-vc-item {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--pv-sub-bg);
+    border: 1px solid var(--pv-card-border-subtle);
+    color: var(--pv-card-ink);
+  }
+
+  .pv-vc-item span {
+    display: block;
+    font-size: 0.62rem;
+    color: var(--pv-card-muted);
+    margin-bottom: 3px;
+  }
+
+  .pv-vc-item strong {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+  }
+
+  /* EvalFlywheel card */
+  .pv-bench-card {
+    width: 92%;
+    background: #161614;
+    color: #f4f2ec;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow-pop);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .pv-bench-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #c4c0b6;
+  }
+
+  .pv-dot-group {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .pv-dot-group i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    display: block;
+  }
+
+  .pv-badge-pass {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(142, 134, 204, 0.22);
+    color: #d8d4f0;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+
+  .pv-bench-rows {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .pv-bench-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.78rem;
+  }
+
+  .pv-step-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+  }
+
+  /* Squircle / JING Grid */
+  .pv-squircle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 88%;
+  }
+
+  .pv-sq-tile {
+    padding: 14px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-sticky);
+  }
+
+  .pv-sq-tile span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    opacity: 0.78;
+  }
+
+  .pv-sq-tile strong {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+  }
+
+  .pv-sq-tile--a { background: #1c1c1a; color: #f4f2ec; border: 1px solid var(--pv-card-border); transform: rotate(-1.4deg); }
+  .pv-sq-tile--b { background: #ebe9f4; color: #383361; border: 1px solid rgba(56, 51, 97, 0.14); transform: rotate(1.4deg); }
+  .pv-sq-tile--c { background: #dce6f0; color: #223b54; border: 1px solid rgba(34, 59, 84, 0.14); transform: rotate(1deg); }
+  .pv-sq-tile--d { background: var(--pv-card-bg); color: var(--pv-card-ink); border: 1px solid var(--pv-card-border); transform: rotate(-1deg); }
+
+  /* Local-first Stack */
+  .pv-rss-stack {
+    position: relative;
+    width: 86%;
+    max-width: 340px;
+  }
+
+  .pv-rss-card {
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .pv-rss-card--back {
+    position: absolute;
+    inset: 6px -6px -6px 6px;
+    background: var(--pv-rss-back);
+    border: 1px solid var(--pv-rss-back-border);
+    transform: rotate(2deg);
+  }
+
+  .pv-rss-card--front {
+    position: relative;
+    background: var(--pv-card-bg);
+    border: 1px solid var(--pv-card-border);
+    color: var(--pv-card-ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  .pv-rss-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--pv-card-muted);
+    margin-bottom: 8px;
+  }
+
+  .pv-rss-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-orange);
+  }
+
+  .pv-rss-card--front strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+
+  .pv-rss-card--front p {
+    margin: 6px 0 12px;
+    font-size: 0.78rem;
+    color: var(--pv-card-muted);
+  }
+
+  .pv-rss-pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  .pv-rss-pills span {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--pv-pill-bg);
+    color: var(--pv-pill-ink);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+
+  /* Editorial sheet */
+  .pv-editorial-sheet {
+    width: 88%;
+    background: var(--pv-card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--pv-card-border);
+    color: var(--pv-card-ink);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .pv-editorial-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--pv-ed-bar-bg);
+    border-bottom: 1px solid var(--pv-card-border-subtle);
+  }
+
+  .pv-editorial-bar span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pv-ed-bar-dot);
+  }
+
+  .pv-editorial-grid {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .pv-ed-box--accent {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #1c1c1a;
+    color: #f4f2ec;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: grid;
+    gap: 4px;
+  }
+
+  .pv-ed-lines {
+    display: grid;
+    gap: 7px;
+  }
+
+  .pv-ed-lines span {
+    display: block;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--pv-ed-line);
+  }
+
+  @media (max-width: 640px) {
+    .pv-node {
+      width: 58%;
+    }
+  }
+
+  /* Auto-follow Global Dark Mode + Per-Card Stage Dark Override */
+  :global(html[data-theme='dark']) .pv-stage,
+  :global([data-stage-theme='dark']) .pv-stage {
+    --pv-bg: #141413;
+    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #1c1c1a, #111110);
+    --pv-clay-bg: radial-gradient(circle at 20% 20%, #241c18, #12100f);
+    --pv-purple-bg: radial-gradient(circle at 80% 20%, #211f2d, #121118);
+    --pv-blue-bg: radial-gradient(circle at 25% 25%, #16202a, #0f1318);
+    --pv-sand-bg: radial-gradient(circle at 75% 25%, #232017, #14130e);
+    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #1f1f1d, #131311);
+    --pv-dots: rgba(255, 255, 255, 0.12);
+    --pv-connector: rgba(244, 242, 236, 0.42);
+    --pv-connector-dot: #d2cfc7;
+    --pv-card-bg: #1c1c1a;
+    --pv-card-border: rgba(255, 255, 255, 0.12);
+    --pv-card-border-subtle: rgba(255, 255, 255, 0.08);
+    --pv-card-ink: #f4f2ec;
+    --pv-card-muted: #b8b4aa;
+    --pv-sub-bg: #252522;
+    --pv-wave-bg: #242527;
+    --pv-wave-bar: #6c98c2;
+    --pv-pill-bg: #2a2926;
+    --pv-pill-ink: #f4f2ec;
+    --pv-ed-bar-bg: #252522;
+    --pv-ed-bar-dot: rgba(255, 255, 255, 0.24);
+    --pv-ed-line: #2a2926;
+    --pv-rss-back: #272419;
+    --pv-rss-back-border: rgba(196, 168, 96, 0.3);
+    --pv-badge-verify-bg: rgba(108, 152, 194, 0.22);
+    --pv-badge-verify-ink: #dce8f4;
+  }
+
+  /* Allow individual card to force Light Stage even when global theme is dark */
+  :global(html[data-theme='dark']) :global([data-stage-theme='light']) .pv-stage {
+    --pv-bg: #eceae2;
+    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #f6f5f0, #e6e3da);
+    --pv-clay-bg: radial-gradient(circle at 20% 20%, #f6f1ec, #e8dfd7);
+    --pv-purple-bg: radial-gradient(circle at 80% 20%, #eeecf6, #e1deec);
+    --pv-blue-bg: radial-gradient(circle at 25% 25%, #ebf1f6, #dce5ee);
+    --pv-sand-bg: radial-gradient(circle at 75% 25%, #f6f2e4, #e9e2ce);
+    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #fcfbf8, #e9e6de);
+    --pv-dots: rgba(28, 28, 26, 0.13);
+    --pv-connector: rgba(28, 28, 26, 0.45);
+    --pv-connector-dot: #1c1c1a;
+    --pv-card-bg: #fcfbf8;
+    --pv-card-border: rgba(28, 28, 26, 0.12);
+    --pv-card-border-subtle: rgba(28, 28, 26, 0.08);
+    --pv-card-ink: #1c1c1a;
+    --pv-card-muted: #5c5a54;
+    --pv-sub-bg: #f6f5f0;
+    --pv-wave-bg: #efede7;
+    --pv-wave-bar: #3d6d99;
+    --pv-pill-bg: #e9e6de;
+    --pv-pill-ink: #1c1c1a;
+    --pv-ed-bar-bg: #e9e6de;
+    --pv-ed-bar-dot: rgba(28, 28, 26, 0.22);
+    --pv-ed-line: #e9e6de;
+    --pv-rss-back: #efe7cc;
+    --pv-rss-back-border: rgba(178, 147, 73, 0.25);
+    --pv-badge-verify-bg: #dce6f0;
+    --pv-badge-verify-ink: #223b54;
+  }
+</style>

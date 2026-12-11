@@ -1,0 +1,389 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectVisual from '@/components/ProjectVisual.astro';
+import { siteMeta } from '@/data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['全部', ...Array.from(new Set(projects.map((p) => p.data.category)))];
+const categoryCounts = new Map<string, number>();
+categoryCounts.set('全部', projects.length);
+projects.forEach((p) => categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1));
+
+const leadProject = projects[0];
+const otherProjects = projects.slice(1);
+---
+
+<BaseLayout title={`项目作品 · ${siteMeta.brand}`} description="可控 Agent、混合 RAG 检索、流式语音交互与轻量 Web 作品合集。">
+  <section class="page-head frame">
+    <span class="pill pill-orange">PROJECTS &amp; EXPERIMENTS · 共 {projects.length} 个作品</span>
+    <h1 class="display-lg" style="margin-top: 14px;">造物目录与工程拆解。</h1>
+    <p class="text-muted page-sub">
+      这里陈列围绕 Agent 工作流、混合 RAG 检索、语音鉴权与极简 Web 构建的实战项目。点击任意卡片查看架构思路与取舍。
+    </p>
+
+    <div class="proj-filter-row" role="tablist" aria-label="项目分类筛选">
+      {categories.map((cat, idx) => (
+        <button type="button" class:list={['proj-filter-btn', { 'is-active': idx === 0 }]} data-proj-cat={cat}>
+          <span>{cat}</span>
+          <span class="proj-cat-count tabular-nums">{categoryCounts.get(cat) ?? 0}</span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-wide reveal" style="padding-bottom: 88px;">
+    <div class="proj-grid" id="projGrid">
+      {leadProject && (
+        <article
+          class="proj-card proj-card--wide selection-frame squircle hop group"
+          data-proj-item-cat={leadProject.data.category}
+        >
+          <span class="selection-handle tl"></span>
+          <span class="selection-handle tr"></span>
+          <span class="selection-handle bl"></span>
+          <span class="selection-handle br"></span>
+          <span class="proj-dim-pill mono-label" aria-hidden="true">FEATURED CASE · 核心项目</span>
+
+          <div class="proj-card__visual proj-visual-stage" data-stage-theme="light">
+            <button
+              type="button"
+              class="proj-stage-toggle"
+              id="projLeadStageToggle"
+              aria-label="切换项目封面明暗舞台"
+              title="切换预览舞台明暗主题"
+            >
+              <svg class="icon-moon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+              <svg class="icon-sun" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <a href={`/projects/${leadProject.id}`} aria-label={`查看 ${leadProject.data.title} 拆解`}>
+              <ProjectVisual visualKey={leadProject.data.visualKey} />
+            </a>
+          </div>
+
+          <div class="proj-card__body">
+            <div class="proj-card__top">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="mono-label proj-idx tabular-nums">01</span>
+                <span class:list={['pill', `pill-${leadProject.data.accent}`]}>{leadProject.data.category}</span>
+                <span class="pill">{leadProject.data.status}</span>
+              </div>
+              <span class="mono-label text-muted">{leadProject.data.year}</span>
+            </div>
+
+            <h2>
+              <a href={`/projects/${leadProject.id}`} class="wavy-link">{leadProject.data.title}</a>
+            </h2>
+            <p class="proj-card__sub">{leadProject.data.subtitle}</p>
+            <p class="proj-card__desc">{leadProject.data.description}</p>
+
+            <div class="proj-card__metrics">
+              {leadProject.data.metrics.map((m) => (
+                <div>
+                  <strong class="tabular-nums">{m.value}</strong>
+                  <span>{m.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div class="proj-card__stack">
+              {leadProject.data.stack.map((tech) => (
+                <span class="pill pill-outline">{tech}</span>
+              ))}
+            </div>
+
+            <div class="proj-card__actions">
+              <a href={`/projects/${leadProject.id}`} class="btn btn-black btn-sm squircle">阅读项目拆解 ↗</a>
+              {leadProject.data.repoUrl && (
+                <a href={leadProject.data.repoUrl} target="_blank" rel="noreferrer" class="btn btn-stone btn-sm squircle">
+                  GitHub 源码
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      )}
+
+      {otherProjects.map((proj, idx) => (
+        <a
+          href={`/projects/${proj.id}`}
+          class="proj-card squircle hop group"
+          data-proj-item-cat={proj.data.category}
+        >
+          <div class="proj-card__visual">
+            <ProjectVisual visualKey={proj.data.visualKey} compact />
+          </div>
+
+          <div class="proj-card__body">
+            <div class="proj-card__top">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="mono-label proj-idx tabular-nums">0{idx + 2}</span>
+                <span class:list={['pill', `pill-${proj.data.accent}`]}>{proj.data.category}</span>
+                <span class="pill">{proj.data.status}</span>
+              </div>
+              <span class="mono-label text-muted">{proj.data.year}</span>
+            </div>
+
+            <h2 class="wavy-link">{proj.data.title}</h2>
+            <p class="proj-card__sub">{proj.data.subtitle}</p>
+            <p class="proj-card__desc">{proj.data.description}</p>
+
+            <div class="proj-card__metrics">
+              {proj.data.metrics.map((m) => (
+                <div>
+                  <strong class="tabular-nums">{m.value}</strong>
+                  <span>{m.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div class="proj-card__stack">
+              {proj.data.stack.map((tech) => (
+                <span class="pill pill-outline">{tech}</span>
+              ))}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-proj-cat]');
+  const cards = document.querySelectorAll<HTMLElement>('#projGrid [data-proj-item-cat]');
+  const leadToggle = document.getElementById('projLeadStageToggle');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.projCat ?? '全部';
+      btns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      cards.forEach((c) => {
+        c.hidden = !(cat === '全部' || c.dataset.projItemCat === cat);
+      });
+    });
+  });
+
+  leadToggle?.addEventListener('click', () => {
+    const stage = leadToggle.closest<HTMLElement>('[data-stage-theme]');
+    if (!stage) return;
+    stage.dataset.stageTheme = stage.dataset.stageTheme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+
+<style>
+  .page-head {
+    padding: 52px 0 36px;
+    text-align: center;
+  }
+
+  .page-sub {
+    max-width: 600px;
+    margin: 14px auto 26px;
+    font-size: 1.02rem;
+  }
+
+  .proj-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .proj-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-card);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: all 0.2s ease;
+  }
+
+  .proj-cat-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.65;
+  }
+
+  .proj-filter-btn:hover,
+  .proj-filter-btn.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .proj-card {
+    position: relative;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .proj-card[hidden] {
+    display: none;
+  }
+
+  .proj-card--wide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    padding: 26px 26px 32px;
+    gap: 28px;
+    border: 2px solid var(--accent-selection);
+  }
+
+  .proj-dim-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -13px;
+    transform: translateX(-50%);
+    padding: 2px 10px;
+    border-radius: 6px;
+    background: var(--accent-selection);
+    color: var(--surface);
+    font-size: 0.66rem;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  .proj-visual-stage {
+    position: relative;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--surface-subtle);
+    transition: background-color 0.25s ease;
+  }
+
+  .proj-visual-stage[data-stage-theme='dark'] {
+    background: #141413;
+  }
+
+  .proj-stage-toggle {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 28, 26, 0.14);
+    background: rgba(255, 255, 255, 0.88);
+    color: #1c1c1a;
+    display: grid;
+    place-items: center;
+  }
+
+  .proj-stage-toggle .icon-sun {
+    display: none;
+  }
+
+  .proj-visual-stage[data-stage-theme='dark'] .proj-stage-toggle {
+    background: rgba(28, 28, 26, 0.9);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f4f2ec;
+  }
+
+  .proj-visual-stage[data-stage-theme='dark'] .proj-stage-toggle .icon-moon {
+    display: none;
+  }
+
+  .proj-visual-stage[data-stage-theme='dark'] .proj-stage-toggle .icon-sun {
+    display: block;
+  }
+
+  .proj-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .proj-idx {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .proj-card__body h2 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    margin: 0 0 4px;
+  }
+
+  .proj-card__sub {
+    margin: 0 0 8px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .proj-card__desc {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .proj-card__metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--hairline-subtle);
+    border-bottom: 1px solid var(--hairline-subtle);
+    margin-bottom: 14px;
+  }
+
+  .proj-card__metrics strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+  }
+
+  .proj-card__metrics span {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .proj-card__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .proj-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .proj-grid,
+    .proj-card--wide {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,486 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AskMeCard from '@/components/AskMeCard.astro';
+import {
+  siteMeta,
+  timeline,
+  aboutFocusTags,
+  aboutPhilosophy,
+  aboutCapabilities,
+} from '@/data/site';
+---
+
+<BaseLayout title={`关于我 · ${siteMeta.brand}`} description={`${siteMeta.author}的简介、思考方式、能力方向与联系方式。`}>
+  <!-- 1. Profile Hero Card -->
+  <section class="about-hero frame">
+    <div class="about-card selection-frame squircle">
+      <span class="selection-handle tl"></span>
+      <span class="selection-handle tr"></span>
+      <span class="selection-handle bl"></span>
+      <span class="selection-handle br"></span>
+      <span class="about-dim-pill mono-label" aria-hidden="true">ABOUT · {siteMeta.brandCn} · {siteMeta.handle}</span>
+
+      <div class="about-avatar-col">
+        <div class="about-avatar">{siteMeta.brandCn}</div>
+        <span class="pill pill-purple">{siteMeta.handle}</span>
+        <span class="mono-label text-muted">{siteMeta.location}</span>
+        <span class="about-status-chip mono-label">
+          <i class="ai-dot-pulse" aria-hidden="true"></i>
+          <span>硕士在读 · AI 应用工程</span>
+        </span>
+      </div>
+
+      <div class="about-intro-col">
+        <span class="pill pill-outline">ABOUT ME · 关于「{siteMeta.author}」</span>
+        <h1 class="display-lg" style="margin-top: 12px;">写代码，也安静造物。</h1>
+        <p class="about-role">{siteMeta.role}</p>
+        <p class="about-bio">
+          目前在西安读计算机技术硕士，日常大多时间在和 <strong>Python、可控 Agent 编排、RAG 混合检索与语音交互系统</strong> 打交道。相比于“把模型直接扔进聊天框”，我更着迷于如何用清晰的工程状态机、可量化评测与轻量化部署，让 AI 真正稳妥地落进真实场景。
+        </p>
+        <p class="about-bio">
+          技术之外，我也很偏爱瑞士极简排版与具有物理触感的 Web 界面。取名<strong>「静」</strong>，是希望在刷屏不断的社区节奏里，留下一块能够安静写字、复盘工程取舍、陈列自用工具的数字自留地。
+        </p>
+
+        <div class="about-focus-tags">
+          {aboutFocusTags.map((tag) => (
+            <span class="pill pill-stone">{tag}</span>
+          ))}
+        </div>
+
+        <div class="about-ctas">
+          <a href="#contact" class="btn btn-black squircle">发邮件聊聊 ↗</a>
+          <a href="/blog" class="btn btn-outline squircle">阅读技术文章</a>
+          <a href="/now" class="btn btn-stone squircle">本月近况 /Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 「为什么取名『静』」Editorial Philosophy Strip -->
+  <section class="section-pad container-wide reveal">
+    <div class="section-head-row">
+      <div>
+        <span class="pill pill-outline">PHILOSOPHY · 取名与原则</span>
+        <h2 class="display-md" style="margin-top: 12px;">为什么取名「静」。</h2>
+      </div>
+    </div>
+
+    <div class="philosophy-grid">
+      {aboutPhilosophy.map((item) => (
+        <article class="philosophy-card squircle hop">
+          <span class="mono-label phil-num">{item.num}</span>
+          <h3>{item.title}</h3>
+          <p>{item.detail}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. Interactive Digital Twin Q&A -->
+  <AskMeCard />
+
+  <!-- 4. Vertical Spine Timeline -->
+  <section class="section-pad container-medium reveal">
+    <span class="pill pill-outline">TRAJECTORY · 阶段轨迹</span>
+    <h2 class="display-md" style="margin: 12px 0 26px;">走过的工程与研究阶段。</h2>
+
+    <div class="timeline-spine">
+      {timeline.map((item) => (
+        <div class="timeline-item">
+          <span class="timeline-node" aria-hidden="true"></span>
+          <div class="timeline-card squircle hop">
+            <div class="timeline-top">
+              <span class="mono-label">{item.period}</span>
+              <span class="pill pill-yellow">{item.tag}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. 4-Pillar Capability Bento Grid -->
+  <section class="section-pad container-wide reveal">
+    <span class="pill pill-outline">CAPABILITIES · 能力方向</span>
+    <h2 class="display-md" style="margin: 12px 0 24px;">日常顺手的技术栈与实战领域。</h2>
+
+    <div class="cap-bento">
+      {aboutCapabilities.map((cap) => (
+        <article class="cap-tile squircle hop">
+          <div class="cap-tile__head">
+            <span class="cap-dot" style={`background:${cap.color};`}></span>
+            <h3>{cap.title}</h3>
+          </div>
+          <p>{cap.detail}</p>
+          <div class="cap-stack">
+            {cap.stack.map((tech) => (
+              <span class="pill pill-outline">{tech}</span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 6. Contact Section -->
+  <section class="section-pad container-medium reveal" id="contact">
+    <div class="contact-box bg-diamond-grid squircle">
+      <span class="pill pill-orange">CONTACT · 联系与交流</span>
+      <h2 class="display-md" style="margin: 14px 0 10px;">保持联系，欢迎写信交流。</h2>
+      <p class="text-muted" style="max-width: 520px; margin: 0 0 24px;">
+        无论是探讨 Agent 与 RAG 工程架构、语音交互实验、独立网页设计，还是单纯交换博客友链，都很欢迎来信。
+      </p>
+
+      <div class="contact-actions">
+        <button type="button" class="btn btn-black squircle" id="aboutCopyEmailBtn" data-email={siteMeta.email}>
+          复制邮箱：{siteMeta.email}
+        </button>
+        <a href={`mailto:${siteMeta.email}`} class="btn btn-outline squircle">直接发送邮件 ↗</a>
+      </div>
+
+      <div class="social-cards">
+        {siteMeta.socials.map((s) => (
+          <a
+            href={s.href}
+            target={s.href.startsWith('http') ? '_blank' : undefined}
+            rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
+            class="social-tile squircle hop"
+          >
+            <strong>{s.label}</strong>
+            <span class="mono-label text-muted">{s.handle}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('aboutCopyEmailBtn');
+  btn?.addEventListener('click', async () => {
+    const email = btn.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      const old = btn.textContent;
+      btn.textContent = `已复制 ${email} ✓`;
+      setTimeout(() => {
+        btn.textContent = old;
+      }, 2000);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+</script>
+
+<style>
+  .about-hero {
+    padding: 46px 0 26px;
+  }
+
+  .about-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 36px;
+    align-items: center;
+    padding: 36px 36px 40px;
+    border-radius: var(--radius-xl);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .about-dim-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -13px;
+    transform: translateX(-50%);
+    padding: 2px 10px;
+    border-radius: 6px;
+    background: var(--accent-selection);
+    color: var(--surface);
+    font-size: 0.66rem;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  .about-avatar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-stone);
+    text-align: center;
+  }
+
+  .about-avatar {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    border: 6px solid var(--accent-purple);
+    background: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+
+  .about-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-card);
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+  }
+
+  .about-status-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+
+  .about-role {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin: 10px 0 14px;
+  }
+
+  .about-bio {
+    font-size: 0.98rem;
+    color: var(--ink-muted);
+    line-height: 1.78;
+    margin: 0 0 14px;
+  }
+
+  .about-focus-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 18px 0 22px;
+  }
+
+  .about-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Philosophy Strip */
+  .section-head-row {
+    margin-bottom: 22px;
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .philosophy-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .phil-num {
+    display: inline-block;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: var(--surface-stone);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .philosophy-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    margin: 2px 0 0;
+  }
+
+  .philosophy-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+  }
+
+  /* Vertical Spine Timeline */
+  .timeline-spine {
+    position: relative;
+    display: grid;
+    gap: 18px;
+    padding-left: 26px;
+  }
+
+  .timeline-spine::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 12px;
+    bottom: 12px;
+    width: 1.5px;
+    background: var(--hairline-strong);
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-node {
+    position: absolute;
+    left: -25px;
+    top: 24px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--surface-card);
+    border: 3px solid var(--accent-purple);
+  }
+
+  .timeline-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .timeline-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .timeline-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    margin: 0 0 8px;
+  }
+
+  .timeline-card p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+
+  /* 4-Pillar Capability Bento */
+  .cap-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .cap-tile {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .cap-tile__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cap-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cap-tile__head h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  .cap-tile p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .cap-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline-subtle);
+  }
+
+  .contact-box {
+    padding: 40px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-vignette);
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .social-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .social-tile {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    display: grid;
+    gap: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .philosophy-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .about-card {
+      grid-template-columns: 1fr;
+      padding: 24px;
+    }
+    .cap-bento {
+      grid-template-columns: 1fr;
+    }
+    .social-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

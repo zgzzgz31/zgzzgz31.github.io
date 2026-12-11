@@ -1,0 +1,325 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectVisual from '@/components/ProjectVisual.astro';
+import { siteMeta } from '@/data/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length] ?? null,
+    },
+  }));
+}
+
+const { project, nextProject } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${project.data.title} · 项目拆解 · ${siteMeta.brand}`} description={project.data.description}>
+  <article class="proj-detail">
+    <header class="container-medium proj-detail-head">
+      <nav class="breadcrumbs mono-label text-muted" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/projects">项目</a>
+        <span>/</span>
+        <span>{project.data.title}</span>
+      </nav>
+
+      <div class="proj-detail-badges">
+        <span class:list={['pill', `pill-${project.data.accent}`]}>{project.data.category}</span>
+        <span class="pill">{project.data.status}</span>
+        <span class="mono-label text-muted">{project.data.year}</span>
+        <span class="mono-label text-muted proj-views-meta tabular-nums">
+          · 浏览 <strong data-visit-metric="page_pv">--</strong> 次
+        </span>
+      </div>
+
+      <h1 class="display-lg">{project.data.title}</h1>
+      <p class="proj-detail-sub">{project.data.subtitle}</p>
+      <p class="text-muted proj-detail-desc">{project.data.description}</p>
+
+      <div class="proj-detail-actions">
+        {project.data.demoUrl && (
+          <a href={project.data.demoUrl} target="_blank" rel="noreferrer" class="btn btn-black squircle">
+            <span>在线演示 / Demo</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {project.data.repoUrl && (
+          <a
+            href={project.data.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            class:list={['btn', project.data.demoUrl ? 'btn-outline' : 'btn-black', 'squircle']}
+          >
+            <span>GitHub 仓库</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <section class="container-wide proj-stage-wrap">
+      <div class="proj-stage-box selection-frame squircle" data-stage-theme="light">
+        <span class="selection-handle tl"></span>
+        <span class="selection-handle tr"></span>
+        <span class="selection-handle bl"></span>
+        <span class="selection-handle br"></span>
+
+        <button
+          type="button"
+          class="proj-detail-stage-btn"
+          id="projDetailStageToggle"
+          aria-label="切换项目预览舞台明暗主题"
+          title="切换明暗预览舞台"
+        >
+          <svg class="icon-moon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <ProjectVisual visualKey={project.data.visualKey} />
+
+        {project.data.stickyNote && (
+          <div class:list={['sticky-note', `sticky-note--${project.data.accent}`, 'proj-detail-sticky']}>
+            “{project.data.stickyNote}”
+          </div>
+        )}
+      </div>
+
+      <div class="proj-metrics-strip squircle">
+        {project.data.metrics.map((m) => (
+          <div class="proj-metric-cell">
+            <strong class="tabular-nums">{m.value}</strong>
+            <span>{m.label}</span>
+          </div>
+        ))}
+        <div class="proj-metric-cell">
+          <div class="proj-stack-list">
+            {project.data.stack.map((s) => (
+              <span class="pill pill-outline">{s}</span>
+            ))}
+          </div>
+          <span>核心技术栈</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container-medium">
+      <div class="proj-body-card squircle">
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      {nextProject && nextProject.id !== project.id && (
+        <a href={`/projects/${nextProject.id}`} class="next-proj squircle hop">
+          <div>
+            <span class="mono-label text-muted">NEXT PROJECT · 下一个项目</span>
+            <strong>{nextProject.data.title} — {nextProject.data.subtitle}</strong>
+          </div>
+          <span>查看拆解 ↗</span>
+        </a>
+      )}
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const detailStageToggle = document.getElementById('projDetailStageToggle');
+  detailStageToggle?.addEventListener('click', () => {
+    const box = detailStageToggle.closest<HTMLElement>('[data-stage-theme]');
+    if (!box) return;
+    box.dataset.stageTheme = box.dataset.stageTheme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+
+<style>
+  .proj-detail {
+    padding: 36px 0 84px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .proj-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .proj-views-meta strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .proj-detail-sub {
+    margin: 12px 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  .proj-detail-desc {
+    margin: 0 0 22px;
+    font-size: 1rem;
+  }
+
+  .proj-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .proj-stage-wrap {
+    margin-bottom: 32px;
+  }
+
+  .proj-stage-box {
+    position: relative;
+    padding: 12px;
+    border-radius: var(--radius-xl);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-card);
+    transition: background-color 0.25s ease;
+  }
+
+  .proj-stage-box[data-stage-theme='dark'] {
+    background: #141413;
+  }
+
+  .proj-detail-stage-btn {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    z-index: 6;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 28, 26, 0.14);
+    background: rgba(255, 255, 255, 0.88);
+    color: #1c1c1a;
+    display: grid;
+    place-items: center;
+  }
+
+  .proj-detail-stage-btn .icon-sun {
+    display: none;
+  }
+
+  .proj-stage-box[data-stage-theme='dark'] .proj-detail-stage-btn {
+    background: rgba(28, 28, 26, 0.9);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f4f2ec;
+  }
+
+  .proj-stage-box[data-stage-theme='dark'] .proj-detail-stage-btn .icon-moon {
+    display: none;
+  }
+
+  .proj-stage-box[data-stage-theme='dark'] .proj-detail-stage-btn .icon-sun {
+    display: block;
+  }
+
+  .proj-detail-sticky {
+    position: absolute;
+    right: 22px;
+    bottom: -16px;
+    max-width: 280px;
+    transform: rotate(2deg);
+    z-index: 4;
+  }
+
+  .proj-metrics-strip {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--surface-stone);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--hairline);
+  }
+
+  .proj-metric-cell strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .proj-metric-cell > span {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .proj-stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .proj-body-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 36px 40px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .next-proj {
+    margin-top: 28px;
+    padding: 22px 26px;
+    background: var(--ink);
+    color: var(--surface);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .next-proj .text-muted {
+    color: inherit;
+    opacity: 0.72;
+  }
+
+  .next-proj strong {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+
+  @media (max-width: 820px) {
+    .proj-metrics-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .proj-detail-sticky {
+      position: static;
+      margin-top: 12px;
+      transform: none;
+      max-width: none;
+    }
+    .proj-body-card {
+      padding: 24px 20px;
+    }
+  }
+</style>

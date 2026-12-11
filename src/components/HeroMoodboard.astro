@@ -1,0 +1,645 @@
+---
+import { getCollection } from 'astro:content';
+import { siteMeta, techMarquee } from '@/data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const leadProject = projects[0];
+const secondProject = projects[1];
+const leadPost = posts[0];
+
+const formatShortDate = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '.');
+---
+
+<section class="mood-section">
+  <!-- Monochrome Topic Marquee Strip + Live Filter Status -->
+  <div class="topic-strip-wrap frame">
+    <div class="topic-strip marquee-container" aria-label="擅长领域与研究主题">
+      <div class="marquee-track marquee-track--slow">
+        {[...techMarquee, ...techMarquee].map((topic) => (
+          <button
+            type="button"
+            class="topic-chip"
+            data-target-board={topic.id}
+            data-topic-label={topic.label}
+          >
+            <span class="topic-chip__cat">{topic.category}</span>
+            <span class="topic-chip__name">{topic.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="board-filter-bar" id="boardFilterBar" hidden>
+      <span class="mono-label" id="boardFilterText">当前高亮：TypeScript</span>
+      <button type="button" class="board-reset-btn squircle" id="boardResetBtn">重置画布 ×</button>
+    </div>
+  </div>
+
+  <!-- Isometric Diamond-Grid Interactive Moodboard -->
+  <div class="board-wrap frame">
+    <div class="board-canvas bg-diamond-grid squircle" id="heroMoodboard">
+      <!-- Haloed Hand-Drawn SVG Ink Arrows -->
+      <svg class="board-arrows" viewBox="0 0 1200 560" fill="none" aria-hidden="true">
+        <path d="M295 168 C355 124, 400 130, 444 156" stroke="var(--surface)" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
+        <path d="M295 168 C355 124, 400 130, 444 156" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M432 142 L448 158 L427 165" stroke="var(--surface)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <path d="M432 142 L448 158 L427 165" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <path d="M778 175 C835 142, 882 148, 922 184" stroke="var(--surface)" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
+        <path d="M778 175 C835 142, 882 148, 922 184" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M908 184 L926 188 L924 168" stroke="var(--surface)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <path d="M908 184 L926 188 L924 168" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <path d="M312 404 C368 418, 404 410, 444 378" stroke="var(--surface)" stroke-width="7" stroke-linecap="round" opacity="0.92"/>
+        <path d="M312 404 C368 418, 404 410, 444 378" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+      </svg>
+
+      <!-- Card 1: Top-left Latest Essay Card -->
+      {leadPost && (
+        <a
+          href={`/blog/${leadPost.id}`}
+          class="mb-card mb-card--essay squircle hop"
+          data-board-id="jing-web"
+        >
+          <div class="mb-card__top">
+            <span class="pill pill-purple">{leadPost.data.category}</span>
+            <span class="mono-label text-muted tabular-nums">{formatShortDate(leadPost.data.pubDate)}</span>
+          </div>
+          <h3>{leadPost.data.title}</h3>
+          <p>{leadPost.data.description}</p>
+          <span class="mb-card__meta mono-label">最新文章 · {leadPost.data.readingTime} ↗</span>
+        </a>
+      )}
+
+      <!-- Card 2: Center Featured Project inside #0082f1 Selection Frame + Figma Dimension Pill -->
+      {leadProject && (
+        <a
+          href={`/projects/${leadProject.id}`}
+          class="mb-card mb-card--featured selection-frame squircle hop"
+          data-board-id="rag-agent"
+        >
+          <span class="selection-handle tl"></span>
+          <span class="selection-handle tr"></span>
+          <span class="selection-handle bl"></span>
+          <span class="selection-handle br"></span>
+          <span class="selection-dim-pill mono-label" aria-hidden="true">420 × 280 · Selected</span>
+
+          <div class="mb-mini-chrome" aria-hidden="true">
+            <span class="mb-chrome-dots"><i></i><i></i><i></i></span>
+            <span class="mono-label">ecommerce-aftersales-agent</span>
+            <span class="mb-chrome-badge">OPEN SOURCE · MCP</span>
+          </div>
+
+          <div class="mb-card__top">
+            <span class="pill pill-orange">{leadProject.data.status}</span>
+            <span class="mono-label text-muted">{leadProject.data.year}</span>
+          </div>
+          <h3>{leadProject.data.title}</h3>
+          <p>{leadProject.data.subtitle}</p>
+          <div class="mb-metrics">
+            {leadProject.data.metrics.slice(0, 2).map((m) => (
+              <div class="mb-metric">
+                <strong class="tabular-nums">{m.value}</strong>
+                <span>{m.label}</span>
+              </div>
+            ))}
+          </div>
+        </a>
+      )}
+
+      <!-- Card 3: Top-right Marigold Pill + Vivid Orange Sticky Note -->
+      <div class="mb-floating-col" data-board-id="voice-control">
+        <span class="pill pill-yellow mb-marigold hop">{siteMeta.brandCn} · 精选实验</span>
+        {secondProject && (
+          <a href={`/projects/${secondProject.id}`} class="sticky-note sticky-note--orange hop mb-orange-note">
+            <span class="mono-label mb-note-title">{secondProject.data.title}</span>
+            <p class="mb-note-quote">“{secondProject.data.stickyNote ?? secondProject.data.subtitle}”</p>
+            <span class="mono-label mb-note-sign">— {siteMeta.handle}</span>
+          </a>
+        )}
+      </div>
+
+      <!-- Card 4: Bottom-left Dark Obsidian Studio Status Mini-Card -->
+      <a
+        href="/lab"
+        class="mb-card mb-card--dark squircle hop"
+        data-board-id="jing-web"
+      >
+        <div class="mb-dark-head">
+          <span class="mb-dark-dot ai-dot-pulse" aria-hidden="true"></span>
+          <span class="mono-label shimmer-text--dark">Quiet mode · Lab ready</span>
+        </div>
+        <strong class="mb-dark-topic" id="mbDarkTopic">聚焦：交互美学 &amp; CSS Motion</strong>
+        <p>4 个活体 AI 与微交互组件正在实验室开放把玩。</p>
+        <span class="mono-label mb-dark-cta">进入组件实验室 ↗</span>
+      </a>
+
+      <!-- Center Dashed-Ring Primary CTA + Pointer-Parallax @jing Cursor -->
+      <div class="mb-center-slot">
+        <div class="cursor-badge mb-cursor" id="mbParallaxCursor" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+            <path d="M2 2L8 16L10.3 10.3L16 8L2 2Z" fill="#b85d3b" stroke="#1c1c1a" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <span class="cursor-badge__pill">{siteMeta.handle}</span>
+        </div>
+
+        <div class="dashed-cta-wrap">
+          <a href="/projects" class="btn btn-black btn-lg squircle">
+            <span>探索全部作品</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 5: Bottom-right /Now Sky-Blue Pinboard Note -->
+      <a href="/now" class="mb-card mb-card--now squircle hop" data-board-id="eval-bench">
+        <span class="pill pill-blue">/Now · 2026.12</span>
+        <strong>本月聚焦</strong>
+        <p>可控 Agent 与 RAG · 博客精修 · 读《设计心理学》</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const board = document.getElementById('heroMoodboard');
+  const chips = document.querySelectorAll<HTMLButtonElement>('.topic-chip');
+  const cards = document.querySelectorAll<HTMLElement>('[data-board-id]');
+  const filterBar = document.getElementById('boardFilterBar');
+  const filterText = document.getElementById('boardFilterText');
+  const resetBtn = document.getElementById('boardResetBtn');
+  const darkTopicEl = document.getElementById('mbDarkTopic');
+  const parallaxCursor = document.getElementById('mbParallaxCursor');
+
+  function clearBoardFilter() {
+    chips.forEach((c) => c.classList.remove('is-active'));
+    cards.forEach((card) => card.classList.remove('is-highlighted', 'is-dimmed'));
+    if (filterBar) filterBar.hidden = true;
+    if (darkTopicEl) darkTopicEl.textContent = '聚焦：交互美学 & CSS Motion';
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const targetId = chip.dataset.targetBoard;
+      const label = chip.dataset.topicLabel ?? '';
+      const isAlready = chip.classList.contains('is-active');
+
+      if (isAlready) {
+        clearBoardFilter();
+        return;
+      }
+
+      chips.forEach((c) => c.classList.toggle('is-active', c.dataset.topicLabel === label));
+      cards.forEach((card) => {
+        const match = card.dataset.boardId === targetId;
+        card.classList.toggle('is-highlighted', match);
+        card.classList.toggle('is-dimmed', !match);
+      });
+
+      if (filterBar && filterText) {
+        filterText.textContent = `当前聚焦主题：${label}`;
+        filterBar.hidden = false;
+      }
+      if (darkTopicEl && label) {
+        darkTopicEl.textContent = `聚焦：${label}`;
+      }
+    });
+  });
+
+  resetBtn?.addEventListener('click', clearBoardFilter);
+
+  // Subtle pointer parallax on the @jing multiplayer cursor badge
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducedMotion && board && parallaxCursor) {
+    board.addEventListener('pointermove', (e) => {
+      const rect = board.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      parallaxCursor.style.transform = `translate(${(nx * 8).toFixed(1)}px, ${(ny * 8).toFixed(1)}px)`;
+    });
+
+    board.addEventListener('pointerleave', () => {
+      parallaxCursor.style.transform = 'translate(0px, 0px)';
+    });
+  }
+</script>
+
+<style>
+  .mood-section {
+    padding-bottom: 44px;
+  }
+
+  /* Monochrome Topic Marquee */
+  .topic-strip-wrap {
+    margin-bottom: 22px;
+  }
+
+  .topic-strip {
+    position: relative;
+    overflow: hidden;
+    padding-block: 8px;
+    mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  }
+
+  .topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 24px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    opacity: 0.62;
+    transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-hop);
+  }
+
+  :global(html[data-theme='dark']) .topic-chip {
+    opacity: 0.7;
+  }
+
+  .topic-chip:hover,
+  .topic-chip.is-active {
+    opacity: 1;
+    background: var(--surface-stone);
+    border-color: var(--hairline);
+    transform: translateY(-2px);
+  }
+
+  .topic-chip__cat {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .topic-chip__name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .board-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .board-filter-bar[hidden] {
+    display: none;
+  }
+
+  .board-reset-btn {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-card);
+    font-size: 0.74rem;
+    color: var(--ink);
+  }
+
+  .board-reset-btn:hover {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  /* Isometric Diamond Moodboard Canvas */
+  .board-canvas {
+    position: relative;
+    min-height: 550px;
+    padding: 36px;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-vignette);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: 22px;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .board-arrows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .mb-card {
+    position: relative;
+    background: var(--surface-card);
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+    z-index: 2;
+    transition: transform 0.3s var(--ease-hop), opacity 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .mb-card.is-highlighted {
+    box-shadow: 0 20px 36px -10px rgba(166, 138, 255, 0.42), 0 0 0 2px var(--accent-purple);
+    transform: translateY(-6px) scale(1.02) !important;
+  }
+
+  .mb-card.is-dimmed,
+  .mb-floating-col.is-dimmed {
+    opacity: 0.44;
+  }
+
+  .mb-floating-col.is-highlighted {
+    transform: translateY(-6px) scale(1.03);
+  }
+
+  /* Card 1: Latest Essay */
+  .mb-card--essay {
+    grid-column: 1 / 5;
+    transform: rotate(-2.2deg);
+  }
+
+  .mb-card--essay h3 {
+    font-family: var(--font-display);
+    font-size: 1.14rem;
+    line-height: 1.32;
+    margin: 6px 0 8px;
+  }
+
+  .mb-card--essay p {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mb-card__meta {
+    color: var(--accent-purple-hover);
+  }
+
+  /* Card 2: Center Featured Project with Figma Dimension Pill */
+  .mb-card--featured {
+    grid-column: 5 / 9;
+    padding: 20px 22px 24px;
+    background: var(--surface-card);
+    border: 2px solid var(--accent-selection);
+  }
+
+  .selection-dim-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -13px;
+    transform: translateX(-50%);
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--accent-selection);
+    color: var(--surface);
+    font-size: 0.66rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 130, 241, 0.25);
+    z-index: 5;
+  }
+
+  .mb-mini-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--hairline-subtle);
+    color: var(--ink-muted);
+    font-size: 0.68rem;
+  }
+
+  .mb-chrome-dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .mb-chrome-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hairline-strong);
+  }
+
+  .mb-chrome-badge {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.62rem;
+  }
+
+  .mb-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .mb-card--featured h3 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    letter-spacing: -0.025em;
+    margin: 0 0 6px;
+  }
+
+  .mb-card--featured p {
+    margin: 0 0 16px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .mb-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline-subtle);
+  }
+
+  .mb-metric strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+  }
+
+  .mb-metric span {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  /* Card 3: Marigold Pill + Orange Sticky */
+  .mb-floating-col {
+    grid-column: 9 / 13;
+    display: grid;
+    gap: 12px;
+    z-index: 2;
+    transition: transform 0.3s var(--ease-hop), opacity 0.25s ease;
+  }
+
+  .mb-marigold {
+    justify-self: start;
+    box-shadow: var(--shadow-sticky);
+  }
+
+  .mb-orange-note {
+    display: block;
+    transform: rotate(2.6deg);
+  }
+
+  .mb-note-title {
+    display: block;
+    opacity: 0.85;
+    margin-bottom: 5px;
+  }
+
+  .mb-note-quote {
+    margin: 0 0 8px;
+  }
+
+  .mb-note-sign {
+    display: block;
+    text-align: right;
+    opacity: 0.85;
+  }
+
+  /* Card 4: Bottom-left Dark Obsidian Studio Status Mini-Card */
+  .mb-card--dark {
+    grid-column: 1 / 5;
+    grid-row: 2;
+    background: #141413;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #f7f7f2;
+    transform: rotate(1.8deg);
+  }
+
+  :global(html[data-theme='dark']) .mb-card--dark {
+    background: #1e1e1c;
+    border-color: rgba(244, 242, 236, 0.16);
+  }
+
+  .mb-dark-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .mb-dark-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-purple);
+  }
+
+  .mb-dark-topic {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin-bottom: 5px;
+  }
+
+  .mb-card--dark p {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    color: var(--ink-ticker);
+  }
+
+  .mb-dark-cta {
+    color: #b8d3ec;
+  }
+
+  /* Center Slot: Parallax Cursor + Dashed CTA */
+  .mb-center-slot {
+    position: relative;
+    grid-column: 5 / 9;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 3;
+  }
+
+  .mb-cursor {
+    align-self: flex-start;
+    margin-left: 8px;
+    transition: transform 0.22s ease-out;
+  }
+
+  /* Card 5: Bottom-right /Now Card */
+  .mb-card--now {
+    grid-column: 9 / 13;
+    grid-row: 2;
+    background: var(--sticky-blue);
+    border-color: var(--sticky-blue-border);
+    color: var(--sticky-blue-ink);
+    transform: rotate(-1.5deg);
+  }
+
+  .mb-card--now strong {
+    display: block;
+    margin: 10px 0 4px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+
+  .mb-card--now p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--sticky-blue-ink);
+    opacity: 0.86;
+  }
+
+  @media (max-width: 1024px) {
+    .board-canvas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+      padding: 24px;
+    }
+    .mb-card--essay,
+    .mb-card--featured,
+    .mb-floating-col,
+    .mb-card--dark,
+    .mb-card--now,
+    .mb-center-slot {
+      grid-column: auto;
+      grid-row: auto;
+      transform: none;
+    }
+    .mb-orange-note {
+      transform: none;
+    }
+    .mb-center-slot {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+    }
+    .board-arrows,
+    .mb-cursor {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .board-canvas {
+      grid-template-columns: 1fr;
+      padding: 18px;
+    }
+  }
+</style>

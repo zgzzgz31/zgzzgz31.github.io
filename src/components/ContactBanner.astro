@@ -1,0 +1,208 @@
+---
+import { siteMeta } from '@/data/site';
+---
+
+<section class="contact-banner bg-diamond-grid reveal">
+  <div class="contact-fade">
+    <div class="frame contact-inner">
+      <span class="pill pill-purple">OPEN TO COLLABORATION · 欢迎来信</span>
+      <h2 class="display-lg contact-title">有意思的想法，随时聊一聊。</h2>
+      <p class="contact-sub text-muted">
+        无论是前端架构、AI 工作流原型、开源项目交流，还是单纯交换友链，点击下方卡片即可一键复制我的邮箱。
+      </p>
+
+      <div class="handle-cta-stage">
+        <div class="cursor-badge cursor-badge--blue handle-cursor-left" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+            <path d="M2 2L8 16L10.3 10.3L16 8L2 2Z" fill="#3d6d99" stroke="#1c1c1a" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <span class="cursor-badge__pill">@visitor</span>
+        </div>
+
+        <button
+          type="button"
+          class="handle-pill squircle"
+          id="copyEmailBannerBtn"
+          data-email={siteMeta.email}
+          aria-live="polite"
+        >
+          <span class="handle-at">@</span>
+          <span class="handle-text" id="copyEmailBannerText">{siteMeta.email}</span>
+          <span class="handle-badge" id="copyEmailBannerBadge">点击复制</span>
+        </button>
+
+        <div class="cursor-badge handle-cursor-right" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
+            <path d="M2 2L8 16L10.3 10.3L16 8L2 2Z" fill="#b85d3b" stroke="#1c1c1a" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <span class="cursor-badge__pill">{siteMeta.handle}</span>
+        </div>
+      </div>
+
+      <div class="contact-quick-links">
+        <a href="/about#contact" class="btn btn-outline btn-sm squircle">查看全部联系方式</a>
+        <a href="/friends" class="btn btn-stone btn-sm squircle">交换友链 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const emailBtn = document.getElementById('copyEmailBannerBtn');
+  const badgeEl = document.getElementById('copyEmailBannerBadge');
+
+  emailBtn?.addEventListener('click', async () => {
+    const email = emailBtn.dataset.email ?? '';
+    try {
+      await navigator.clipboard.writeText(email);
+      if (badgeEl) {
+        badgeEl.textContent = '已复制 ✓';
+        badgeEl.classList.add('is-copied');
+        setTimeout(() => {
+          badgeEl.textContent = '点击复制';
+          badgeEl.classList.remove('is-copied');
+        }, 2200);
+      }
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  });
+</script>
+
+<style>
+  .contact-banner {
+    position: relative;
+    border-top: 1px solid var(--hairline-subtle);
+    background-color: var(--surface-panel);
+  }
+
+  .contact-fade {
+    padding: 96px 0;
+    background: linear-gradient(to bottom, var(--contact-fade-top), var(--contact-fade-bottom));
+    box-shadow: var(--shadow-vignette);
+  }
+
+  .contact-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .contact-title {
+    margin-top: 18px;
+    max-width: 15ch;
+  }
+
+  .contact-sub {
+    max-width: 560px;
+    margin: 14px 0 36px;
+    font-size: 1rem;
+  }
+
+  .handle-cta-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 34px;
+    border: 2px dashed rgba(184, 93, 59, 0.42);
+    transition: transform 0.35s var(--ease-hop), border-color 0.25s ease;
+  }
+
+  .handle-cta-stage:hover {
+    transform: scale(1.02);
+    border-color: var(--accent-orange);
+  }
+
+  .handle-cta-stage:hover .handle-cursor-left {
+    transform: translate(-10px, -8px);
+  }
+
+  .handle-cta-stage:hover .handle-cursor-right {
+    transform: translate(10px, 8px);
+  }
+
+  .handle-cursor-left {
+    position: absolute;
+    left: -58px;
+    top: -12px;
+    transition: transform 0.32s var(--ease-hop);
+  }
+
+  .handle-cursor-right {
+    position: absolute;
+    right: -52px;
+    bottom: -12px;
+    transition: transform 0.32s var(--ease-hop);
+  }
+
+  .handle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 30px;
+    border-radius: 28px;
+    border: 0;
+    background: var(--ink-strong);
+    color: var(--surface);
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 3vw, 2.35rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .handle-at {
+    color: var(--accent-purple);
+  }
+
+  .handle-badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--surface);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  :global(html[data-theme='dark']) .handle-at {
+    color: #57508f;
+  }
+
+  :global(html[data-theme='dark']) .handle-badge {
+    background: rgba(19, 19, 18, 0.12);
+    color: var(--surface);
+  }
+
+  .handle-badge.is-copied {
+    background: var(--accent-purple);
+    color: var(--surface);
+  }
+
+  .contact-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 720px) {
+    .contact-fade {
+      padding: 68px 0;
+    }
+    .handle-cursor-left,
+    .handle-cursor-right {
+      display: none;
+    }
+    .handle-pill {
+      padding: 16px 20px;
+      gap: 10px;
+    }
+  }
+</style>

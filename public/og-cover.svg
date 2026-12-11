@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#f6f5f0"/>
+  <defs>
+    <pattern id="dgrid" width="64" height="40" patternUnits="userSpaceOnUse">
+      <path d="M32 2L60 20L32 38L4 20Z" fill="#e2dfd6" fill-opacity="0.4"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#dgrid)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="32" fill="#fcfbf8" stroke="#1c1c1a" stroke-opacity="0.14" stroke-width="2"/>
+  <rect x="112" y="114" width="72" height="72" rx="18" fill="#1c1c1a"/>
+  <path d="M135 130C141 130 146 135 146 141V147H140C134 147 129 142 129 136C129 132.7 131.7 130 135 130Z" fill="#f6f5f0"/>
+  <path d="M161 130C164.3 130 167 132.7 167 136C167 142 162 147 156 147H150V141C150 135 155 130 161 130Z" fill="#6e67a8"/>
+  <path d="M129 164C129 158 134 153 140 153H146V159C146 165 141 170 135 170C131.7 170 129 167.3 129 164Z" fill="#454440"/>
+  <path d="M150 153H156C162 153 167 158 167 164C167 167.3 164.3 170 161 170C155 170 150 165 150 159V153Z" fill="#b85d3b"/>
+  <text x="112" y="295" fill="#1c1c1a" font-family="system-ui, -apple-system, sans-serif" font-size="88" font-weight="700" letter-spacing="-3">静 · JING.</text>
+  <text x="112" y="366" fill="#6c6a64" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="500">AI 应用工程 · 混合 RAG · 可控 Agent · 个人技术博客</text>
+  <rect x="112" y="438" width="376" height="46" rx="14" fill="#ebe9f4" stroke="#383361" stroke-opacity="0.16"/>
+  <text x="142" y="468" fill="#383361" font-family="monospace" font-size="22" font-weight="600">https://zgzzgz31.github.io</text>
+  <rect x="508" y="438" width="228" height="46" rx="14" fill="#f3e6df" stroke="#5e2a17" stroke-opacity="0.16"/>
+  <text x="540" y="468" fill="#5e2a17" font-family="monospace" font-size="22" font-weight="600">Built with Astro</text>
+</svg>

@@ -1,0 +1,287 @@
+---
+import '@fontsource/inter-tight/500.css';
+import '@fontsource/inter-tight/600.css';
+import '@fontsource/inter-tight/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+
+import '@/styles/tokens.css';
+import '@/styles/global.css';
+import '@/styles/animations.css';
+import '@/styles/prose.css';
+
+import Navbar from '@/components/Navbar.astro';
+import CommandPalette from '@/components/CommandPalette.astro';
+import Footer from '@/components/Footer.astro';
+import { siteMeta } from '@/data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  ogImage?: string;
+}
+
+const {
+  title = siteMeta.title,
+  description = siteMeta.description,
+  type = 'website',
+  pubDate,
+  ogImage = '/og-cover.svg',
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const siteOrigin = (Astro.site?.toString() ?? siteMeta.siteUrl).replace(/\/$/, '');
+const canonicalUrl = `${siteOrigin}${currentPath}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={siteMeta.title} href="/rss.xml" />
+
+    <!-- Open Graph / Social Share -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteMeta.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+
+    <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add('js-ready');
+      try {
+        var saved = localStorage.getItem('jing_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <Navbar currentPath={currentPath} />
+    <CommandPalette />
+
+    <main class="page-main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true" aria-label="图片放大预览" hidden>
+      <button type="button" class="img-lightbox__close" id="imgLightboxClose" aria-label="关闭大图">✕</button>
+      <figure class="img-lightbox__figure">
+        <img id="imgLightboxImg" src="" alt="" />
+        <figcaption class="mono-label" id="imgLightboxCaption"></figcaption>
+      </figure>
+    </div>
+
+    <script>
+      import { analyticsConfig } from '@/data/site';
+      import { initVisitCounter } from '@/utils/visitCounter';
+
+      // 1. Sticky Glass Navbar scroll flag
+      const syncScrollState = () => {
+        document.documentElement.dataset.scrolled = window.scrollY > 18 ? 'true' : 'false';
+      };
+      syncScrollState();
+      window.addEventListener('scroll', syncScrollState, { passive: true });
+
+      // 1b. Sync per-card preview stages ([data-stage-theme]) with global site theme
+      const syncStagesToTheme = (theme: string) => {
+        document.querySelectorAll<HTMLElement>('[data-stage-theme]').forEach((el) => {
+          el.dataset.stageTheme = theme === 'dark' ? 'dark' : 'light';
+        });
+      };
+      syncStagesToTheme(document.documentElement.dataset.theme || 'light');
+      window.addEventListener('jing:theme-change', (e) => {
+        const nextTheme = (e as CustomEvent<{ theme?: string }>).detail?.theme;
+        if (nextTheme) syncStagesToTheme(nextTheme);
+      });
+
+      // 2. Progressive Scroll Reveal (ensure elements in/above viewport are visible immediately)
+      const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+        );
+
+        revealEls.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) {
+            el.classList.add('is-visible');
+          } else {
+            io.observe(el);
+          }
+        });
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 3. Enhance .prose code blocks with language header bar & copy button
+      document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block-wrap')) return;
+        const lang = pre.getAttribute('data-language') || 'code';
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block-wrap';
+
+        const bar = document.createElement('div');
+        bar.className = 'code-block-bar';
+        bar.innerHTML = `<span>${lang.toUpperCase()}</span>`;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = '复制代码';
+        copyBtn.addEventListener('click', async () => {
+          const code = pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(code);
+            copyBtn.textContent = '已复制 ✓';
+            setTimeout(() => {
+              copyBtn.textContent = '复制代码';
+            }, 1800);
+          } catch {
+            copyBtn.textContent = '复制失败';
+          }
+        });
+
+        bar.appendChild(copyBtn);
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(bar);
+        wrap.appendChild(pre);
+      });
+
+      // 4. Click-to-zoom lightbox for .prose images
+      const lightbox = document.getElementById('imgLightbox');
+      const lightboxImg = document.getElementById('imgLightboxImg') as HTMLImageElement | null;
+      const lightboxCap = document.getElementById('imgLightboxCaption');
+      const lightboxClose = document.getElementById('imgLightboxClose');
+
+      const closeLightbox = () => {
+        if (!lightbox) return;
+        lightbox.hidden = true;
+        if (lightboxImg) lightboxImg.src = '';
+      };
+
+      document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+        img.title = '点击查看大图';
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt || '';
+          if (lightboxCap) {
+            lightboxCap.textContent = img.alt || '';
+            lightboxCap.hidden = !img.alt;
+          }
+          lightbox.hidden = false;
+        });
+      });
+
+      lightboxClose?.addEventListener('click', closeLightbox);
+      lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox && !lightbox.hidden) {
+          closeLightbox();
+        }
+      });
+
+      // 5. Cumulative site & page visit counter
+      void initVisitCounter(analyticsConfig);
+    </script>
+  </body>
+</html>
+
+<style>
+  .page-main {
+    padding-top: var(--nav-total-h);
+    min-height: calc(100vh - 280px);
+  }
+
+  .img-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: rgba(11, 11, 10, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+
+  .img-lightbox[hidden] {
+    display: none;
+  }
+
+  .img-lightbox__close {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(26, 26, 25, 0.9);
+    color: #f4f2ec;
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .img-lightbox__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: min(1120px, 92vw);
+    cursor: default;
+  }
+
+  .img-lightbox__figure img {
+    max-width: 100%;
+    max-height: 82vh;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #1b1b19;
+    box-shadow: var(--shadow-modal);
+  }
+
+  .img-lightbox__figure figcaption {
+    color: #d2cfc7;
+    text-align: center;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+</style>

@@ -1,0 +1,562 @@
+---
+import { siteMeta, tickerItems } from '@/data/site';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+};
+
+const primaryNav = [
+  { href: '/', label: '首页' },
+  { href: '/projects', label: '项目' },
+  { href: '/blog', label: '技术文章' },
+  { href: '/lab', label: '实验室' },
+  { href: '/about', label: '关于我' },
+];
+
+const secondaryNav = [
+  { href: '/archive', label: '归档' },
+  { href: '/now', label: '近况' },
+  { href: '/uses', label: '工具箱' },
+  { href: '/friends', label: '友链' },
+];
+---
+
+<header class="site-header">
+  <!-- 20px Live Activity Ticker Strip (plnty.app signature) -->
+  <div class="ticker-bar marquee-container" aria-label="近期动态">
+    <div class="ticker-track marquee-track">
+      {[...tickerItems, ...tickerItems].map((item) => (
+        <span class="ticker-item">
+          <span class="ticker-dot" aria-hidden="true"></span>
+          <strong>{item.handle}</strong>
+          <span>{item.action}</span>
+          <em>{item.target}</em>
+          <span class="ticker-sep">·</span>
+          <span>{item.time}</span>
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- 60px Sticky Glass Navigation Bar -->
+  <nav class="nav-shell" aria-label="主导航">
+    <div class="nav-inner frame">
+      <div class="nav-left">
+        <a href="/" class="brand-logo hop" aria-label="返回首页">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M9.5 4C12.8 4 15.2 6.4 15.2 9.7V14.5H10.4C7.1 14.5 4.7 12.1 4.7 8.8C4.7 6.1 6.8 4 9.5 4Z" fill="currentColor"/>
+            <path d="M22.5 4C25.2 4 27.3 6.1 27.3 8.8C27.3 12.1 24.9 14.5 21.6 14.5H16.8V9.7C16.8 6.4 19.2 4 22.5 4Z" fill="#6e67a8"/>
+            <path d="M4.7 23.2C4.7 19.9 7.1 17.5 10.4 17.5H15.2V22.3C15.2 25.6 12.8 28 9.5 28C6.8 28 4.7 25.9 4.7 23.2Z" fill="#6c6a64"/>
+            <path d="M16.8 17.5H21.6C24.9 17.5 27.3 19.9 27.3 23.2C27.3 25.9 25.2 28 22.5 28C19.2 28 16.8 25.6 16.8 22.3V17.5Z" fill="#b85d3b"/>
+          </svg>
+          <span>
+            <span class="brand-cn">{siteMeta.brandCn}</span>
+            <span class="brand-dot" aria-hidden="true">·</span>
+            <span class="brand-en">{siteMeta.brandEn}</span>
+          </span>
+        </a>
+
+        <div class="nav-links">
+          {primaryNav.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav-pill', { 'is-active': isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+
+          <span class="nav-divider" aria-hidden="true"></span>
+
+          {secondaryNav.map((item) => (
+            <a
+              href={item.href}
+              class:list={['nav-pill', 'nav-pill--sub', { 'is-active': isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button
+          type="button"
+          class="icon-nav-btn theme-toggle-btn hop"
+          id="themeToggleBtn"
+          aria-label="切换全站浅色或深色护眼主题"
+          title="切换全站浅色 / 深色模式"
+        >
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="search-trigger hop" id="openSearchBtn" aria-label="打开全站搜索 (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="search-trigger__label">搜索</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <a href="/about#contact" class="btn btn-black btn-sm squircle nav-cta">
+          <span>联系我</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="展开导航菜单"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer squircle" id="mobileDrawer" hidden>
+      <div class="mobile-drawer__grid">
+        <a href="/" class:list={['mobile-link', { 'is-active': isActive('/') }]}>首页</a>
+        <a href="/projects" class:list={['mobile-link', { 'is-active': isActive('/projects') }]}>项目作品</a>
+        <a href="/blog" class:list={['mobile-link', { 'is-active': isActive('/blog') }]}>技术文章</a>
+        <a href="/lab" class:list={['mobile-link', { 'is-active': isActive('/lab') }]}>实验室 /Lab</a>
+        <a href="/about" class:list={['mobile-link', { 'is-active': isActive('/about') }]}>关于我</a>
+        <a href="/archive" class:list={['mobile-link', { 'is-active': isActive('/archive') }]}>归档 Archive</a>
+        <a href="/now" class:list={['mobile-link', { 'is-active': isActive('/now') }]}>近况 Now</a>
+        <a href="/uses" class:list={['mobile-link', { 'is-active': isActive('/uses') }]}>工具箱 Uses</a>
+        <a href="/friends" class:list={['mobile-link', { 'is-active': isActive('/friends') }]}>友链 Friends</a>
+      </div>
+      <div class="mobile-drawer__actions">
+        <button type="button" class="btn btn-stone btn-sm" id="mobileSearchBtn">搜索文章与项目 ⌘K</button>
+        <button type="button" class="btn btn-outline btn-sm" id="mobileThemeBtn">切换深浅色主题</button>
+        <a href="/about#contact" class="btn btn-black btn-sm">联系我 ↗</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const mobileBtn = document.getElementById('mobileMenuBtn');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+
+  const closeMobileDrawer = () => {
+    if (!mobileBtn || !mobileDrawer || mobileDrawer.hidden) return;
+    mobileBtn.setAttribute('aria-expanded', 'false');
+    mobileDrawer.hidden = true;
+  };
+
+  document.addEventListener('click', (e) => {
+    if (
+      mobileDrawer &&
+      !mobileDrawer.hidden &&
+      !mobileDrawer.contains(e.target as Node) &&
+      !mobileBtn?.contains(e.target as Node)
+    ) {
+      closeMobileDrawer();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeMobileDrawer();
+    }
+  });
+
+  mobileBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!mobileDrawer) return;
+    const isOpen = mobileBtn.getAttribute('aria-expanded') === 'true';
+    mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+    mobileDrawer.hidden = isOpen;
+  });
+
+  // Global Theme Toggle
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const mobileThemeBtn = document.getElementById('mobileThemeBtn');
+
+  const toggleSiteTheme = () => {
+    const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('jing_theme', next);
+    } catch {}
+    window.dispatchEvent(new CustomEvent('jing:theme-change', { detail: { theme: next } }));
+  };
+
+  themeToggleBtn?.addEventListener('click', toggleSiteTheme);
+  mobileThemeBtn?.addEventListener('click', toggleSiteTheme);
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+  }
+
+  /* 20px Black Ticker Bar */
+  .ticker-bar {
+    height: var(--nav-ticker-h);
+    background: var(--surface-dark);
+    color: var(--ink-ticker);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    font-size: 11.3px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-inline: 16px;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .ticker-item strong {
+    color: #f7f7f2;
+    font-weight: 500;
+  }
+
+  .ticker-item em {
+    font-style: normal;
+    color: #d6c8a8;
+  }
+
+  .ticker-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent-purple);
+  }
+
+  .ticker-sep {
+    opacity: 0.45;
+  }
+
+  /* 60px Sticky Glass Nav */
+  .nav-shell {
+    position: relative;
+    height: var(--nav-bar-h);
+    display: flex;
+    align-items: center;
+  }
+
+  /* Dual-layered masked backdrop blur when scrolled (no hard bottom border) */
+  :global(html[data-scrolled='true']) .nav-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -24px 0;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: var(--surface-translucent);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.04rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .brand-cn {
+    font-weight: 700;
+  }
+
+  .brand-dot {
+    margin-inline: 3px;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .brand-en {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 11px;
+    border: 0;
+    background: transparent;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--ease-hop);
+  }
+
+  .nav-pill--sub {
+    padding: 0 10px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .nav-pill:hover {
+    background: var(--surface-stone);
+    color: var(--ink);
+  }
+
+  .nav-pill.is-active {
+    background: var(--surface-stone);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .nav-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--hairline-strong);
+    margin-inline: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Right Actions */
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icon-nav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-translucent);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.25s var(--ease-hop);
+  }
+
+  .icon-nav-btn:hover {
+    border-color: var(--hairline-hover);
+    background: var(--surface-card);
+    color: var(--ink);
+  }
+
+  .theme-toggle-btn .icon-sun {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle-btn .icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .theme-toggle-btn .icon-sun {
+    display: block;
+  }
+
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 11px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-translucent);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .search-trigger:hover {
+    border-color: var(--hairline-hover);
+    background: var(--surface-card);
+    color: var(--ink);
+  }
+
+  .search-trigger kbd {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-stone);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-stone);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .mobile-menu-btn span {
+    width: 15px;
+    height: 1.8px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 16px;
+    right: 16px;
+    padding: 18px;
+    background: var(--surface-stone);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--hairline);
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .mobile-drawer__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mobile-link {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-card);
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .mobile-link.is-active {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .mobile-link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-drawer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--menu-rule);
+  }
+
+  @media (max-width: 1180px) {
+    .nav-left {
+      gap: 12px;
+    }
+
+    .nav-pill {
+      padding: 0 8px;
+      font-size: 0.83rem;
+    }
+
+    .nav-pill--sub {
+      padding: 0 7px;
+      font-size: 0.8rem;
+    }
+
+    .nav-divider {
+      margin-inline: 3px;
+    }
+
+    .search-trigger {
+      padding: 0 9px;
+      gap: 5px;
+    }
+
+    .search-trigger__label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 980px) {
+    .nav-links,
+    .search-trigger,
+    .nav-cta {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+</style>

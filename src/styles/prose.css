@@ -1,0 +1,288 @@
+/* ==========================================================================
+   静 · JING. Editorial Prose Styles for Blog & Project Case Studies
+   ========================================================================== */
+
+.prose {
+  font-size: 1.05rem;
+  line-height: 1.82;
+  color: var(--ink);
+  word-break: break-word;
+  transition: font-size 0.18s ease, line-height 0.18s ease;
+}
+
+.prose[data-font-scale='sm'] {
+  font-size: 0.96rem;
+  line-height: 1.76;
+}
+
+.prose[data-font-scale='lg'] {
+  font-size: 1.16rem;
+  line-height: 1.9;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose h2,
+.prose h3 {
+  position: relative;
+}
+
+.prose .heading-anchor {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.prose h2:hover .heading-anchor,
+.prose h3:hover .heading-anchor,
+.prose .heading-anchor:focus-visible,
+.prose .heading-anchor.is-copied {
+  opacity: 1;
+}
+
+.prose .heading-anchor:hover,
+.prose .heading-anchor.is-copied {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.prose h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-top: 2.6em;
+  margin-bottom: 0.85em;
+  padding-top: 0.4em;
+  border-top: 1px solid var(--divider-faint);
+  scroll-margin-top: 100px;
+}
+
+.prose h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin-top: 2em;
+  margin-bottom: 0.65em;
+  scroll-margin-top: 100px;
+}
+
+.prose p {
+  margin: 0 0 1.35em;
+  color: var(--ink-soft);
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-purple);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.prose a:hover {
+  color: var(--accent-purple-hover);
+  text-decoration-color: var(--accent-purple-hover);
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.45em;
+  padding-left: 1.45em;
+  color: var(--ink-soft);
+}
+
+.prose li {
+  margin-bottom: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--accent-purple-hover);
+  font-weight: 600;
+}
+
+.prose blockquote {
+  position: relative;
+  margin: 1.8em 0;
+  padding: 18px 22px 18px 24px;
+  background: var(--surface-stone);
+  border-left: 4px solid var(--accent-purple);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--ink);
+}
+
+.prose blockquote::before {
+  content: '“';
+  position: absolute;
+  top: 6px;
+  right: 16px;
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: rgba(110, 103, 168, 0.25);
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .prose blockquote::before {
+  color: rgba(152, 145, 209, 0.34);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-stone);
+  color: var(--ink);
+  border: 1px solid var(--hairline-subtle);
+}
+
+.prose .code-block-wrap {
+  position: relative;
+  margin: 1.7em 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-card);
+}
+
+.prose .code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #171716;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-ticker);
+}
+
+.prose .code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #242422;
+  color: #f7f7f2;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.prose .code-copy-btn:hover {
+  background: #57508f;
+  border-color: #9891d1;
+  color: #f7f7f2;
+}
+
+.prose pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.87rem;
+  line-height: 1.65;
+  background: #0d0d0d !important;
+}
+
+.prose pre code {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.8em 0;
+  font-size: 0.92rem;
+  background: var(--surface-card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.prose th,
+.prose td {
+  padding: 11px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.prose th {
+  background: var(--surface-stone);
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--hairline);
+  margin: 2.5em 0;
+}
+
+.prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5em 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--hairline);
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-card);
+  cursor: zoom-in;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+.prose img:hover {
+  transform: translateY(-2px);
+  border-color: var(--hairline-hover);
+}
+
+html[data-theme='dark'] .prose img {
+  filter: brightness(0.94) contrast(1.02);
+}
+
+@media (max-width: 640px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

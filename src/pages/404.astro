@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteMeta } from '@/data/site';
+---
+
+<BaseLayout title={`404 · 页面走丢了 · ${siteMeta.brand}`}>
+  <section class="frame notfound-wrap">
+    <div class="notfound-canvas bg-diamond-grid selection-frame squircle">
+      <span class="selection-handle tl"></span>
+      <span class="selection-handle tr"></span>
+      <span class="selection-handle bl"></span>
+      <span class="selection-handle br"></span>
+
+      <div class="sticky-note sticky-note--orange" style="transform: rotate(-2deg); margin-bottom: 18px;">
+        这张画布卡片似乎被移到别处去了
+      </div>
+
+      <h1 class="display-xl">404</h1>
+      <p class="text-muted" style="max-width: 440px; margin: 12px auto 26px;">
+        没有找到你访问的页面。可以返回首页，或者按 <kbd>⌘K</kbd> 直接搜索文章与项目。
+      </p>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+        <a href="/" class="btn btn-black squircle">返回首页 ↗</a>
+        <a href="/blog" class="btn btn-outline squircle">浏览技术文章</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound-wrap {
+    padding: 56px 0 88px;
+  }
+
+  .notfound-canvas {
+    padding: 64px 24px;
+    border-radius: var(--radius-2xl);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  kbd {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-stone);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+</style>

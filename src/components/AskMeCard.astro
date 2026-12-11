@@ -1,0 +1,494 @@
+---
+import { getCollection } from 'astro:content';
+import { siteMeta, timeline, aboutCapabilities } from '@/data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const askPresets = [
+  { id: 'focus', label: '你目前主要研究什么方向？' },
+  { id: 'rag-agent', label: '做 Agent / RAG 最看重什么？' },
+  { id: 'stack', label: '平时主力技术栈有哪些？' },
+  { id: 'contact', label: '怎么联系交流或聊聊项目？' },
+];
+
+const knowledge = {
+  author: siteMeta.author,
+  handle: siteMeta.handle,
+  role: siteMeta.role,
+  email: siteMeta.email,
+  location: siteMeta.location,
+  latestPeriod: timeline[0]?.detail ?? '',
+  topProjectTitle: projects[0]?.data.title ?? 'ResolveFlow',
+  topProjectSlug: projects[0]?.id ?? 'rag-service-agent',
+  topProjectSub: projects[0]?.data.subtitle ?? '',
+  capabilitiesSummary: aboutCapabilities
+    .map((c) => `${c.title}（${c.stack.slice(0, 3).join(' / ')}）`)
+    .join('；'),
+};
+---
+
+<section class="section-pad container-medium reveal" aria-label={`与${siteMeta.author}的数字分身对话`}>
+  <div class="ask-card squircle" id="askMeCard">
+    <div class="ask-head">
+      <div>
+        <span class="pill pill-orange">ASK {siteMeta.handle.toUpperCase()} · 数字分身问答</span>
+        <h2 class="display-md" style="margin-top: 10px;">直接向我提问，不用翻完整页简历。</h2>
+      </div>
+      <div class="ask-head-right">
+        <button type="button" class="btn btn-outline btn-sm squircle" id="askClearBtn" hidden>清空</button>
+        <span class="mono-label text-muted">Goo thinking + Streaming</span>
+      </div>
+    </div>
+
+    <div class="ask-presets">
+      {askPresets.map((p) => (
+        <button type="button" class="ask-preset-pill squircle hop" data-ask-preset={p.id}>
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="ask-thread" id="askThread" hidden aria-live="polite"></div>
+
+    <form class="ask-prompt-box" id="askForm">
+      <textarea
+        id="askInput"
+        class="ask-textarea"
+        rows="1"
+        placeholder="问点什么，比如：你怎么看 Agent 幻觉治理？或平时用什么技术栈？"
+        aria-label={`向${siteMeta.author}提问`}
+      ></textarea>
+      <button type="submit" class="ask-send-btn" id="askSendBtn" aria-label="发送" disabled>
+        <svg class="icon-send" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 13V3.5M8 3.5L3.5 8M8 3.5L12.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="icon-stop" aria-hidden="true"></span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<script define:vars={{ knowledge }}>
+  const askForm = document.getElementById('askForm');
+  const askInput = document.getElementById('askInput');
+  const askSendBtn = document.getElementById('askSendBtn');
+  const askThread = document.getElementById('askThread');
+  const askClearBtn = document.getElementById('askClearBtn');
+
+  let streaming = false;
+  let gooTimer = null;
+  let tokenTimer = null;
+  let stopCurrent = null;
+
+  function resizeAskInput() {
+    if (!askInput || !askSendBtn) return;
+    askInput.style.height = 'auto';
+    askInput.style.height = `${Math.min(84, Math.max(24, askInput.scrollHeight))}px`;
+    const ready = askInput.value.trim().length > 0;
+    askSendBtn.disabled = !ready && !streaming;
+    askSendBtn.classList.toggle('is-ready', ready && !streaming);
+  }
+
+  askInput?.addEventListener('input', resizeAskInput);
+  askInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!streaming && askInput.value.trim()) {
+        askForm?.dispatchEvent(new Event('submit', { cancelable: true }));
+      }
+    }
+  });
+
+  function resolveAnswer(kind, rawQ) {
+    const q = rawQ.toLowerCase();
+    if (
+      kind === 'focus' ||
+      q.includes('专注') ||
+      q.includes('研究') ||
+      q.includes('方向') ||
+      q.includes('语音')
+    ) {
+      return {
+        text: `目前在西安读计算机技术硕士，日常研究和折腾主要聚焦在「可控 Agent 状态机编排」「RAG 混合检索与幻觉治理」以及「高安全场景下的实时语音交互」，希望把大模型的理解力装进确定、可验证的工程底座里。`,
+        links: [
+          { label: '阅读 Agent 工作流长文 ↗', href: '/blog/building-agentic-workflows-in-practice' },
+          { label: '逛逛 /Lab 组件实验室 ↗', href: '/lab' },
+          { label: '查看近况 /Now', href: '/now' },
+        ],
+      };
+    }
+
+    if (
+      kind === 'rag-agent' ||
+      q.includes('agent') ||
+      q.includes('rag') ||
+      q.includes('幻觉') ||
+      q.includes('看重') ||
+      q.includes('评测')
+    ) {
+      return {
+        text: `做 Agent 和 RAG 时最看重「确定性边界」与「可观测评测」：检索、校验等必经步骤由状态机严格调度，回答前先过证据置信度闸门；同时建好评测集与数据飞轮，用指标说话而不是盲猜调 Prompt。`,
+        links: [
+          { label: '看看 EvalFlywheel 评测套件 ↗', href: '/projects/eval-flywheel' },
+          { label: '浏览技术文章专栏', href: '/blog' },
+        ],
+      };
+    }
+
+    if (
+      kind === 'stack' ||
+      q.includes('技术栈') ||
+      q.includes('工具') ||
+      q.includes('python') ||
+      q.includes('langgraph') ||
+      q.includes('模型')
+    ) {
+      return {
+        text: `工程上以 Python + FastAPI/SSE 为主，AI 链路常用 ${knowledge.capabilitiesSummary}；同时自己喜欢研究清爽轻量的 Web 交互，这个博客就用 Astro 7.5 和零依赖 CSS 搭成。`,
+        links: [
+          { label: '查看工具箱 /Uses ↗', href: '/uses' },
+          { label: `查看 ${knowledge.topProjectTitle} 拆解`, href: `/projects/${knowledge.topProjectSlug}` },
+        ],
+      };
+    }
+
+    if (kind === 'contact' || q.includes('联系') || q.includes('合作') || q.includes('邮箱') || q.includes('友链')) {
+      return {
+        text: `欢迎直接发邮件到 ${knowledge.email}，我目前在 ${knowledge.location}，看到邮件通常会尽快回复。不管是聊 Agent/RAG 工程、前端交互细节，还是交换独立博客友链都很欢迎。`,
+        links: [
+          { label: '跳转底部联系方式 ↓', href: '#contact' },
+          { label: '交换友链模板 ↗', href: '/friends' },
+        ],
+      };
+    }
+
+    return {
+      text: `我是「${knowledge.author}」（${knowledge.handle}），${knowledge.role}。${knowledge.latestPeriod} 你可以继续点上面的快捷问题，或按 ⌘K 检索全站文章与实验作品。`,
+      links: [
+        { label: '浏览技术文章 ↗', href: '/blog' },
+        { label: '查看项目作品', href: '/projects' },
+      ],
+    };
+  }
+
+  function finishAsk() {
+    streaming = false;
+    clearTimeout(gooTimer);
+    clearInterval(tokenTimer);
+    stopCurrent = null;
+    askSendBtn?.classList.remove('is-streaming');
+    resizeAskInput();
+  }
+
+  function runAsk(question, kind = 'custom') {
+    if (!askThread) return;
+    if (streaming && stopCurrent) stopCurrent();
+
+    streaming = true;
+    askSendBtn?.classList.add('is-streaming');
+    askSendBtn.disabled = false;
+
+    askThread.hidden = false;
+    if (askClearBtn) askClearBtn.hidden = false;
+
+    const turn = document.createElement('div');
+    turn.className = 'ask-turn';
+
+    const userEl = document.createElement('div');
+    userEl.className = 'ask-user-bubble squircle';
+    userEl.textContent = question;
+
+    const botEl = document.createElement('div');
+    botEl.className = 'ask-bot-bubble squircle';
+
+    const gooPill = document.createElement('div');
+    gooPill.className = 'ask-goo-pill';
+    gooPill.innerHTML = `<span class="goo-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono-label shimmer-text">Thinking</span>`;
+
+    const replyEl = document.createElement('div');
+    replyEl.className = 'ask-reply-text';
+    replyEl.hidden = true;
+
+    const linksEl = document.createElement('div');
+    linksEl.className = 'ask-links';
+    linksEl.hidden = true;
+
+    botEl.appendChild(gooPill);
+    botEl.appendChild(replyEl);
+    botEl.appendChild(linksEl);
+    turn.appendChild(userEl);
+    turn.appendChild(botEl);
+    askThread.appendChild(turn);
+    askThread.scrollTop = askThread.scrollHeight;
+
+    const ans = resolveAnswer(kind, question);
+    linksEl.innerHTML = ans.links
+      .map((l) => `<a href="${l.href}" class="ask-link-chip">${l.label}</a>`)
+      .join('');
+
+    stopCurrent = () => {
+      gooPill.hidden = true;
+      replyEl.hidden = false;
+      linksEl.hidden = false;
+      finishAsk();
+    };
+
+    gooTimer = setTimeout(() => {
+      gooPill.hidden = true;
+      replyEl.hidden = false;
+
+      const tokens = ans.text.match(/[A-Za-z0-9.@/-]+|\s+|[\u4e00-\u9fff]{1,2}|[^\s]/g) ?? [ans.text];
+      let idx = 0;
+
+      tokenTimer = setInterval(() => {
+        if (!streaming || idx >= tokens.length) {
+          clearInterval(tokenTimer);
+          linksEl.hidden = false;
+          askThread.scrollTop = askThread.scrollHeight;
+          finishAsk();
+          return;
+        }
+        const span = document.createElement('span');
+        span.className = 'stream-word';
+        span.textContent = tokens[idx];
+        replyEl.appendChild(span);
+        idx += 1;
+        if (idx % 10 === 0) askThread.scrollTop = askThread.scrollHeight;
+      }, 24);
+    }, 460);
+  }
+
+  document.querySelectorAll('[data-ask-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-ask-preset') || 'focus';
+      runAsk(btn.textContent?.trim() || '介绍下自己', id);
+    });
+  });
+
+  askForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (streaming && stopCurrent) {
+      stopCurrent();
+      return;
+    }
+    const q = askInput?.value.trim();
+    if (!q) return;
+    askInput.value = '';
+    resizeAskInput();
+    runAsk(q, 'custom');
+  });
+
+  askClearBtn?.addEventListener('click', () => {
+    if (streaming && stopCurrent) stopCurrent();
+    if (askThread) {
+      askThread.innerHTML = '';
+      askThread.hidden = true;
+    }
+    askClearBtn.hidden = true;
+  });
+</script>
+
+<style>
+  .ask-card {
+    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .ask-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ask-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ask-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ask-preset-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-card);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .ask-preset-pill:hover {
+    border-color: var(--accent-orange);
+    background: var(--accent-orange-light);
+  }
+
+  .ask-thread {
+    display: grid;
+    gap: 14px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .ask-thread[hidden] {
+    display: none;
+  }
+
+  :global(.ask-turn) {
+    display: grid;
+    gap: 10px;
+  }
+
+  :global(.ask-user-bubble) {
+    justify-self: end;
+    max-width: 82%;
+    padding: 9px 15px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  :global(.ask-bot-bubble) {
+    justify-self: start;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 18px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+  }
+
+  :global(.ask-goo-pill) {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  :global(.ask-goo-pill[hidden]) {
+    display: none;
+  }
+
+  :global(.ask-reply-text) {
+    font-size: 0.94rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  :global(.ask-links) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline-subtle);
+  }
+
+  :global(.ask-links[hidden]) {
+    display: none;
+  }
+
+  :global(.ask-link-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-stone);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: transform 0.22s var(--ease-hop), background-color 0.18s ease;
+  }
+
+  :global(.ask-link-chip:hover) {
+    background: var(--ink);
+    color: var(--surface);
+    transform: translateY(-2px);
+  }
+
+  .ask-prompt-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 10px 10px 16px;
+    border-radius: 22px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ask-textarea {
+    flex: 1;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.94rem;
+    line-height: 24px;
+    max-height: 84px;
+    padding: 4px 0;
+  }
+
+  .ask-textarea::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .ask-send-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--surface-stone);
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .ask-send-btn.is-ready,
+  .ask-send-btn.is-streaming {
+    background: var(--ink-strong);
+    color: var(--surface);
+  }
+
+  .ask-send-btn .icon-stop {
+    display: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2.5px;
+    background: var(--surface);
+  }
+
+  .ask-send-btn.is-streaming .icon-send {
+    display: none;
+  }
+
+  .ask-send-btn.is-streaming .icon-stop {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .ask-card {
+      padding: 20px 16px;
+    }
+  }
+</style>

@@ -1,0 +1,851 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteMeta } from '@/data/site';
+
+const labReadAlongLines = [
+  '微交互的本质是给不确定性提供物理锚点。',
+  '弹簧曲线让元素移动像纸片一样轻快自然。',
+  '来源胶囊把 AI 结论与原文证据牢牢绑定。',
+];
+---
+
+<BaseLayout title={`组件实验室 /Lab · ${siteMeta.brand}`} description="灵感源自 DesignBookmark 的 AI 与微交互组件活体演示实验室。">
+  <section class="page-head frame">
+    <span class="pill pill-purple">INTERACTION LAB · 04 LIVE PROTOTYPES</span>
+    <h1 class="display-lg" style="margin-top: 14px;">AI 与微交互组件实验室。</h1>
+    <p class="text-muted page-sub">
+      把文章里写过的弹簧曲线、粒子球体与 AI 伴读原语做成可以直接上手把玩的活体舞台，每张卡片右上角都支持独立切换日/夜画布。
+    </p>
+  </section>
+
+  <section class="container-wide" style="padding-bottom: 92px;">
+    <div class="lab-grid">
+      <!-- Card 1: Thinking Sphere -->
+      <article class="lab-card squircle" data-lab-theme="dark">
+        <div class="lab-stage">
+          <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Thinking Sphere 明暗舞台">
+            <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
+          </button>
+
+          <canvas class="lab-sphere-canvas" id="labSphereCanvas" aria-hidden="true"></canvas>
+
+          <div class="lab-sphere-bar">
+            <div class="lab-color-dots">
+              <button type="button" class="lc-dot is-active" style="background:#8e86cc;" data-sphere-color="#8e86cc" aria-label="静谧暮紫"></button>
+              <button type="button" class="lc-dot" style="background:#6c98c2;" data-sphere-color="#6c98c2" aria-label="钢蓝"></button>
+              <button type="button" class="lc-dot" style="background:#c97859;" data-sphere-color="#c97859" aria-label="陶土橙"></button>
+              <button type="button" class="lc-dot" style="background:#b89c52;" data-sphere-color="#b89c52" aria-label="暖砂金"></button>
+            </div>
+            <button type="button" class="lab-mini-btn" id="labSpherePulseBtn">触发思考聚拢 ✦</button>
+          </div>
+        </div>
+
+        <div class="lab-foot">
+          <div>
+            <h2>01 · Thinking Sphere</h2>
+            <p>720 点 Fibonacci 3D 呼吸粒子球，支持配色切换与扩散聚拢脉冲。</p>
+          </div>
+          <span class="pill pill-outline">Canvas 2D</span>
+        </div>
+      </article>
+
+      <!-- Card 2: Prompt Box + Goo Thinking -->
+      <article class="lab-card squircle" data-lab-theme="light">
+        <div class="lab-stage lab-stage--center">
+          <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Prompt Box 明暗舞台">
+            <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
+          </button>
+
+          <div class="lab-prompt-demo">
+            <div class="lab-goo-row" id="labGooRow" hidden>
+              <span class="goo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="mono-label shimmer-text" id="labGooLabel">Thinking · 正在生成草案</span>
+            </div>
+
+            <form class="lab-prompt-box" id="labPromptForm">
+              <textarea
+                id="labPromptInput"
+                class="lab-textarea"
+                rows="1"
+                placeholder="输入一句想法并回车..."
+                aria-label="Prompt Box 演示输入框"
+              ></textarea>
+              <button type="submit" class="lab-send-btn" id="labPromptBtn" aria-label="发送或停止" disabled>
+                <svg class="icon-send" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 13V3.5M8 3.5L3.5 8M8 3.5L12.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="icon-stop" aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lab-foot">
+          <div>
+            <h2>02 · Prompt Box + Goo Thinking</h2>
+            <p>输入框随换行自动增高，发送键与粘滞三点思考状态实时形变。</p>
+          </div>
+          <span class="pill pill-outline">Spring + SVG</span>
+        </div>
+      </article>
+
+      <!-- Card 3: Ghost Suggestion (Tab) -->
+      <article class="lab-card squircle" data-lab-theme="dark">
+        <div class="lab-stage lab-stage--center">
+          <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Ghost Suggestion 明暗舞台">
+            <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
+          </button>
+
+          <div class="lab-notes-card squircle">
+            <div class="lab-notes-head">
+              <span class="mono-label">Notes</span>
+              <span class="lab-notes-badge">Suggestions on</span>
+            </div>
+
+            <div class="lab-ghost-editor">
+              <div class="lab-ghost-mirror" aria-hidden="true">
+                <span class="lg-typed" id="labGhostTyped"></span><span class="lg-rest" id="labGhostRest"></span><span class="lg-tab" id="labGhostTab">Tab</span>
+              </div>
+              <input
+                type="text"
+                id="labGhostInput"
+                class="lab-ghost-input"
+                value="Build fast "
+                aria-label="Ghost Suggestion 输入演示"
+                autocomplete="off"
+              />
+            </div>
+
+            <p class="lab-ghost-tip mono-label" id="labGhostTip">试试按 Tab 键采纳灰色幽灵补全，或输入 Astro / CSS</p>
+          </div>
+        </div>
+
+        <div class="lab-foot">
+          <div>
+            <h2>03 · Ghost Suggestion</h2>
+            <p>输入时实时匹配词库预测灰色后缀，按 Tab 键帽轻跳完成补全。</p>
+          </div>
+          <span class="pill pill-outline">Tab Autocomplete</span>
+        </div>
+      </article>
+
+      <!-- Card 4: Citation Chips + Read Along -->
+      <article class="lab-card squircle" data-lab-theme="light">
+        <div class="lab-stage lab-stage--center">
+          <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Citation Chips 明暗舞台">
+            <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
+          </button>
+
+          <div class="lab-cite-demo">
+            <p class="lab-cite-prose">
+              好的 AI 界面会把不确定性包在清晰的物理反馈里
+              <button type="button" class="lab-cite-chip is-active" data-cite-target="0">[§ 物理锚点]</button>，
+              用弹簧曲线替代生硬切换
+              <button type="button" class="lab-cite-chip" data-cite-target="1">[§ 弹簧曲线]</button>，
+              并通过行内溯源确保结果可核验
+              <button type="button" class="lab-cite-chip" data-cite-target="2">[§ 原文证据]</button>。
+            </p>
+
+            <div class="lab-ra-box squircle">
+              <div class="lab-ra-pill" id="labRaPill" aria-hidden="true"></div>
+              {labReadAlongLines.map((line, i) => (
+                <div class:list={['lab-ra-line', { 'is-active': i === 0 }]} data-lab-ra-line={i}>
+                  <span class="mono-label">0{i + 1}</span>
+                  <span>{line}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-foot">
+          <div>
+            <h2>04 · Citation Chips + Read Along</h2>
+            <p>点击句末引文胶囊，弹性导读高亮条自动滑动锁定对应原文证据。</p>
+          </div>
+          <span class="pill pill-outline">Provenance UI</span>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 1. Per-card Light / Dark Stage Toggle
+  document.querySelectorAll<HTMLButtonElement>('[data-lab-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest<HTMLElement>('[data-lab-theme]');
+      if (!card) return;
+      card.dataset.labTheme = card.dataset.labTheme === 'dark' ? 'light' : 'dark';
+    });
+  });
+
+  // 2. Lab Thinking Sphere
+  const labCanvas = document.getElementById('labSphereCanvas') as HTMLCanvasElement | null;
+  const pulseBtn = document.getElementById('labSpherePulseBtn');
+  const colorDots = document.querySelectorAll<HTMLButtonElement>('[data-sphere-color]');
+  let labColor = '#8e86cc';
+  let labPulse = 0;
+
+  colorDots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      colorDots.forEach((d) => d.classList.remove('is-active'));
+      dot.classList.add('is-active');
+      labColor = dot.dataset.sphereColor ?? '#8e86cc';
+      labPulse = 0.85;
+    });
+  });
+
+  pulseBtn?.addEventListener('click', () => {
+    labPulse = 1.25;
+  });
+
+  if (labCanvas) {
+    const ctx = labCanvas.getContext('2d');
+    const N = 720;
+    const pts = Array.from({ length: N }, (_, i) => {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * Math.PI * (3 - Math.sqrt(5));
+      return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
+    });
+
+    const resize = () => {
+      const p = labCanvas.parentElement;
+      if (!p) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      labCanvas.width = p.clientWidth * dpr;
+      labCanvas.height = p.clientHeight * dpr;
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let ang = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const draw = () => {
+      const p = labCanvas.parentElement;
+      if (ctx && p) {
+        const w = p.clientWidth;
+        const h = p.clientHeight;
+        const isLight = p.closest<HTMLElement>('[data-lab-theme]')?.dataset.labTheme === 'light';
+        ctx.clearRect(0, 0, w, h);
+        const radius = Math.min(w, h) * 0.31;
+        const cx = w * 0.5;
+        const cy = h * 0.45;
+        labPulse *= 0.91;
+        const scalePulse = 1 + Math.sin(ang * 1.5) * 0.03 + labPulse * 0.25;
+        const cy1 = Math.cos(ang);
+        const sy1 = Math.sin(ang);
+
+        for (let i = 0; i < N; i++) {
+          const pt = pts[i];
+          const x1 = pt.x * cy1 - pt.z * sy1;
+          const z1 = pt.z * cy1 + pt.x * sy1;
+          const sc = 2.4 / (2.4 - z1 * 0.72);
+          const sx = cx + x1 * radius * scalePulse * sc;
+          const sy = cy + pt.y * radius * scalePulse * sc;
+          const alpha = Math.max(0.12, Math.min(0.85, (z1 + 1.15) * 0.36));
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.55 * sc, 0, Math.PI * 2);
+          ctx.fillStyle =
+            i % 4 === 0
+              ? labColor
+              : isLight
+                ? `rgba(26, 26, 25, ${alpha})`
+                : `rgba(247, 247, 242, ${alpha})`;
+          ctx.fill();
+        }
+      }
+      if (!reduced) {
+        ang += 0.006 + labPulse * 0.02;
+        requestAnimationFrame(draw);
+      }
+    };
+    draw();
+  }
+
+  // 3. Lab Prompt Box + Goo Thinking
+  const labForm = document.getElementById('labPromptForm');
+  const labInput = document.getElementById('labPromptInput') as HTMLTextAreaElement | null;
+  const labBtn = document.getElementById('labPromptBtn') as HTMLButtonElement | null;
+  const labGooRow = document.getElementById('labGooRow');
+  const labGooLabel = document.getElementById('labGooLabel');
+  let labBusy = false;
+  let labTimer: number | undefined;
+
+  const syncLabInput = () => {
+    if (!labInput || !labBtn) return;
+    labInput.style.height = 'auto';
+    labInput.style.height = `${Math.min(78, Math.max(24, labInput.scrollHeight))}px`;
+    const ok = labInput.value.trim().length > 0;
+    labBtn.disabled = !ok && !labBusy;
+    labBtn.classList.toggle('is-ready', ok && !labBusy);
+  };
+
+  labInput?.addEventListener('input', syncLabInput);
+  labInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!labBusy && labInput.value.trim()) {
+        labForm?.dispatchEvent(new Event('submit', { cancelable: true }));
+      }
+    }
+  });
+
+  labForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (labBusy) {
+      labBusy = false;
+      clearTimeout(labTimer);
+      labBtn?.classList.remove('is-streaming');
+      if (labGooRow) labGooRow.hidden = true;
+      syncLabInput();
+      return;
+    }
+    if (!labInput?.value.trim()) return;
+    labBusy = true;
+    labBtn?.classList.add('is-streaming');
+    if (labBtn) labBtn.disabled = false;
+    if (labGooRow) labGooRow.hidden = false;
+    if (labGooLabel) labGooLabel.textContent = `Thinking · “${labInput.value.trim().slice(0, 14)}”`;
+    labInput.value = '';
+    syncLabInput();
+
+    labTimer = window.setTimeout(() => {
+      labBusy = false;
+      labBtn?.classList.remove('is-streaming');
+      if (labGooLabel) labGooLabel.textContent = 'Draft ready ✓';
+      syncLabInput();
+    }, 1800);
+  });
+
+  // 4. Lab Ghost Suggestion
+  const ghostInput = document.getElementById('labGhostInput') as HTMLInputElement | null;
+  const ghostTyped = document.getElementById('labGhostTyped');
+  const ghostRest = document.getElementById('labGhostRest');
+  const ghostTab = document.getElementById('labGhostTab');
+  const ghostTip = document.getElementById('labGhostTip');
+
+  const phrases = [
+    'Build fast with Astro 7.5 & Squircle UI',
+    'Astro Content Layer zero-JS architecture',
+    'CSS Motion spring physics 0.28s hop',
+    'CanvasNote local-first CRDT sync',
+  ];
+  let activeGhostMatch = '';
+
+  const syncGhost = () => {
+    if (!ghostInput || !ghostTyped || !ghostRest || !ghostTab) return;
+    const val = ghostInput.value;
+    const lower = val.toLowerCase();
+    const hit = val ? phrases.find((p) => p.toLowerCase().startsWith(lower) && p.length > val.length) : '';
+    if (hit) {
+      activeGhostMatch = val + hit.slice(val.length);
+      ghostTyped.textContent = val;
+      ghostRest.textContent = hit.slice(val.length);
+      ghostTab.hidden = false;
+    } else {
+      activeGhostMatch = '';
+      ghostTyped.textContent = '';
+      ghostRest.textContent = '';
+      ghostTab.hidden = true;
+    }
+  };
+
+  syncGhost();
+  ghostInput?.addEventListener('input', syncGhost);
+  ghostInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && activeGhostMatch && ghostInput) {
+      e.preventDefault();
+      ghostInput.value = activeGhostMatch;
+      ghostTab?.classList.add('is-accepted');
+      if (ghostTip) ghostTip.textContent = '已采纳幽灵补全 ✓（可清空继续测试）';
+      setTimeout(() => ghostTab?.classList.remove('is-accepted'), 200);
+      syncGhost();
+    }
+  });
+
+  // 5. Lab Citation Chips + Read Along
+  const citeChips = document.querySelectorAll<HTMLButtonElement>('[data-cite-target]');
+  const raLines = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-ra-line]'));
+  const raPill = document.getElementById('labRaPill');
+
+  const moveLabRa = (idx: number) => {
+    citeChips.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+    raLines.forEach((l, i) => l.classList.toggle('is-active', i === idx));
+    const target = raLines[idx];
+    if (raPill && target) {
+      raPill.style.transform = `translateY(${target.offsetTop}px)`;
+      raPill.style.height = `${target.offsetHeight}px`;
+    }
+  };
+
+  requestAnimationFrame(() => moveLabRa(0));
+  citeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      moveLabRa(Number(chip.dataset.citeTarget ?? 0));
+    });
+  });
+</script>
+
+<style>
+  .page-head {
+    padding: 52px 0 36px;
+    text-align: center;
+  }
+
+  .page-sub {
+    max-width: 620px;
+    margin: 14px auto 0;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .lab-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .lab-stage {
+    position: relative;
+    height: 290px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    padding: 20px;
+    background: #f2f1ed;
+    color: #1c1c1a;
+    border: 1px solid rgba(28, 28, 26, 0.08);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-stage {
+    background: #0d0d0d;
+    color: #f7f7f2;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .lab-stage--center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lab-theme-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 6;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(28, 28, 26, 0.14);
+    background: rgba(255, 255, 255, 0.88);
+    color: #1c1c1a;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-theme-btn {
+    background: rgba(34, 34, 32, 0.9);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f7f7f2;
+  }
+
+  .lab-card[data-lab-theme='light'] .lt-sun,
+  .lab-card[data-lab-theme='dark'] .lt-moon {
+    display: none;
+  }
+
+  /* Sphere */
+  .lab-sphere-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lab-sphere-bar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .lab-color-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lc-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+
+  .lc-dot.is-active {
+    border-color: #ffffff;
+    transform: scale(1.15);
+  }
+
+  .lab-card[data-lab-theme='light'] .lc-dot.is-active {
+    border-color: #1c1c1a;
+  }
+
+  .lab-mini-btn {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(26, 26, 25, 0.85);
+    color: #f7f7f2;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  /* Prompt Box Demo */
+  .lab-prompt-demo {
+    width: 100%;
+    max-width: 380px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .lab-goo-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1c1c1a;
+    border: 1px solid rgba(28, 28, 26, 0.08);
+    width: fit-content;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-goo-row {
+    background: rgba(26, 26, 25, 0.92);
+    color: #f7f7f2;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .lab-card[data-lab-theme='light'] .shimmer-text {
+    background: linear-gradient(90deg, #6c6a64 20%, #1c1c1a 50%, #6c6a64 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lab-card[data-lab-theme='dark'] .shimmer-text {
+    background: linear-gradient(90deg, rgba(247, 247, 242, 0.48) 20%, #f7f7f2 50%, rgba(247, 247, 242, 0.48) 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lab-goo-row[hidden] {
+    display: none;
+  }
+
+  .lab-prompt-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 10px 10px 16px;
+    border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid rgba(28, 28, 26, 0.14);
+    color: #1c1c1a;
+    box-shadow: var(--shadow-card);
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-prompt-box {
+    background: #1a1a19;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f7f7f2;
+  }
+
+  .lab-textarea {
+    flex: 1;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: inherit;
+    font-size: 0.9rem;
+    line-height: 24px;
+    max-height: 78px;
+  }
+
+  .lab-textarea::placeholder {
+    color: #7d7b74;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-textarea::placeholder {
+    color: #9b978e;
+  }
+
+  .lab-send-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: #e9e6de;
+    color: #6c6a64;
+    display: grid;
+    place-items: center;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-send-btn {
+    background: #2c2b28;
+    color: #9b978e;
+  }
+
+  .lab-send-btn.is-ready,
+  .lab-send-btn.is-streaming {
+    background: #1c1c1a;
+    color: #ffffff;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-send-btn.is-ready,
+  .lab-card[data-lab-theme='dark'] .lab-send-btn.is-streaming {
+    background: #f7f7f2;
+    color: #1a1a19;
+  }
+
+  .lab-send-btn .icon-stop {
+    display: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .lab-send-btn.is-streaming .icon-send { display: none; }
+  .lab-send-btn.is-streaming .icon-stop { display: block; }
+
+  /* Ghost Suggestion Demo */
+  .lab-notes-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #1a1a19;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f7f7f2;
+  }
+
+  .lab-card[data-lab-theme='light'] .lab-notes-card {
+    background: #ffffff;
+    border-color: rgba(28, 28, 26, 0.12);
+    color: #1c1c1a;
+  }
+
+  .lab-notes-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .lab-notes-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(166, 138, 255, 0.22);
+    color: #d9cdff;
+    font-size: 0.72rem;
+  }
+
+  .lab-card[data-lab-theme='light'] .lab-notes-badge {
+    background: #ebe9f4;
+    color: #383361;
+  }
+
+  .lab-ghost-editor {
+    position: relative;
+    height: 30px;
+    margin-bottom: 14px;
+  }
+
+  .lab-ghost-mirror {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    white-space: pre;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 30px;
+  }
+
+  .lg-typed { color: transparent; }
+  .lg-rest { color: rgba(247, 247, 242, 0.36); }
+  .lab-card[data-lab-theme='light'] .lg-rest { color: #8c8982; }
+
+  .lg-tab {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    transition: transform 0.18s var(--ease-hop);
+  }
+
+  .lab-card[data-lab-theme='light'] .lg-tab {
+    background: #e9e6de;
+    color: #3a3935;
+  }
+
+  .lg-tab[hidden] { display: none; }
+  .lg-tab.is-accepted { transform: translateY(2px) scale(0.92); }
+
+  .lab-ghost-input {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 30px;
+  }
+
+  .lab-ghost-tip {
+    margin: 0;
+    opacity: 0.65;
+  }
+
+  /* Citation + Read Along Demo */
+  .lab-cite-demo {
+    width: 100%;
+    max-width: 420px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .lab-cite-prose {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .lab-cite-chip {
+    display: inline-flex;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 28, 26, 0.22);
+    background: #ffffff;
+    color: #1c1c1a;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-inline: 2px;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-cite-chip {
+    background: #242320;
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f7f7f2;
+  }
+
+  .lab-cite-chip.is-active {
+    background: #6e67a8;
+    border-color: #57508f;
+    color: #fcfbf8;
+  }
+
+  .lab-ra-box {
+    position: relative;
+    padding: 8px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid rgba(28, 28, 26, 0.12);
+    color: #1c1c1a;
+    display: grid;
+    gap: 4px;
+  }
+
+  .lab-card[data-lab-theme='dark'] .lab-ra-box {
+    background: #1a1a19;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #f7f7f2;
+  }
+
+  .lab-ra-pill {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 0;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(166, 138, 255, 0.22);
+    border: 1px solid rgba(123, 84, 245, 0.35);
+    transition: transform 0.34s var(--ease-hop), height 0.25s ease;
+    pointer-events: none;
+  }
+
+  .lab-ra-line {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    opacity: 0.65;
+    transition: opacity 0.2s ease;
+  }
+
+  .lab-ra-line.is-active {
+    opacity: 1;
+    font-weight: 500;
+  }
+
+  .lab-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 6px 4px;
+  }
+
+  .lab-foot h2 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    margin: 0 0 4px;
+  }
+
+  .lab-foot p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 900px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

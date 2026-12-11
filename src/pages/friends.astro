@@ -1,0 +1,158 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { friendsList, siteMeta } from '@/data/site';
+
+const exchangeSnippet = `名称：${siteMeta.brand}
+简介：${siteMeta.description}
+网址：${siteMeta.siteUrl}
+头像：${siteMeta.siteUrl}/favicon.svg`;
+---
+
+<BaseLayout title={`友链 Friends · ${siteMeta.brand}`} description="常读的技术博客与独立创作者站点推荐，以及友链交换说明。">
+  <section class="page-head frame">
+    <span class="pill pill-purple">READING &amp; FRIENDS · 常读博客与友链</span>
+    <h1 class="display-lg" style="margin-top: 14px;">常读博客与同路人。</h1>
+    <p class="text-muted page-sub">
+      在算法信息流之外，这里收藏着我在 AI Agent、工程实践与交互设计上反复回看的优质博客，也开放第一批独立站点友链交换。
+    </p>
+  </section>
+
+  <section class="container-wide" style="padding-bottom: 88px;">
+    <div class="friends-grid">
+      {friendsList.map((f) => (
+        <a href={f.url} target="_blank" rel="noreferrer" class="friend-card squircle hop group">
+          <div class="friend-top">
+            <span class="friend-avatar">{f.name.slice(0, 1)}</span>
+            <span class="pill pill-outline">{f.tag}</span>
+          </div>
+          <h2 class="wavy-link">{f.name}</h2>
+          <span class="mono-label text-muted">{f.handle}</span>
+          <p>{f.desc}</p>
+        </a>
+      ))}
+    </div>
+
+    <div class="exchange-box squircle">
+      <div>
+        <span class="pill pill-orange">EXCHANGE · 交换友链</span>
+        <h2 class="display-md" style="margin: 12px 0 8px;">欢迎互加友链</h2>
+        <p class="text-muted" style="margin: 0 0 14px;">
+          只要你的博客持续输出原创内容（技术、设计、产品或生活随笔），随时把你的站点信息发到 {siteMeta.email}。
+        </p>
+        <button type="button" class="btn btn-black btn-sm squircle" id="copyFriendInfoBtn" data-snippet={exchangeSnippet}>
+          复制本站友链信息
+        </button>
+      </div>
+      <pre class="exchange-pre squircle"><code>{exchangeSnippet}</code></pre>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('copyFriendInfoBtn');
+  btn?.addEventListener('click', async () => {
+    const text = btn.dataset.snippet ?? '';
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '已复制友链模板 ✓';
+      setTimeout(() => {
+        btn.textContent = '复制本站友链信息';
+      }, 2000);
+    } catch {
+      btn.textContent = '请手动复制右侧内容';
+    }
+  });
+</script>
+
+<style>
+  .page-head {
+    padding: 52px 0 36px;
+    text-align: center;
+  }
+
+  .page-sub {
+    max-width: 580px;
+    margin: 14px auto 0;
+  }
+
+  .friends-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+
+  .friend-card {
+    padding: 24px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .friend-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .friend-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-purple);
+    background: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+
+  .friend-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    margin: 0;
+    width: fit-content;
+  }
+
+  .friend-card p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .exchange-box {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 28px;
+    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+  }
+
+  .exchange-pre {
+    margin: 0;
+    padding: 18px;
+    background: #141413;
+    color: #f7f7f2;
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 780px) {
+    .friends-grid,
+    .exchange-box {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

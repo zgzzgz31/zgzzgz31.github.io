@@ -1,0 +1,691 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectVisual from '@/components/ProjectVisual.astro';
+import ArticleAiReader from '@/components/ArticleAiReader.astro';
+import GiscusComments from '@/components/GiscusComments.astro';
+import { extractArticleKnowledge } from '@/utils/articleIndex';
+import { siteMeta } from '@/data/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const knowledge = extractArticleKnowledge(post.body ?? '', headings);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<BaseLayout
+  title={`${post.data.title} · ${siteMeta.brand}`}
+  description={post.data.description}
+  type="article"
+  pubDate={post.data.pubDate}
+>
+  <!-- Top Reading Progress Bar -->
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+  <article class="post-page" id="postPageRoot" data-zen="false">
+    <!-- Article Header -->
+    <header class="post-head container-medium">
+      <nav class="breadcrumbs mono-label text-muted" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/blog">技术文章</a>
+        <span>/</span>
+        <span>{post.data.category}</span>
+      </nav>
+
+      <div class="post-badges">
+        <span class:list={['pill', `pill-${post.data.accent}`]}>{post.data.category}</span>
+        {post.data.tags.map((tag) => (
+          <span class="pill pill-outline">#{tag}</span>
+        ))}
+      </div>
+
+      <h1 class="display-lg post-title">{post.data.title}</h1>
+      <p class="post-desc text-muted">{post.data.description}</p>
+
+      <div class="post-meta-bar">
+        <div class="post-author">
+          <span class="post-avatar">{siteMeta.author.slice(0, 1)}</span>
+          <div>
+            <strong>{siteMeta.author} ({siteMeta.handle})</strong>
+            <span class="mono-label text-muted">
+              发布于 {formatDate(post.data.pubDate)} · 预计阅读 {post.data.readingTime} · 阅读 <strong class="post-views-num tabular-nums" data-visit-metric="page_pv">--</strong> 次
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-stone btn-sm squircle" id="copyPostLinkBtn">
+          复制本文链接
+        </button>
+      </div>
+
+      <div class="post-cover selection-frame squircle">
+        <span class="selection-handle tl"></span>
+        <span class="selection-handle tr"></span>
+        <span class="selection-handle bl"></span>
+        <span class="selection-handle br"></span>
+        <ProjectVisual visualKey={post.data.coverKey} />
+      </div>
+    </header>
+
+    <!-- Body + Sticky TOC -->
+    <div class="post-layout container-wide">
+      <div class="post-main-col">
+        <ArticleAiReader
+          title={post.data.title}
+          category={post.data.category}
+          readingTime={post.data.readingTime}
+          sections={knowledge.sections}
+          takeaways={knowledge.takeaways}
+          allQuotes={knowledge.allQuotes}
+          codeCount={knowledge.codeCount}
+        />
+
+        <div class="post-body-card squircle">
+          <div class="prose" id="postProse" data-font-scale="md">
+            <Content />
+          </div>
+
+          <footer class="post-colophon">
+            <div>
+              <span class="mono-label text-muted">COLOPHON · 写完于 {formatDate(post.data.pubDate)}</span>
+              <p>感谢安静读到这里。若文中的思考对你有启发，欢迎转发或来实验室把玩交互原型。</p>
+            </div>
+            <div class="post-colophon__actions">
+              <button type="button" class="btn btn-stone btn-sm squircle" id="copyColophonLinkBtn">复制链接</button>
+              <a href="/lab" class="btn btn-outline btn-sm squircle">逛逛 /Lab ↗</a>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <aside class="post-toc-col" aria-label="阅读控制与目录">
+        <div class="reading-control-box squircle">
+          <div class="rc-progress-row">
+            <span class="mono-label text-muted">READING · 阅读进度</span>
+            <span class="mono-label tabular-nums" id="rcPercent">0%</span>
+          </div>
+          <div class="rc-bar" aria-hidden="true">
+            <span id="rcBarFill"></span>
+          </div>
+
+          <div class="rc-scale-row">
+            <span class="mono-label text-muted">字号</span>
+            <div class="rc-scale-group" role="group" aria-label="正文字号调节">
+              <button type="button" class="rc-scale-btn" data-font-btn="sm">A-</button>
+              <button type="button" class="rc-scale-btn is-active" data-font-btn="md">标准</button>
+              <button type="button" class="rc-scale-btn" data-font-btn="lg">A+</button>
+            </div>
+          </div>
+
+          <div class="rc-action-row">
+            <button type="button" class="rc-action-btn squircle" id="zenToggleBtn" aria-pressed="false">
+              <span>静心模式</span>
+              <span class="mono-label">Zen</span>
+            </button>
+            <a href="#articleAiReader" class="rc-action-btn rc-action-btn--ai squircle">
+              <span>✦ 跳到 AI 伴读</span>
+            </a>
+          </div>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <div class="toc-box squircle">
+            <p class="mono-label toc-title">ON THIS PAGE · 目录</p>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class:list={[`toc-depth-${h.depth}`]}>
+                  <a href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <!-- Floating Exit Zen Mode Pill -->
+    <button type="button" class="zen-exit-pill squircle" id="zenExitBtn" hidden>
+      <span>退出静心模式</span>
+      <kbd>ESC</kbd>
+    </button>
+
+    <!-- Comments / Discussion -->
+    <GiscusComments />
+
+    <!-- Prev / Next Navigation -->
+    <nav class="post-nav container-medium" aria-label="上下篇文章">
+      {prevPost ? (
+        <a href={`/blog/${prevPost.id}`} class="post-nav-card squircle hop">
+          <span class="mono-label text-muted">← 上一篇</span>
+          <strong>{prevPost.data.title}</strong>
+        </a>
+      ) : (
+        <a href="/blog" class="post-nav-card squircle hop">
+          <span class="mono-label text-muted">← 返回</span>
+          <strong>查看全部技术文章</strong>
+        </a>
+      )}
+
+      {nextPost ? (
+        <a href={`/blog/${nextPost.id}`} class="post-nav-card post-nav-card--right squircle hop">
+          <span class="mono-label text-muted">下一篇 →</span>
+          <strong>{nextPost.data.title}</strong>
+        </a>
+      ) : (
+        <a href="/projects" class="post-nav-card post-nav-card--right squircle hop">
+          <span class="mono-label text-muted">继续探索 →</span>
+          <strong>看看我做的开源与项目作品</strong>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const progressBar = document.getElementById('readProgress');
+  const copyLinkBtn = document.getElementById('copyPostLinkBtn');
+  const copyColophonBtn = document.getElementById('copyColophonLinkBtn');
+  const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]');
+
+  const postRoot = document.getElementById('postPageRoot');
+  const proseEl = document.getElementById('postProse');
+  const rcPercent = document.getElementById('rcPercent');
+  const rcBarFill = document.getElementById('rcBarFill');
+  const fontBtns = document.querySelectorAll<HTMLButtonElement>('[data-font-btn]');
+  const zenToggleBtn = document.getElementById('zenToggleBtn');
+  const zenExitBtn = document.getElementById('zenExitBtn');
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      const rounded = Math.round(pct);
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (rcPercent) rcPercent.textContent = `${rounded}%`;
+      if (rcBarFill) rcBarFill.style.width = `${pct}%`;
+    },
+    { passive: true }
+  );
+
+  async function copyUrlWithFeedback(btn: HTMLElement | null, defaultLabel: string) {
+    if (!btn) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      btn.textContent = '链接已复制 ✓';
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+      }, 2000);
+    } catch {
+      btn.textContent = '请复制地址栏';
+    }
+  }
+
+  copyLinkBtn?.addEventListener('click', () => copyUrlWithFeedback(copyLinkBtn, '复制本文链接'));
+  copyColophonBtn?.addEventListener('click', () => copyUrlWithFeedback(copyColophonBtn, '复制链接'));
+
+  // Font Scale Controls (persisted to localStorage)
+  function applyFontScale(scale: string) {
+    if (!proseEl) return;
+    proseEl.dataset.fontScale = scale;
+    fontBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.fontBtn === scale));
+    try {
+      localStorage.setItem('jing_prose_scale', scale);
+    } catch {}
+  }
+
+  try {
+    const savedScale = localStorage.getItem('jing_prose_scale');
+    if (savedScale && ['sm', 'md', 'lg'].includes(savedScale)) {
+      applyFontScale(savedScale);
+    }
+  } catch {}
+
+  fontBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyFontScale(btn.dataset.fontBtn ?? 'md'));
+  });
+
+  // Zen Mode Toggle
+  function setZenMode(enabled: boolean) {
+    if (!postRoot) return;
+    postRoot.dataset.zen = String(enabled);
+    zenToggleBtn?.setAttribute('aria-pressed', String(enabled));
+    if (zenExitBtn) zenExitBtn.hidden = !enabled;
+  }
+
+  zenToggleBtn?.addEventListener('click', () => {
+    const active = postRoot?.dataset.zen === 'true';
+    setZenMode(!active);
+  });
+
+  zenExitBtn?.addEventListener('click', () => setZenMode(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && postRoot?.dataset.zen === 'true') {
+      const cmdBackdrop = document.getElementById('cmdBackdrop');
+      if (!cmdBackdrop || cmdBackdrop.hidden) {
+        setZenMode(false);
+      }
+    }
+  });
+
+  // Heading Copy-Anchor Links + Active TOC Tracking
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
+  headings.forEach((h) => {
+    const id = h.getAttribute('id');
+    if (!id) return;
+    const anchorBtn = document.createElement('button');
+    anchorBtn.type = 'button';
+    anchorBtn.className = 'heading-anchor';
+    anchorBtn.textContent = '#';
+    anchorBtn.title = '复制该小节链接';
+    anchorBtn.setAttribute('aria-label', `复制「${h.textContent?.trim() ?? ''}」锚点链接`);
+    anchorBtn.addEventListener('click', async () => {
+      const url = `${window.location.origin}${window.location.pathname}#${id}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        anchorBtn.textContent = '已复制';
+        anchorBtn.classList.add('is-copied');
+        setTimeout(() => {
+          anchorBtn.textContent = '#';
+          anchorBtn.classList.remove('is-copied');
+        }, 1600);
+      } catch {}
+    });
+    h.appendChild(anchorBtn);
+  });
+
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            tocLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.tocSlug === id));
+          }
+        });
+      },
+      { rootMargin: '-18% 0px -70% 0px' }
+    );
+    headings.forEach((h) => obs.observe(h));
+  }
+</script>
+
+<style>
+  .read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--ink), var(--accent-purple));
+    z-index: 90;
+    transition: width 0.08s linear;
+  }
+
+  .post-page {
+    padding: 36px 0 80px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--ink);
+  }
+
+  .post-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .post-title {
+    margin-bottom: 14px;
+  }
+
+  .post-desc {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    margin: 0 0 24px;
+  }
+
+  .post-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0 24px;
+    border-top: 1px solid var(--hairline-subtle);
+  }
+
+  .post-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .post-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 3px solid var(--accent-purple);
+    background: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+
+  .post-author strong {
+    display: block;
+    font-size: 0.94rem;
+  }
+
+  .post-author .post-views-num {
+    display: inline;
+    font-size: inherit;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .post-cover {
+    border-radius: var(--radius-xl);
+    padding: 10px;
+    background: var(--surface-card);
+    margin-bottom: 36px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .post-body-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 40px 44px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .post-toc-col {
+    position: sticky;
+    top: 104px;
+    display: grid;
+    gap: 14px;
+  }
+
+  /* Zen Mode */
+  .post-page[data-zen='true'] .post-layout {
+    grid-template-columns: minmax(0, 780px);
+    justify-content: center;
+  }
+
+  .post-page[data-zen='true'] .post-toc-col {
+    display: none;
+  }
+
+  .zen-exit-pill {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 75;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .zen-exit-pill[hidden] {
+    display: none;
+  }
+
+  .zen-exit-pill kbd {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.16);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+  }
+
+  :global(html[data-theme='dark']) .zen-exit-pill kbd {
+    background: rgba(19, 19, 18, 0.14);
+  }
+
+  /* Reading Control Box */
+  .reading-control-box {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .rc-progress-row,
+  .rc-scale-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rc-bar {
+    height: 4px;
+    border-radius: 99px;
+    background: var(--surface-stone);
+    overflow: hidden;
+  }
+
+  .rc-bar span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--ink), var(--accent-purple));
+    transition: width 0.1s linear;
+  }
+
+  .rc-scale-group {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface-stone);
+    gap: 2px;
+  }
+
+  .rc-scale-btn {
+    padding: 3px 9px;
+    border-radius: 7px;
+    border: 0;
+    background: transparent;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .rc-scale-btn.is-active {
+    background: var(--surface-card);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .rc-action-row {
+    display: grid;
+    gap: 7px;
+  }
+
+  .rc-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .rc-action-btn:hover {
+    background: var(--surface-stone);
+  }
+
+  .rc-action-btn--ai {
+    background: var(--accent-purple-soft);
+    border-color: rgba(110, 103, 168, 0.28);
+    color: var(--accent-purple-ink);
+    justify-content: center;
+  }
+
+  /* End-Cap Colophon */
+  .post-colophon {
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 1px solid var(--hairline-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .post-colophon p {
+    margin: 6px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .post-colophon__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .toc-box {
+    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+  }
+
+  .toc-title {
+    margin: 0 0 12px;
+    color: var(--ink-muted);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .toc-list a {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    padding-left: 10px;
+    border-left: 2px solid transparent;
+    transition: color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .toc-depth-3 a {
+    padding-left: 20px;
+    font-size: 0.8rem;
+  }
+
+  .toc-list a:hover,
+  .toc-list a.is-active {
+    color: var(--ink);
+    border-left-color: var(--accent-purple);
+    font-weight: 600;
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 36px;
+  }
+
+  .post-nav-card {
+    padding: 20px 22px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    display: grid;
+    gap: 6px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .post-nav-card--right {
+    text-align: right;
+  }
+
+  .post-nav-card strong {
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .post-layout {
+      grid-template-columns: 1fr;
+    }
+    .post-toc-col {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .post-body-card {
+      padding: 24px 20px;
+    }
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .post-nav-card--right {
+      text-align: left;
+    }
+  }
+</style>

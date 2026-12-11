@@ -1,0 +1,209 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { nowItems, nowFocusColumns, siteMeta } from '@/data/site';
+---
+
+<BaseLayout title={`近况 /Now · ${siteMeta.brand}`} description={`${siteMeta.author}当前正在专注的项目、研究方向与阅读清单。`}>
+  <section class="page-head frame">
+    <span class="pill pill-blue">/NOW · LAST UPDATED 2026.12</span>
+    <h1 class="display-lg" style="margin-top: 14px;">这个月，我在忙些什么。</h1>
+    <p class="text-muted page-sub">
+      灵感来自 Derek Sivers 的 /now 页面约定——一张贴在工作室桌面上的安静便签墙，记录最近真正花时间的事情。
+    </p>
+
+    <div class="now-meta-strip">
+      <span class="pill pill-stone">坐标：{siteMeta.location}</span>
+      <span class="pill pill-stone">状态：静心研究与构建</span>
+      <span class="pill pill-stone">更新于 2026.12</span>
+    </div>
+  </section>
+
+  <section class="container-wide" style="padding-bottom: 88px;">
+    <div class="now-board bg-diamond-grid squircle">
+      <div class="now-grid">
+        {nowItems.map((item) => (
+          <div
+            class:list={['sticky-note', `sticky-note--${item.color}`, 'now-sticky', 'hop']}
+            style={`transform: rotate(${item.tilt});`}
+          >
+            <div class="now-sticky__top">
+              <span class="mono-label now-tag">{item.tag}</span>
+              <span class="now-pin" aria-hidden="true"></span>
+            </div>
+            <h2>{item.title}</h2>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="now-focus-grid">
+        <div class="focus-card squircle">
+          <span class="mono-label focus-eyebrow">DOING · 目前在做</span>
+          <ul>
+            {nowFocusColumns.doing.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="focus-card focus-card--muted squircle">
+          <span class="mono-label focus-eyebrow">NOT DOING · 目前刻意不做</span>
+          <ul>
+            {nowFocusColumns.avoiding.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="now-footer-note">
+        <span class="mono-label text-muted">Location: {siteMeta.location} · Quiet Building Mode</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/projects" class="btn btn-outline btn-sm squircle">看看正在做的项目</a>
+          <a href="/blog" class="btn btn-black btn-sm squircle">看看最近写出的文章 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 52px 0 32px;
+    text-align: center;
+  }
+
+  .page-sub {
+    max-width: 560px;
+    margin: 14px auto 18px;
+  }
+
+  .now-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .now-board {
+    padding: 40px 36px;
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-vignette);
+    display: grid;
+    gap: 28px;
+  }
+
+  .now-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .now-sticky {
+    padding: 26px;
+    border-radius: var(--radius-xl);
+  }
+
+  .now-sticky__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .now-tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .now-pin {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(28, 28, 26, 0.35);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  }
+
+  :global(html[data-theme='dark']) .now-tag {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  :global(html[data-theme='dark']) .now-pin {
+    background: rgba(244, 242, 236, 0.35);
+    box-shadow: none;
+  }
+
+  .now-sticky h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    margin: 0 0 10px;
+  }
+
+  .now-sticky p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.72;
+    opacity: 0.9;
+  }
+
+  /* Doing vs Not Doing */
+  .now-focus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .focus-card {
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .focus-card--muted {
+    background: var(--surface-stone);
+  }
+
+  .focus-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--ink-muted);
+  }
+
+  .focus-card ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 9px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+
+  .now-footer-note {
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  @media (max-width: 760px) {
+    .now-board {
+      padding: 22px 18px;
+    }
+    .now-grid,
+    .now-focus-grid {
+      grid-template-columns: 1fr;
+    }
+    .now-sticky {
+      transform: none !important;
+    }
+  }
+</style>

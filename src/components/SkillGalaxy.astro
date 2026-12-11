@@ -1,0 +1,477 @@
+---
+import { skillGalaxy } from '@/data/site';
+
+const categories = ['全部', 'Agent & LLM', 'RAG & 微调', '语音 & ML', '工程交付', 'Web 交互'] as const;
+const defaultNode = skillGalaxy[0];
+---
+
+<section class="section-pad container-wide reveal">
+  <div class="galaxy-intro">
+    <span class="pill pill-outline">SKILL GALAXY · 能力图谱</span>
+    <h2 class="display-lg" style="margin-top: 12px;">技术栈与长期探索领域。</h2>
+    <p class="text-muted">按维度筛选或点击任意星图节点，查看对应的实战积累与相关技术文章。</p>
+  </div>
+
+  <!-- Dark Rothko-Inspired Interactive Galaxy Panel -->
+  <div class="galaxy-box squircle" id="skillGalaxyBox">
+    <div class="galaxy-glow" id="galaxyGlow" aria-hidden="true"></div>
+
+    <div class="galaxy-topbar">
+      <div class="galaxy-filters" role="tablist" aria-label="技能分类筛选">
+        {categories.map((cat, i) => (
+          <button
+            type="button"
+            class:list={['galaxy-pill', { 'is-active': i === 0 }]}
+            data-galaxy-filter={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+      <span class="mono-label galaxy-hint">点击节点查看详情</span>
+    </div>
+
+    <!-- Starfield Node Canvas + 3D Thinking Sphere -->
+    <div class="galaxy-field" id="galaxyField">
+      <canvas class="thinking-sphere-canvas" id="thinkingSphereCanvas" aria-hidden="true"></canvas>
+      <span class="sphere-status mono-label" id="sphereStatusPill">
+        <i class="sphere-status__dot" aria-hidden="true"></i>
+        <span>Quiet sphere · Ready</span>
+      </span>
+
+      {skillGalaxy.map((node, idx) => (
+        <button
+          type="button"
+          class:list={['galaxy-node', { 'is-active': idx === 0 }]}
+          style={`left: ${node.x}%; top: ${node.y}%; --node-color: ${node.color};`}
+          data-node-id={node.id}
+          data-node-cat={node.category}
+          data-node-name={node.name}
+          data-node-level={node.level}
+          data-node-note={node.note}
+          data-node-blog={node.blogCategory}
+          data-node-color={node.color}
+        >
+          <span class="node-dot"></span>
+          <span class="node-label">{node.name}</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Bottom Detail Bar -->
+    <div class="galaxy-detail" id="galaxyDetail">
+      <div class="galaxy-detail__info">
+        <div class="galaxy-detail__head">
+          <strong id="gNodeName">{defaultNode.name}</strong>
+          <span class="galaxy-level" id="gNodeLevel">{defaultNode.level}</span>
+        </div>
+        <p id="gNodeNote">{defaultNode.note}</p>
+      </div>
+      <a href={`/blog?category=${encodeURIComponent(defaultNode.blogCategory)}`} class="btn btn-stone btn-sm squircle" id="gNodeLink">
+        <span>相关文章：{defaultNode.blogCategory}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const box = document.getElementById('skillGalaxyBox');
+  const glow = document.getElementById('galaxyGlow');
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-galaxy-filter]');
+  const nodes = document.querySelectorAll<HTMLButtonElement>('.galaxy-node');
+
+  const nameEl = document.getElementById('gNodeName');
+  const levelEl = document.getElementById('gNodeLevel');
+  const noteEl = document.getElementById('gNodeNote');
+  const linkEl = document.getElementById('gNodeLink') as HTMLAnchorElement | null;
+  const sphereCanvas = document.getElementById('thinkingSphereCanvas') as HTMLCanvasElement | null;
+  const sphereStatus = document.getElementById('sphereStatusPill');
+
+  // 3D Fibonacci Particle Thinking Sphere
+  let activeColor = '#8e86cc';
+  let pulseBoost = 0;
+  let pointerTiltX = 0;
+  let pointerTiltY = 0;
+  let isGalaxyVisible = true;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function triggerSpherePulse(colorHex?: string) {
+    if (colorHex) activeColor = colorHex;
+    pulseBoost = 1;
+    if (sphereStatus) {
+      const label = sphereStatus.querySelector('span');
+      if (label) label.textContent = 'Quiet sphere · Syncing';
+      sphereStatus.classList.add('is-pulsing');
+      setTimeout(() => {
+        if (label) label.textContent = 'Quiet sphere · Ready';
+        sphereStatus.classList.remove('is-pulsing');
+      }, 650);
+    }
+  }
+
+  if (sphereCanvas) {
+    const ctx = sphereCanvas.getContext('2d');
+    const N = 680;
+    const pts = Array.from({ length: N }, (_, i) => {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * Math.PI * (3 - Math.sqrt(5));
+      return {
+        x: Math.cos(theta) * r,
+        y,
+        z: Math.sin(theta) * r,
+      };
+    });
+
+    let cw = 0;
+    let ch = 0;
+    const resizeCanvas = () => {
+      const parent = sphereCanvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cw = parent.clientWidth;
+      ch = parent.clientHeight;
+      sphereCanvas.width = Math.max(1, Math.floor(cw * dpr));
+      sphereCanvas.height = Math.max(1, Math.floor(ch * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    if ('IntersectionObserver' in window && box) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isGalaxyVisible = entries[0]?.isIntersecting ?? true;
+        },
+        { threshold: 0.05 }
+      );
+      obs.observe(box);
+    }
+
+    let angle = 0;
+    const renderSphere = () => {
+      if (ctx && cw > 0 && ch > 0 && isGalaxyVisible) {
+        ctx.clearRect(0, 0, cw, ch);
+        const radius = Math.min(cw, ch) * 0.42;
+        const cx = cw * 0.5;
+        const cy = ch * 0.5;
+
+        pulseBoost *= 0.91;
+        const breathe = 1 + Math.sin(angle * 1.4) * 0.025 + pulseBoost * 0.24;
+
+        const cosY = Math.cos(angle + pointerTiltX);
+        const sinY = Math.sin(angle + pointerTiltX);
+        const cosX = Math.cos(0.28 + pointerTiltY);
+        const sinX = Math.sin(0.28 + pointerTiltY);
+
+        for (let i = 0; i < N; i++) {
+          const p = pts[i];
+          const x1 = p.x * cosY - p.z * sinY;
+          const z1 = p.z * cosY + p.x * sinY;
+          const y2 = p.y * cosX - z1 * sinX;
+          const z2 = z1 * cosX + p.y * sinX;
+
+          const scale = 2.3 / (2.3 - z2 * 0.72);
+          const sx = cx + x1 * radius * breathe * scale;
+          const sy = cy + y2 * radius * breathe * scale;
+          const depthAlpha = Math.max(0.08, Math.min(0.72, (z2 + 1.15) * 0.32));
+          const dotSize = Math.max(0.8, 1.55 * scale);
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
+          ctx.fillStyle = i % 5 === 0 ? activeColor : `rgba(247, 247, 242, ${depthAlpha})`;
+          if (i % 5 === 0) ctx.globalAlpha = depthAlpha * 0.85;
+          else ctx.globalAlpha = 1;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      if (!reducedMotion) {
+        angle += 0.0042 + pulseBoost * 0.015;
+        requestAnimationFrame(renderSphere);
+      }
+    };
+
+    renderSphere();
+  }
+
+  // Cursor-tracking blue/cyan glow + subtle sphere parallax
+  box?.addEventListener('pointermove', (e) => {
+    const rect = box.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    pointerTiltX = ((x / Math.max(1, rect.width)) - 0.5) * 0.35;
+    pointerTiltY = ((y / Math.max(1, rect.height)) - 0.5) * 0.25;
+    if (!glow) return;
+    glow.style.transform = `translate(${x - 180}px, ${y - 180}px)`;
+    glow.style.opacity = '1';
+  });
+
+  box?.addEventListener('pointerleave', () => {
+    pointerTiltX = 0;
+    pointerTiltY = 0;
+    if (glow) glow.style.opacity = '0.35';
+  });
+
+  function selectNode(btn: HTMLButtonElement) {
+    nodes.forEach((n) => n.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    if (nameEl) nameEl.textContent = btn.dataset.nodeName ?? '';
+    if (levelEl) levelEl.textContent = btn.dataset.nodeLevel ?? '';
+    if (noteEl) noteEl.textContent = btn.dataset.nodeNote ?? '';
+    if (linkEl) {
+      const cat = btn.dataset.nodeBlog ?? '';
+      linkEl.href = `/blog?category=${encodeURIComponent(cat)}`;
+      const span = linkEl.querySelector('span');
+      if (span) span.textContent = `相关文章：${cat}`;
+    }
+    triggerSpherePulse(btn.dataset.nodeColor);
+  }
+
+  nodes.forEach((node) => {
+    node.addEventListener('click', () => selectNode(node));
+  });
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.galaxyFilter ?? '全部';
+      filterBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      let firstMatch: HTMLButtonElement | null = null;
+      nodes.forEach((n) => {
+        const match = cat === '全部' || n.dataset.nodeCat === cat;
+        n.classList.toggle('is-dimmed', !match);
+        if (match && !firstMatch) firstMatch = n;
+      });
+      if (firstMatch) selectNode(firstMatch);
+    });
+  });
+</script>
+
+<style>
+  .galaxy-intro {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 28px;
+  }
+
+  .galaxy-intro p {
+    margin: 10px 0 0;
+    font-size: 1rem;
+  }
+
+  .galaxy-box {
+    position: relative;
+    background: var(--surface-dark);
+    color: var(--ink-on-dark);
+    border-radius: 22px;
+    padding: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .galaxy-glow {
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(61, 109, 153, 0.24), rgba(110, 103, 168, 0.08) 45%, transparent 72%);
+    pointer-events: none;
+    opacity: 0.35;
+    transition: opacity 0.3s ease;
+    z-index: 0;
+  }
+
+  .galaxy-topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .galaxy-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .galaxy-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink-ticker);
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .galaxy-pill:hover,
+  .galaxy-pill.is-active {
+    background: #3d6d99;
+    border-color: #6c98c2;
+    color: #f4f2ec;
+  }
+
+  .galaxy-hint {
+    color: var(--ink-ticker);
+  }
+
+  .galaxy-field {
+    position: relative;
+    z-index: 2;
+    height: 340px;
+    margin: 18px 0;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+      radial-gradient(circle at 50% 50%, rgba(166, 138, 255, 0.08), transparent 65%);
+    background-size: 26px 26px, 100% 100%;
+  }
+
+  .thinking-sphere-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sphere-status {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(13, 13, 13, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink-ticker);
+    pointer-events: none;
+  }
+
+  .sphere-status__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .sphere-status.is-pulsing .sphere-status__dot {
+    background: var(--accent-purple);
+    transform: scale(1.35);
+  }
+
+  .galaxy-node {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(26, 26, 25, 0.88);
+    color: #f7f7f2;
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: transform 0.28s var(--ease-hop), border-color 0.2s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .galaxy-node:hover,
+  .galaxy-node.is-active {
+    transform: translate(-50%, -56%) scale(1.06);
+    border-color: var(--node-color);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--node-color) 45%, transparent);
+    z-index: 4;
+  }
+
+  .galaxy-node.is-dimmed {
+    opacity: 0.25;
+  }
+
+  .node-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--node-color);
+    box-shadow: 0 0 10px var(--node-color);
+  }
+
+  .galaxy-detail {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .galaxy-detail__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .galaxy-detail__head strong {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+
+  .galaxy-level {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(166, 138, 255, 0.22);
+    color: #d9cdff;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .galaxy-detail__info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-ticker);
+  }
+
+  @media (max-width: 720px) {
+    .galaxy-field {
+      height: auto;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .galaxy-node {
+      position: static;
+      transform: none;
+    }
+    .galaxy-node:hover,
+    .galaxy-node.is-active {
+      transform: translateY(-2px);
+    }
+  }
+</style>
