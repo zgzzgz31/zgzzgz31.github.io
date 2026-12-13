@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" fill="none">
+  <rect width="1280" height="380" rx="24" fill="#f6f5f0"/>
+  <defs>
+    <pattern id="dgridLight" width="64" height="40" patternUnits="userSpaceOnUse">
+      <path d="M32 2L60 20L32 38L4 20Z" fill="#e2dfd6" fill-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="380" rx="24" fill="url(#dgridLight)"/>
+  <rect x="28" y="28" width="1224" height="324" rx="24" fill="#fcfbf8" stroke="#1c1c1a" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- Brand Petal Mark Container -->
+  <rect x="76" y="76" width="64" height="64" rx="18" fill="#1c1c1a"/>
+  <path d="M97 91C102.2 91 106 94.8 106 100V106H100C94.8 106 91 102.2 91 97C91 93.7 93.7 91 97 91Z" fill="#f6f5f0"/>
+  <path d="M119 91C122.3 91 125 93.7 125 97C125 102.2 121.2 106 116 106H110V100C110 94.8 113.8 91 119 91Z" fill="#6e67a8"/>
+  <path d="M91 119C91 113.8 94.8 110 100 110H106V116C106 121.2 102.2 125 97 125C93.7 125 91 122.3 91 119Z" fill="#6c6a64"/>
+  <path d="M110 110H116C121.2 110 125 113.8 125 119C125 122.3 122.3 125 119 125C113.8 125 110 121.2 110 116V110Z" fill="#b85d3b"/>
+
+  <!-- Status Eyebrow Pill -->
+  <rect x="158" y="88" width="296" height="36" rx="18" fill="#efede7" stroke="#1c1c1a" stroke-opacity="0.1"/>
+  <circle cx="178" cy="106" r="5" fill="#6e67a8"/>
+  <text x="194" y="111" fill="#3a3935" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600">@jing · QUIET DIGITAL STUDIO</text>
+
+  <!-- Main Display Title -->
+  <text x="76" y="212" fill="#1c1c1a" font-family="'Inter Tight', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.5">静 · JING.</text>
+  <rect x="336" y="220" width="46" height="5" rx="2.5" fill="#6e67a8"/>
+
+  <!-- Bilingual Subtitles -->
+  <text x="76" y="266" fill="#3a3935" font-family="'Inter', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="20" font-weight="500">Quiet Digital Studio · AI Engineering, Hybrid RAG &amp; Craft Web</text>
+  <text x="76" y="302" fill="#6c6a64" font-family="'Inter', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="16" font-weight="400">喧嚣信息流之外的一处数字自留地 — 技术长文、可控 Agent 与微交互实验室</text>
+
+  <!-- Right Side Figma-Style Selection Frame -->
+  <rect x="782" y="72" width="416" height="236" rx="18" fill="#f6f5f0" stroke="#3d6d99" stroke-width="2"/>
+  <rect x="777" y="67" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
+  <rect x="1193" y="67" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
+  <rect x="777" y="303" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
+  <rect x="1193" y="303" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
+
+  <!-- Bottom Dimension Pill -->
+  <rect x="920" y="295" width="140" height="24" rx="6" fill="#3d6d99"/>
+  <text x="990" y="311" text-anchor="middle" fill="#fcfbf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">1280 × 380 · Live</text>
+
+  <!-- Inner Mini Window Header -->
+  <rect x="802" y="92" width="376" height="32" rx="10" fill="#fcfbf8" stroke="#1c1c1a" stroke-opacity="0.1"/>
+  <circle cx="820" cy="108" r="4" fill="#b85d3b"/>
+  <circle cx="834" cy="108" r="4" fill="#b29349"/>
+  <circle cx="848" cy="108" r="4" fill="#6e67a8"/>
+  <text x="866" y="112" fill="#6c6a64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500">https://zgzzgz31.github.io</text>
+
+  <!-- Card Pill 1 -->
+  <rect x="802" y="138" width="376" height="44" rx="12" fill="#ebe9f4" stroke="#383361" stroke-opacity="0.14"/>
+  <circle cx="822" cy="160" r="5" fill="#6e67a8"/>
+  <text x="838" y="165" fill="#383361" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">Astro 7.5 · Zero-Framework UI</text>
+
+  <!-- Card Pill 2 -->
+  <rect x="802" y="192" width="376" height="44" rx="12" fill="#dce6f0" stroke="#223b54" stroke-opacity="0.14"/>
+  <circle cx="822" cy="214" r="5" fill="#3d6d99"/>
+  <text x="838" y="219" fill="#223b54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">22 Static Routes · &lt;2s Build</text>
+
+  <!-- Card Pill 3 -->
+  <rect x="802" y="246" width="376" height="40" rx="12" fill="#1c1c1a"/>
+  <circle cx="822" cy="266" r="5" fill="#d47b59"/>
+  <text x="838" y="271" fill="#f4f2ec" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600">Warm Washi Light &amp; Charcoal Dark</text>
+</svg>
