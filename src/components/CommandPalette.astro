@@ -1,61 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
-import { siteMeta } from '@/data/site';
-
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-
-const searchIndex = [
-  ...posts.map((post) => ({
-    type: '文章',
-    category: post.data.category,
-    title: post.data.title,
-    subtitle: `${post.data.category} · ${post.data.readingTime}`,
-    description: post.data.description,
-    tags: `${post.data.tags.join(' ')} ${post.data.category}`,
-    url: `/blog/${post.id}`,
-  })),
-  ...projects.map((proj) => ({
-    type: '项目',
-    category: proj.data.title,
-    title: proj.data.title,
-    subtitle: `${proj.data.category} · ${proj.data.status}`,
-    description: proj.data.subtitle,
-    tags: `${proj.data.stack.join(' ')} ${proj.data.category}`,
-    url: `/projects/${proj.id}`,
-  })),
-  { type: '页面', category: '实验室', title: '组件实验室 (/Lab)', subtitle: 'AI 与微交互现场', description: '可上手把玩的 Thinking Sphere、Prompt Box、Ghost Suggestion 与 Citation Chips', tags: 'lab motion ai interactive', url: '/lab' },
-  { type: '页面', category: '关于', title: '关于我 (About)', subtitle: '个人简介与经历', description: `${siteMeta.author}的工程背景、数字分身问答与联系方式`, tags: 'about contact', url: '/about' },
-  { type: '页面', category: '近况', title: '近况 (Now)', subtitle: '最近在做与在读', description: '当前专注的主线项目与阅读书单', tags: 'now status', url: '/now' },
-  { type: '页面', category: '工具箱', title: '工具箱 (Uses)', subtitle: '硬件与软件栈', description: '日常开发设备、终端配置与工具', tags: 'uses setup', url: '/uses' },
-  { type: '页面', category: '归档', title: '归档 (Archive)', subtitle: '按时间线浏览', description: '历年发布的技术文章与作品清单', tags: 'archive timeline', url: '/archive' },
-  { type: '页面', category: '友链', title: '友链 (Friends)', subtitle: '独立博客推荐', description: '值得订阅的创作者与朋友站点', tags: 'friends blogroll', url: '/friends' },
-];
-
-const mentionOptions = [
-  ...projects.map((p) => ({ label: p.data.title, kind: '项目', filterKey: p.data.title })),
-  { label: '前端工程', kind: '专栏', filterKey: '前端工程' },
-  { label: 'AI 应用', kind: '专栏', filterKey: 'AI 应用' },
-  { label: '系统架构', kind: '专栏', filterKey: '系统架构' },
-  { label: '实验室', kind: '页面', filterKey: '实验室' },
-];
-
-const ghostCandidates = Array.from(
-  new Set([
-    'ResolveFlow',
-    'VoiceGuard',
-    'EvalFlywheel',
-    'LangGraph',
-    'Milvus',
-    'LoRA',
-    'Squircle',
-    'Astro',
-    ...posts.map((p) => p.data.title),
-    ...projects.map((p) => p.data.title),
-  ])
-);
+// Search index is served from /search-index.json and fetched lazily on first open,
+// avoiding duplicating ~17 KB of inline script & index data inside every static HTML page.
 ---
 
 <!-- DesignBookmark-Style Floating Bottom Omni-Search Pill -->
@@ -130,9 +75,31 @@ const ghostCandidates = Array.from(
   </div>
 </div>
 
-<script define:vars={{ searchIndex, mentionOptions, ghostCandidates }}>
+<script>
+  interface SearchItem {
+    type: string;
+    category: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    tags: string;
+    url: string;
+  }
+
+  interface MentionOption {
+    label: string;
+    kind: string;
+    filterKey: string;
+  }
+
+  interface SearchPayload {
+    items: SearchItem[];
+    mentions: MentionOption[];
+    ghosts: string[];
+  }
+
   const backdrop = document.getElementById('cmdBackdrop');
-  const input = document.getElementById('cmdInput');
+  const input = document.getElementById('cmdInput') as HTMLInputElement | null;
   const resultsEl = document.getElementById('cmdResults');
   const closeBtn = document.getElementById('cmdCloseBtn');
   const openBtn = document.getElementById('openSearchBtn');
@@ -153,26 +120,68 @@ const ghostCandidates = Array.from(
   const mentionPopover = document.getElementById('cmdMentionPopover');
   const mentionListEl = document.getElementById('cmdMentionList');
 
-  let filtered = searchIndex;
+  let searchIndex: SearchItem[] = [];
+  let mentionOptions: MentionOption[] = [];
+  let ghostCandidates: string[] = [];
+  let indexLoaded = false;
+  let indexPromise: Promise<void> | null = null;
+  let indexError = false;
+
+  let filtered: SearchItem[] = [];
   let activeIdx = 0;
-  let activeMention = null;
+  let activeMention: MentionOption | null = null;
   let currentGhostFull = '';
   let mentionOpen = false;
   let mentionIdx = 0;
-  let filteredMentions = mentionOptions;
+  let filteredMentions: MentionOption[] = [];
+  let lastFocusedEl: HTMLElement | null = null;
 
-  // Rotating floating hint messages
+  async function ensureIndexLoaded(): Promise<void> {
+    if (indexLoaded) return;
+    if (indexPromise) return indexPromise;
+
+    indexError = false;
+    indexPromise = fetch('/search-index.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<SearchPayload>;
+      })
+      .then((data) => {
+        searchIndex = Array.isArray(data.items) ? data.items : [];
+        mentionOptions = Array.isArray(data.mentions) ? data.mentions : [];
+        ghostCandidates = Array.isArray(data.ghosts) ? data.ghosts : [];
+        filteredMentions = mentionOptions;
+        indexLoaded = true;
+      })
+      .catch(() => {
+        indexError = true;
+        indexPromise = null;
+      });
+
+    return indexPromise;
+  }
+
+  // Rotating floating hint messages (only ticks while floating pill is visible)
   const omniHints = [
     '试试：输入 @ResolveFlow 或按 Tab 补全',
     '按 ⌘K 随时搜索技术文章、项目与 /Lab',
     '试试搜索：LangGraph、Milvus、Squircle',
   ];
   let hintIdx = 0;
-  setInterval(() => {
-    if (!floatingHint) return;
-    hintIdx = (hintIdx + 1) % omniHints.length;
-    floatingHint.textContent = omniHints[hintIdx];
-  }, 4200);
+  let hintTimer: number | null = null;
+
+  function syncHintRotation(visible: boolean) {
+    if (visible && hintTimer === null) {
+      hintTimer = window.setInterval(() => {
+        if (!floatingHint) return;
+        hintIdx = (hintIdx + 1) % omniHints.length;
+        floatingHint.textContent = omniHints[hintIdx];
+      }, 4200);
+    } else if (!visible && hintTimer !== null) {
+      window.clearInterval(hintTimer);
+      hintTimer = null;
+    }
+  }
 
   // Floating bottom pill visibility (show after scroll > 360, auto-hide near footer & while typing)
   let footerVisible = false;
@@ -182,8 +191,8 @@ const ghostCandidates = Array.from(
     omniDismissed = sessionStorage.getItem('jing_omni_dismissed') === '1';
   } catch {}
 
-  const isTypingElement = (el) => {
-    if (!el || el.nodeType !== 1) return false;
+  const isTypingElement = (el: EventTarget | null): boolean => {
+    if (!(el instanceof HTMLElement)) return false;
     const tag = el.tagName;
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   };
@@ -196,7 +205,7 @@ const ghostCandidates = Array.from(
   });
 
   document.addEventListener('focusout', () => {
-    setTimeout(() => {
+    window.setTimeout(() => {
       inputFocused = isTypingElement(document.activeElement);
       syncFloatingBar();
     }, 30);
@@ -216,7 +225,7 @@ const ghostCandidates = Array.from(
 
   function syncFloatingBar() {
     if (!floatingWrap) return;
-    const isPaletteOpen = backdrop && !backdrop.hidden;
+    const isPaletteOpen = Boolean(backdrop && !backdrop.hidden);
     const nearBottom =
       window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120;
     const show =
@@ -228,6 +237,7 @@ const ghostCandidates = Array.from(
       !isPaletteOpen;
     floatingWrap.classList.toggle('is-visible', show);
     floatingWrap.setAttribute('aria-hidden', String(!show));
+    syncHintRotation(show);
   }
 
   window.addEventListener('scroll', syncFloatingBar, { passive: true });
@@ -277,30 +287,35 @@ const ghostCandidates = Array.from(
       return;
     }
     mentionPopover.hidden = false;
-    mentionListEl.innerHTML = filteredMentions
-      .map(
-        (m, i) => `
-      <button type="button" class="mention-item ${i === mentionIdx ? 'is-active' : ''}" data-mention-idx="${i}">
-        <span class="mention-name">@${m.label}</span>
-        <span class="mention-kind">${m.kind}</span>
-      </button>`
-      )
-      .join('');
+    mentionListEl.textContent = '';
 
-    mentionListEl.querySelectorAll('[data-mention-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-mention-idx') || 0);
-        applyMention(filteredMentions[idx]);
-      });
+    const frag = document.createDocumentFragment();
+    filteredMentions.forEach((m, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mention-item${i === mentionIdx ? ' is-active' : ''}`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'mention-name';
+      nameSpan.textContent = `@${m.label}`;
+
+      const kindSpan = document.createElement('span');
+      kindSpan.className = 'mention-kind';
+      kindSpan.textContent = m.kind;
+
+      btn.appendChild(nameSpan);
+      btn.appendChild(kindSpan);
+      btn.addEventListener('click', () => applyMention(m));
+      frag.appendChild(btn);
     });
+    mentionListEl.appendChild(frag);
   }
 
-  function applyMention(option) {
+  function applyMention(option: MentionOption | undefined) {
     if (!option || !input || !contextChip || !contextLabel) return;
     activeMention = option;
     contextLabel.textContent = `@${option.label}`;
     contextChip.hidden = false;
-    // Strip trailing @query from input
     input.value = input.value.replace(/@[^\s]*$/, '').trimStart();
     mentionOpen = false;
     renderMentions();
@@ -315,8 +330,76 @@ const ghostCandidates = Array.from(
     input?.focus();
   }
 
+  function renderResults() {
+    if (!resultsEl) return;
+    resultsEl.textContent = '';
+
+    if (!indexLoaded) {
+      const msg = document.createElement('div');
+      msg.className = 'cmd-empty';
+      msg.textContent = indexError ? '索引加载失败，请重试打开搜索框' : '正在加载全站索引...';
+      resultsEl.appendChild(msg);
+      return;
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'cmd-empty';
+      empty.textContent = '没有找到匹配内容，试试关键词：LangGraph、Milvus、VoiceGuard、Squircle';
+      resultsEl.appendChild(empty);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((item, idx) => {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.className = `cmd-item${idx === activeIdx ? ' is-selected' : ''}`;
+      link.setAttribute('role', 'option');
+      link.setAttribute('aria-selected', String(idx === activeIdx));
+
+      const left = document.createElement('div');
+      left.className = 'cmd-item__left';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'cmd-type';
+      typeBadge.textContent = item.type;
+
+      const textWrap = document.createElement('div');
+      const titleEl = document.createElement('div');
+      titleEl.className = 'cmd-item__title';
+      titleEl.textContent = item.title;
+
+      const subEl = document.createElement('div');
+      subEl.className = 'cmd-item__sub';
+      subEl.textContent = `${item.subtitle} · ${item.description}`;
+
+      textWrap.appendChild(titleEl);
+      textWrap.appendChild(subEl);
+      left.appendChild(typeBadge);
+      left.appendChild(textWrap);
+
+      const arrow = document.createElement('span');
+      arrow.className = 'cmd-arrow';
+      arrow.textContent = '↗';
+
+      link.appendChild(left);
+      link.appendChild(arrow);
+      frag.appendChild(link);
+    });
+    resultsEl.appendChild(frag);
+
+    const selectedEl = resultsEl.querySelector<HTMLElement>('.cmd-item.is-selected');
+    selectedEl?.scrollIntoView({ block: 'nearest' });
+  }
+
   function refreshSearch() {
     if (!input) return;
+    if (!indexLoaded) {
+      renderResults();
+      return;
+    }
+
     const raw = input.value;
     const atMatch = raw.match(/(?:^|\s)@([^\s]*)$/);
 
@@ -348,35 +431,19 @@ const ghostCandidates = Array.from(
     renderResults();
   }
 
-  function renderResults() {
-    if (!resultsEl) return;
-    if (filtered.length === 0) {
-      resultsEl.innerHTML = `<div class="cmd-empty">没有找到匹配内容，试试关键词：LangGraph、Milvus、VoiceGuard、Squircle</div>`;
-      return;
-    }
-    resultsEl.innerHTML = filtered
-      .map(
-        (item, idx) => `
-      <a href="${item.url}" class="cmd-item ${idx === activeIdx ? 'is-selected' : ''}" role="option" aria-selected="${idx === activeIdx}">
-        <div class="cmd-item__left">
-          <span class="cmd-type">${item.type}</span>
-          <div>
-            <div class="cmd-item__title">${item.title}</div>
-            <div class="cmd-item__sub">${item.subtitle} · ${item.description}</div>
-          </div>
-        </div>
-        <span class="cmd-arrow">↗</span>
-      </a>`
-      )
-      .join('');
-  }
-
   function openPalette() {
     if (!backdrop || !input) return;
+    lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     backdrop.hidden = false;
     syncFloatingBar();
     refreshSearch();
     requestAnimationFrame(() => input.focus());
+
+    if (!indexLoaded) {
+      void ensureIndexLoaded().then(() => {
+        if (!backdrop.hidden) refreshSearch();
+      });
+    }
   }
 
   function closePalette() {
@@ -389,6 +456,8 @@ const ghostCandidates = Array.from(
     renderMentions();
     updateGhost();
     syncFloatingBar();
+    lastFocusedEl?.focus();
+    lastFocusedEl = null;
   }
 
   openBtn?.addEventListener('click', openPalette);
@@ -404,11 +473,18 @@ const ghostCandidates = Array.from(
 
   atTriggerBtn?.addEventListener('click', () => {
     if (!input) return;
-    mentionOpen = !mentionOpen;
-    filteredMentions = mentionOptions;
-    mentionIdx = 0;
-    renderMentions();
-    input.focus();
+    const toggle = () => {
+      mentionOpen = !mentionOpen;
+      filteredMentions = mentionOptions;
+      mentionIdx = 0;
+      renderMentions();
+      input.focus();
+    };
+    if (!indexLoaded) {
+      void ensureIndexLoaded().then(toggle);
+    } else {
+      toggle();
+    }
   });
 
   backdrop?.addEventListener('click', (e) => {
@@ -422,7 +498,7 @@ const ghostCandidates = Array.from(
       e.preventDefault();
       input.value = currentGhostFull;
       tabPillEl?.classList.add('is-accepted');
-      setTimeout(() => tabPillEl?.classList.remove('is-accepted'), 180);
+      window.setTimeout(() => tabPillEl?.classList.remove('is-accepted'), 180);
       refreshSearch();
       return;
     }

@@ -29,7 +29,7 @@ order: 1
 - **有界 ReAct + HITL 工单审批**：仅在证据校验放行后进入 `agent_node`（限制 `≤4` 步 / `6k` Token，带重复工具调用拦截），涉及售后工单与退货等写操作时，通过 LangGraph `interrupt` 触发人工确认卡片。
 - **MCP 工具解耦**：将物流查询（`9101`）与售后工单（`9102`）封装为独立 Streamable HTTP MCP Server，与主状态机解耦协作。
 
-![系统整体架构图：LangGraph 混合编排、Milvus 3.0 混合检索与 MCP 服务](/images/projects/ecommerce-aftersales-agent/architecture-overview.png)
+![系统整体架构图：LangGraph 混合编排、Milvus 3.0 混合检索与 MCP 服务](../../assets/projects/ecommerce-aftersales-agent/architecture-overview.png)
 
 ## 混合检索与两级幻觉治理
 
@@ -38,16 +38,16 @@ order: 1
 
 ## 界面与知识运营台预览
 
-![智能客服三栏工作台：状态胶囊、引用溯源与 HITL 工单确认卡片](/images/projects/ecommerce-aftersales-agent/ui-chat-preview.png)
+![智能客服三栏工作台：状态胶囊、引用溯源与 HITL 工单确认卡片](../../assets/projects/ecommerce-aftersales-agent/ui-chat-preview.png)
 
-![知识运营审核台：低置信待审队列、RoBERTa 17 类主题缺口分布与成本趋势](/images/projects/ecommerce-aftersales-agent/ui-ops-console.png)
+![知识运营审核台：低置信待审队列、RoBERTa 17 类主题缺口分布与成本趋势](../../assets/projects/ecommerce-aftersales-agent/ui-ops-console.png)
 
 ## 三层动态记忆与闭环数据飞轮
 
 - **双视图三层上下文管理**：`ContextManager` 在不改写数据库原始消息的前提下，投影 `history_ctx` 与 `model_ctx` 双视图（完整近期轮窗口 / 半压缩工具结果裁剪 / 异步分段摘要），后台加锁生成摘要且不阻塞前台 SSE 首字输出。
 - **持久化 Worker 与 17 类主题分类**：后台租约 Worker 自动归并线上拒答与点踩样本回流知识运营审核台；`topic_training/` 基于 `hfl/chinese-roberta-wwm-ext` 微调 17 类多标签分类器并导出至 CPU 推理服务，在独立测试集上取得 **Macro-F1 97.14% / Micro-F1 97.25%**（Exact Match 95.65%）。
 
-![三层动态上下文记忆与闭环数据飞轮机制图](/images/projects/ecommerce-aftersales-agent/memory-and-flywheel.png)
+![三层动态上下文记忆与闭环数据飞轮机制图](../../assets/projects/ecommerce-aftersales-agent/memory-and-flywheel.png)
 
 ## 开源仓库与文档入口
 

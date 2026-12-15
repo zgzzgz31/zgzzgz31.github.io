@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteMeta } from '@/data/site';
 ---
 
-<BaseLayout title={`404 · 页面走丢了 · ${siteMeta.brand}`}>
+<BaseLayout title={`404 · 页面走丢了 · ${siteMeta.brand}`} noindex>
   <section class="frame notfound-wrap">
     <div class="notfound-canvas bg-diamond-grid selection-frame squircle">
       <span class="selection-handle tl"></span>

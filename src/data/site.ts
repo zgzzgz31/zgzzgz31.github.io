@@ -52,14 +52,13 @@ export const analyticsConfig = {
   useLocalOnDev: true,
 };
 
-// 顶部 20px 黑色跑马灯动态（模仿 plnty.app Live Ticker）
+// 顶部 20px 黑色跑马灯常驻项目动态（最新文章由 Navbar 在构建期自动前置注入）
 export const tickerItems = [
-  { handle: '@jing', action: '发布了新文章', target: '现代 CSS Squircle 与弹性微交互', time: '2天前' },
-  { handle: '@zgzzgz31', action: '开源了项目', target: 'ecommerce-aftersales-agent（电商售后 Agent & RAG）', time: '刚刚' },
-  { handle: '@voice-guard', action: '链路优化', target: 'ECAPA-TDNN 声纹核验与流式 ASR 延迟 <1s', time: '1周前' },
-  { handle: '@eval-flywheel', action: '开源套件', target: '五桶分层评测集与 ONNX 主题归因', time: '2周前' },
-  { handle: '@jing', action: '更新了 /now', target: '正在实验可控 Agent 编排与静心博客排版', time: '3天前' },
-  { handle: '@jing', action: '上线了 /lab', target: '可上手把玩的 AI 与微交互活体演示', time: '3周前' },
+  { handle: '@zgzzgz31', action: '开源项目', target: 'ecommerce-aftersales-agent（电商售后 Agent & RAG）', time: 'GitHub' },
+  { handle: '@voice-guard', action: '语音链路', target: 'ECAPA-TDNN 声纹核验与流式 ASR 延迟 <1s', time: 'Voice AI' },
+  { handle: '@eval-flywheel', action: '评测套件', target: '五桶分层评测集与 ONNX 17 类主题归因', time: 'Eval' },
+  { handle: '@jing', action: '更新 /now', target: '专注可控 Agent 编排、混合 RAG 与静心博客排版', time: '2026.12' },
+  { handle: '@jing', action: '组件实验室', target: '4 个可上手把玩的 AI 与微交互活体演示', time: '/lab' },
 ];
 
 // Hero 下方的主题/技术栈 Marquee（点击可高亮下方情绪板卡片）
@@ -326,7 +325,12 @@ export const aboutCapabilities = [
   },
 ];
 
-// /now 页面便利贴内容
+// /now 页面便利贴内容与元信息
+export const nowMeta = {
+  updated: '2026.12',
+  summary: '可控 Agent 与 RAG · 博客精修 · 读《设计心理学》',
+};
+
 export const nowItems = [
   {
     title: '打磨可控 Agent 与混合 RAG',

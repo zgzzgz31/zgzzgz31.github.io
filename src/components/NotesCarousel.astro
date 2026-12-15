@@ -1,11 +1,28 @@
 ---
+import { getCollection } from 'astro:content';
 import { notesCarousel } from '@/data/site';
+
+const [posts, projects] = await Promise.all([
+  getCollection('blog', ({ data }) => !data.draft),
+  getCollection('projects'),
+]);
+
+const liveNotes = notesCarousel.map((item, idx) => {
+  if (idx !== 0) return item;
+  return {
+    ...item,
+    metrics: [
+      { value: `${posts.length} 篇`, label: '围绕 Agent、RAG 与前端的原创拆解' },
+      { value: `${projects.length} 个`, label: '从零梳理的代表工程与实验作品' },
+    ],
+  };
+});
 ---
 
 <section class="section-pad container-medium reveal" aria-label="工程原则与思考笔记">
   <div class="notes-card squircle">
     <div class="notes-head">
-      <span class="mono-label notes-counter tabular-nums" id="notesCounter">01 / 0{notesCarousel.length}</span>
+      <span class="mono-label notes-counter tabular-nums" id="notesCounter">01 / {String(liveNotes.length).padStart(2, '0')}</span>
 
       <div class="notes-nav">
         <button type="button" class="notes-btn squircle" id="notePrevBtn" aria-label="上一条原则">←</button>
@@ -14,7 +31,7 @@ import { notesCarousel } from '@/data/site';
     </div>
 
     <div class="notes-body" id="notesBody">
-      {notesCarousel.map((item, idx) => (
+      {liveNotes.map((item, idx) => (
         <div class:list={['note-slide', { 'is-active': idx === 0 }]} data-note-index={idx} hidden={idx !== 0}>
           <div class="note-author-row">
             <div class="note-avatar">{item.avatarText}</div>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteMeta } from '@/data/site';
+import { getPostReadingTime } from '@/utils/readingTime';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -23,7 +24,7 @@ const entries: TimelineEntry[] = [
     dateLabel: p.data.pubDate.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '.'),
     kind: '文章' as const,
     title: p.data.title,
-    sub: `${p.data.category} · ${p.data.readingTime}`,
+    sub: `${p.data.category} · ${getPostReadingTime(p.body, p.data.readingTime)}`,
     href: `/blog/${p.id}`,
   })),
   ...projects.map((pr) => ({
@@ -39,6 +40,9 @@ const entries: TimelineEntry[] = [
 const years = Array.from(new Set(entries.map((e) => e.year))).sort((a, b) => Number(b) - Number(a));
 const tagCounts = new Map<string, number>();
 posts.forEach((p) => p.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
+const sortedTags = Array.from(tagCounts.entries()).sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+);
 ---
 
 <BaseLayout title={`归档 Archive · ${siteMeta.brand}`} description="按年份整理的全部技术文章、开源项目与标签索引。">
@@ -57,8 +61,8 @@ posts.forEach((p) => p.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(
     <div class="tag-cloud squircle">
       <span class="mono-label text-muted">TAGS INDEX</span>
       <div class="tag-cloud__items">
-        {Array.from(tagCounts.entries()).map(([tag, count]) => (
-          <a href="/blog" class="pill pill-outline hop">
+        {sortedTags.map(([tag, count]) => (
+          <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="pill pill-outline hop">
             #{tag} <span class="mono-label text-muted">({count})</span>
           </a>
         ))}

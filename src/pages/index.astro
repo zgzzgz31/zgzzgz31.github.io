@@ -7,10 +7,32 @@ import NotesCarousel from '@/components/NotesCarousel.astro';
 import SkillGalaxy from '@/components/SkillGalaxy.astro';
 import ContactBanner from '@/components/ContactBanner.astro';
 import { siteMeta } from '@/data/site';
+import { getPostReadingTime } from '@/utils/readingTime';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const siteOrigin = (Astro.site?.toString() ?? siteMeta.siteUrl).replace(/\/$/, '');
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteMeta.brand,
+    url: `${siteOrigin}/`,
+    description: siteMeta.description,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: siteMeta.author,
+    alternateName: siteMeta.brand,
+    jobTitle: siteMeta.role,
+    url: `${siteOrigin}/about/`,
+    sameAs: siteMeta.socials.filter((s) => s.href.startsWith('http')).map((s) => s.href),
+  },
+];
 
 const categories = ['全部', ...Array.from(new Set(posts.map((p) => p.data.category)))];
 const categoryCounts = new Map<string, number>();
@@ -21,7 +43,7 @@ const formatDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
 ---
 
-<BaseLayout title={siteMeta.title} description={siteMeta.description}>
+<BaseLayout title={siteMeta.title} description={siteMeta.description} jsonLd={homeJsonLd}>
   <!-- Hero Copy (Restrained Swiss Minimalist Studio Hero) -->
   <section class="hero-section frame">
     <div class="hero-inner">
@@ -73,6 +95,8 @@ const formatDate = (d: Date) =>
       {categories.map((cat, idx) => (
         <button
           type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
           class:list={['filter-pill', { 'is-active': idx === 0 }]}
           data-home-cat={cat}
         >
@@ -95,7 +119,7 @@ const formatDate = (d: Date) =>
               <span class:list={['pill', `pill-${post.data.accent}`]}>{post.data.category}</span>
             </div>
             <span class="mono-label text-muted tabular-nums">
-              {formatDate(post.data.pubDate)} · {post.data.readingTime}
+              {formatDate(post.data.pubDate)} · {getPostReadingTime(post.body, post.data.readingTime)}
             </span>
           </div>
 
@@ -135,8 +159,11 @@ const formatDate = (d: Date) =>
   catBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.homeCat ?? '全部';
-      catBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
+      catBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
 
       postCards.forEach((card) => {
         const show = cat === '全部' || card.dataset.postCat === cat;

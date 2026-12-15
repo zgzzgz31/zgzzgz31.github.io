@@ -74,7 +74,6 @@ description: "请在这里填写 1-2 句文章核心摘要。"
 pubDate: ${today}
 category: "${cat}"
 tags: ["AI", "Engineering"]
-readingTime: "8 分钟"
 featured: false
 accent: "${accent}"
 coverKey: "rag-agent"
@@ -114,7 +113,7 @@ metrics:
     value: "WIP"
 stack: ["Python", "TypeScript"]
 visualKey: "rag-agent"
-repoUrl: "https://github.com"
+repoUrl: "https://github.com/zgzzgz31/"
 order: 5
 ---
 

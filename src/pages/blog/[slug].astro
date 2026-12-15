@@ -5,6 +5,7 @@ import ProjectVisual from '@/components/ProjectVisual.astro';
 import ArticleAiReader from '@/components/ArticleAiReader.astro';
 import GiscusComments from '@/components/GiscusComments.astro';
 import { extractArticleKnowledge } from '@/utils/articleIndex';
+import { getPostReadingTime } from '@/utils/readingTime';
 import { siteMeta } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -26,6 +27,45 @@ const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const knowledge = extractArticleKnowledge(post.body ?? '', headings);
+const readingTime = getPostReadingTime(post.body, post.data.readingTime);
+
+const siteOrigin = (Astro.site?.toString() ?? siteMeta.siteUrl).replace(/\/$/, '');
+const articleUrl = `${siteOrigin}/blog/${post.id}/`;
+const articleJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+    url: articleUrl,
+    image: `${siteOrigin}/og-cover.png`,
+    keywords: post.data.tags.join(', '),
+    articleSection: post.data.category,
+    author: {
+      '@type': 'Person',
+      name: siteMeta.author,
+      url: `${siteOrigin}/about/`,
+    },
+    publisher: {
+      '@type': 'Person',
+      name: siteMeta.brand,
+      url: siteOrigin,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: `${siteOrigin}/` },
+      { '@type': 'ListItem', position: 2, name: '技术文章', item: `${siteOrigin}/blog/` },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: articleUrl },
+    ],
+  },
+];
 
 const formatDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -36,6 +76,8 @@ const formatDate = (d: Date) =>
   description={post.data.description}
   type="article"
   pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  jsonLd={articleJsonLd}
 >
   <!-- Top Reading Progress Bar -->
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
@@ -48,13 +90,15 @@ const formatDate = (d: Date) =>
         <span>/</span>
         <a href="/blog">技术文章</a>
         <span>/</span>
-        <span>{post.data.category}</span>
+        <a href={`/blog?category=${encodeURIComponent(post.data.category)}`}>{post.data.category}</a>
       </nav>
 
       <div class="post-badges">
-        <span class:list={['pill', `pill-${post.data.accent}`]}>{post.data.category}</span>
+        <a href={`/blog?category=${encodeURIComponent(post.data.category)}`} class:list={['pill', `pill-${post.data.accent}`]}>
+          {post.data.category}
+        </a>
         {post.data.tags.map((tag) => (
-          <span class="pill pill-outline">#{tag}</span>
+          <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="pill pill-outline hop">#{tag}</a>
         ))}
       </div>
 
@@ -67,7 +111,7 @@ const formatDate = (d: Date) =>
           <div>
             <strong>{siteMeta.author} ({siteMeta.handle})</strong>
             <span class="mono-label text-muted">
-              发布于 {formatDate(post.data.pubDate)} · 预计阅读 {post.data.readingTime} · 阅读 <strong class="post-views-num tabular-nums" data-visit-metric="page_pv">--</strong> 次
+              发布于 {formatDate(post.data.pubDate)} · 预计阅读 {readingTime} · 阅读 <strong class="post-views-num tabular-nums" data-visit-metric="page_pv">--</strong> 次
             </span>
           </div>
         </div>
@@ -92,14 +136,41 @@ const formatDate = (d: Date) =>
         <ArticleAiReader
           title={post.data.title}
           category={post.data.category}
-          readingTime={post.data.readingTime}
+          readingTime={readingTime}
           sections={knowledge.sections}
           takeaways={knowledge.takeaways}
           allQuotes={knowledge.allQuotes}
           codeCount={knowledge.codeCount}
         />
 
-        <div class="post-body-card squircle">
+        <!-- Mobile / Tablet Reading Toolbar (font scale + collapsible TOC) -->
+        <div class="mobile-reading-bar squircle" aria-label="移动端阅读控制">
+          <div class="mobile-reading-bar__top">
+            <div class="rc-scale-row">
+              <span class="mono-label text-muted">字号</span>
+              <div class="rc-scale-group" role="group" aria-label="正文字号调节">
+                <button type="button" class="rc-scale-btn" data-font-btn="sm">A-</button>
+                <button type="button" class="rc-scale-btn is-active" data-font-btn="md">标准</button>
+                <button type="button" class="rc-scale-btn" data-font-btn="lg">A+</button>
+              </div>
+            </div>
+            <span class="mono-label text-muted tabular-nums" data-rc-percent>0%</span>
+          </div>
+          {tocHeadings.length > 0 && (
+            <details class="mobile-toc-details">
+              <summary class="mono-label">展开文章目录（{tocHeadings.length} 节）</summary>
+              <ul class="toc-list">
+                {tocHeadings.map((h) => (
+                  <li class:list={[`toc-depth-${h.depth}`]}>
+                    <a href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+
+        <div class="post-body-card squircle" id="postBodyCard">
           <div class="prose" id="postProse" data-font-scale="md">
             <Content />
           </div>
@@ -207,25 +278,35 @@ const formatDate = (d: Date) =>
   const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]');
 
   const postRoot = document.getElementById('postPageRoot');
+  const postBodyCard = document.getElementById('postBodyCard');
   const proseEl = document.getElementById('postProse');
   const rcPercent = document.getElementById('rcPercent');
+  const mobilePercents = document.querySelectorAll<HTMLElement>('[data-rc-percent]');
   const rcBarFill = document.getElementById('rcBarFill');
   const fontBtns = document.querySelectorAll<HTMLButtonElement>('[data-font-btn]');
   const zenToggleBtn = document.getElementById('zenToggleBtn');
   const zenExitBtn = document.getElementById('zenExitBtn');
 
-  window.addEventListener(
-    'scroll',
-    () => {
+  const syncReadProgress = () => {
+    let pct = 0;
+    if (postBodyCard) {
+      const start = postBodyCard.offsetTop - 96;
+      const span = Math.max(1, postBodyCard.offsetHeight - window.innerHeight * 0.55);
+      pct = Math.min(100, Math.max(0, ((window.scrollY - start) / span) * 100));
+    } else {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
-      const rounded = Math.round(pct);
-      if (progressBar) progressBar.style.width = `${pct}%`;
-      if (rcPercent) rcPercent.textContent = `${rounded}%`;
-      if (rcBarFill) rcBarFill.style.width = `${pct}%`;
-    },
-    { passive: true }
-  );
+      pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    }
+    const rounded = Math.round(pct);
+    if (progressBar) progressBar.style.width = `${pct}%`;
+    if (rcPercent) rcPercent.textContent = `${rounded}%`;
+    mobilePercents.forEach((el) => (el.textContent = `${rounded}%`));
+    if (rcBarFill) rcBarFill.style.width = `${pct}%`;
+  };
+
+  syncReadProgress();
+  window.addEventListener('scroll', syncReadProgress, { passive: true });
+  window.addEventListener('resize', syncReadProgress, { passive: true });
 
   async function copyUrlWithFeedback(btn: HTMLElement | null, defaultLabel: string) {
     if (!btn) return;
@@ -668,12 +749,48 @@ const formatDate = (d: Date) =>
     font-size: 1rem;
   }
 
+  .mobile-reading-bar {
+    display: none;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    gap: 10px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mobile-reading-bar__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mobile-toc-details {
+    border-top: 1px solid var(--hairline-subtle);
+    padding-top: 10px;
+  }
+
+  .mobile-toc-details summary {
+    cursor: pointer;
+    color: var(--ink-soft);
+    user-select: none;
+  }
+
+  .mobile-toc-details[open] summary {
+    margin-bottom: 10px;
+  }
+
   @media (max-width: 1024px) {
     .post-layout {
       grid-template-columns: 1fr;
     }
     .post-toc-col {
       display: none;
+    }
+    .mobile-reading-bar {
+      display: grid;
     }
   }
 

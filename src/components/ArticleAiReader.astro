@@ -26,6 +26,15 @@ const presets = [
   { id: 'code', label: '提取核心要点与代码' },
   { id: 'tradeoff', label: '核心观点与架构取舍' },
 ];
+
+const serializedPayload = JSON.stringify({
+  title,
+  category,
+  readingTime,
+  sections,
+  allQuotes,
+  codeCount,
+}).replace(/</g, '\\u003c');
 ---
 
 <section class="ai-reader squircle" id="articleAiReader" aria-label="AI 静读伴侣">
@@ -135,10 +144,42 @@ const presets = [
   </div>
 </section>
 
-<script define:vars={{ title, category, readingTime, sections, allQuotes, codeCount }}>
+<script id="aiReaderData" type="application/json" set:html={serializedPayload} />
+
+<script>
+  import type { ArticleSection } from '@/utils/articleIndex';
+
+  interface AiReaderPayload {
+    title: string;
+    category: string;
+    readingTime: string;
+    sections: ArticleSection[];
+    allQuotes: string[];
+    codeCount: number;
+  }
+
+  interface AnswerChunk {
+    text: string;
+    cite: { slug: string; title: string } | null;
+  }
+
+  interface StreamStep {
+    kind: 'tok' | 'cite';
+    parent: HTMLParagraphElement;
+    text?: string;
+    cite?: { slug: string; title: string };
+  }
+
+  const dataEl = document.getElementById('aiReaderData');
+  const payload: AiReaderPayload = dataEl?.textContent
+    ? (JSON.parse(dataEl.textContent) as AiReaderPayload)
+    : { title: '', category: '', readingTime: '', sections: [], allQuotes: [], codeCount: 0 };
+
+  const { title, category, readingTime, sections, allQuotes, codeCount } = payload;
+
   const form = document.getElementById('aiPromptForm');
-  const textarea = document.getElementById('aiPromptInput');
-  const actionBtn = document.getElementById('aiPromptActionBtn');
+  const textarea = document.getElementById('aiPromptInput') as HTMLTextAreaElement | null;
+  const actionBtn = document.getElementById('aiPromptActionBtn') as HTMLButtonElement | null;
   const statusDot = document.getElementById('aiStatusDot');
   const statusText = document.getElementById('aiStatusText');
   const promptStatusRow = document.getElementById('promptStatusRow');
@@ -159,13 +200,47 @@ const presets = [
   const baseStatusText = `基于本文 ${safeSections.length} 章节 · ${codeCount} 段代码`;
 
   let isStreaming = false;
-  let streamTimer = null;
-  let thinkTimer = null;
-  let scopedSection = null;
+  let streamTimer: number | undefined;
+  let thinkTimer: number | undefined;
+  let scopedSection: ArticleSection | null = null;
   let mentionOpen = false;
   let mentionIdx = 0;
-  let filteredSections = safeSections;
-  let activeStopHandler = null;
+  let filteredSections: ArticleSection[] = safeSections;
+  let activeStopHandler: (() => void) | null = null;
+
+  const CN_STOP = new Set([
+    '什么', '怎么', '如何', '为什么', '为何', '哪些', '哪里', '一下', '请问', '关于',
+    '这篇文章', '文章', '本文', '这个', '那个', '可以', '是不是', '有没有', '以及', '如果',
+  ]);
+
+  function extractQueryTokens(rawQuery: string): string[] {
+    const q = rawQuery.toLowerCase().trim();
+    const tokens = new Set<string>();
+
+    // Alphanumeric & technical terms (e.g. rag, bge-m3, langgraph, rrf, 95.3%)
+    const latinMatches = q.match(/[a-z0-9][a-z0-9._+-]*/g) ?? [];
+    for (const term of latinMatches) {
+      if (term.length >= 2) tokens.add(term);
+    }
+
+    // CJK runs -> overlapping 2-grams and 3-grams for accurate spaceless Chinese retrieval
+    const cjkRuns = q.match(/[\u4e00-\u9fff]+/g) ?? [];
+    for (const run of cjkRuns) {
+      if (run.length <= 4 && !CN_STOP.has(run)) {
+        tokens.add(run);
+      }
+      for (let i = 0; i < run.length - 1; i++) {
+        const bg = run.slice(i, i + 2);
+        if (!CN_STOP.has(bg)) tokens.add(bg);
+      }
+      for (let i = 0; i < run.length - 2; i++) {
+        const tg = run.slice(i, i + 3);
+        if (!CN_STOP.has(tg)) tokens.add(tg);
+      }
+    }
+
+    return Array.from(tokens);
+  }
 
   function syncTextareaHeight() {
     if (!textarea || !actionBtn) return;
@@ -184,25 +259,30 @@ const presets = [
       return;
     }
     mentionPopover.hidden = false;
-    mentionListEl.innerHTML = filteredSections
-      .map(
-        (sec, i) => `
-      <button type="button" class="ai-mention-item ${i === mentionIdx ? 'is-active' : ''}" data-sec-idx="${i}">
-        <span>§ ${sec.title}</span>
-        <span class="mono-label ai-mention-tag">${sec.hasCode ? '含代码' : '正文'}</span>
-      </button>`
-      )
-      .join('');
+    mentionListEl.textContent = '';
 
-    mentionListEl.querySelectorAll('[data-sec-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-sec-idx') || 0);
-        applySectionScope(filteredSections[idx]);
-      });
+    const frag = document.createDocumentFragment();
+    filteredSections.forEach((sec, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ai-mention-item${i === mentionIdx ? ' is-active' : ''}`;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = `§ ${sec.title}`;
+
+      const tagSpan = document.createElement('span');
+      tagSpan.className = 'mono-label ai-mention-tag';
+      tagSpan.textContent = sec.hasCode ? '含代码' : '正文';
+
+      btn.appendChild(titleSpan);
+      btn.appendChild(tagSpan);
+      btn.addEventListener('click', () => applySectionScope(sec));
+      frag.appendChild(btn);
     });
+    mentionListEl.appendChild(frag);
   }
 
-  function applySectionScope(sec) {
+  function applySectionScope(sec: ArticleSection | undefined) {
     if (!sec || !textarea || !sectionChip || !sectionChipLabel) return;
     scopedSection = sec;
     sectionChipLabel.textContent = `@§ ${sec.title}`;
@@ -291,6 +371,7 @@ const presets = [
     if (
       mentionOpen &&
       mentionPopover &&
+      e.target instanceof Node &&
       !mentionPopover.contains(e.target) &&
       e.target !== atBtn
     ) {
@@ -299,7 +380,7 @@ const presets = [
     }
   });
 
-  function jumpToSection(slug) {
+  function jumpToSection(slug: string) {
     const target = document.getElementById(slug);
     if (!target) return;
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -307,16 +388,20 @@ const presets = [
     void target.offsetWidth;
     target.classList.add('citation-flash');
     const nextEl = target.nextElementSibling;
-    if (nextEl) {
+    if (nextEl instanceof HTMLElement) {
       nextEl.classList.remove('citation-flash');
       void nextEl.offsetWidth;
       nextEl.classList.add('citation-flash');
     }
   }
 
-  function buildGroundedAnswer(kind, questionText, targetSection) {
+  function buildGroundedAnswer(
+    kind: string,
+    questionText: string,
+    targetSection: ArticleSection | null
+  ): { chunks: AnswerChunk[]; cites: ArticleSection[] } {
     if (targetSection) {
-      const chunks = [
+      const chunks: AnswerChunk[] = [
         {
           text: `已将上下文限定在「§ ${targetSection.title}」：${targetSection.summary}`,
           cite: { slug: targetSection.slug, title: targetSection.title },
@@ -399,22 +484,27 @@ const presets = [
       };
     }
 
-    // Freeform question keyword retrieval across sections
-    const q = questionText.toLowerCase();
-    const tokens = q.split(/[\s,，。？！?!]+/).filter((t) => t.length >= 2);
+    // Freeform retrieval with CJK bigram + English keyword scoring
+    const q = questionText.toLowerCase().trim();
+    const tokens = extractQueryTokens(questionText);
     const scored = safeSections
       .map((s) => {
-        const haystack = `${s.title} ${s.summary} ${s.bullets.join(' ')} ${(s.quotes || []).join(' ')}`.toLowerCase();
+        const titleLower = s.title.toLowerCase();
+        const bodyLower = `${s.summary} ${s.excerpt || ''} ${s.bullets.join(' ')} ${(s.quotes || []).join(' ')}`.toLowerCase();
         let score = 0;
-        tokens.forEach((tk) => {
-          if (haystack.includes(tk)) score += 2;
-        });
-        if (haystack.includes(q)) score += 4;
+        for (const tk of tokens) {
+          const weight = tk.length >= 3 ? 2.5 : 1.5;
+          if (titleLower.includes(tk)) score += weight * 2;
+          if (bodyLower.includes(tk)) score += weight;
+        }
+        if (q.length >= 2 && (titleLower.includes(q) || bodyLower.includes(q))) {
+          score += 6;
+        }
         return { sec: s, score };
       })
       .sort((a, b) => b.score - a.score);
 
-    const best = scored.filter((x) => x.score > 0).slice(0, 2).map((x) => x.sec);
+    const best = scored.filter((x) => x.score >= 2).slice(0, 2).map((x) => x.sec);
     const finalPicks = best.length > 0 ? best : safeSections.slice(0, 2);
 
     return {
@@ -423,11 +513,11 @@ const presets = [
           text:
             best.length > 0
               ? `结合你在《${title}》中问到的「${questionText}」，原文相关段落说明如下：`
-              : `在《${title}》中暂未直接出现完整原词，最相关的工程上下文位于以下章节：`,
+              : `在《${title}》中暂未检索到直接原词，最相关的工程上下文位于以下章节：`,
           cite: null,
         },
         ...finalPicks.map((s) => ({
-          text: `${s.title}：${s.summary}`,
+          text: `${s.title}：${s.bullets[0] && best.length > 0 ? `${s.summary}（要点：${s.bullets[0]}）` : s.summary}`,
           cite: { slug: s.slug, title: s.title },
         })),
       ],
@@ -437,8 +527,8 @@ const presets = [
 
   function finishStreaming(statusLabelText = 'Draft ready · 检索完成') {
     isStreaming = false;
-    clearInterval(streamTimer);
-    clearTimeout(thinkTimer);
+    window.clearInterval(streamTimer);
+    window.clearTimeout(thinkTimer);
     activeStopHandler = null;
     actionBtn?.classList.remove('is-streaming');
     syncTextareaHeight();
@@ -448,23 +538,23 @@ const presets = [
     promptDot?.classList.remove('ai-dot-pulse');
     promptDot?.classList.add('is-done');
     if (promptStatusLabel) {
-      promptStatusLabel.textContent = 'Draft ready';
+      promptStatusLabel.textContent = statusLabelText.includes('停止') ? 'Stopped' : 'Draft ready';
       promptStatusLabel.classList.remove('shimmer-text');
     }
   }
 
-  function runQuestion(questionText, kind = 'custom', explicitSection = null) {
+  function runQuestion(questionText: string, kind = 'custom', explicitSection: ArticleSection | null = null) {
     if (!thread) return;
     if (isStreaming && activeStopHandler) activeStopHandler();
-    clearInterval(streamTimer);
-    clearTimeout(thinkTimer);
+    window.clearInterval(streamTimer);
+    window.clearTimeout(thinkTimer);
 
     const targetSec = explicitSection || scopedSection;
     const displayQuestion = targetSec ? `@§ ${targetSec.title}  ${questionText}` : questionText;
 
     isStreaming = true;
     actionBtn?.classList.add('is-streaming');
-    actionBtn.disabled = false;
+    if (actionBtn) actionBtn.disabled = false;
 
     promptStatusRow?.classList.add('is-open');
     promptDot?.classList.remove('is-done');
@@ -481,7 +571,6 @@ const presets = [
     thread.hidden = false;
     if (clearThreadBtn) clearThreadBtn.hidden = false;
 
-    // Create turn DOM
     const turnEl = document.createElement('div');
     turnEl.className = 'ai-turn';
 
@@ -543,18 +632,49 @@ const presets = [
     thread.scrollTop = thread.scrollHeight;
 
     const { chunks, cites } = buildGroundedAnswer(kind, questionText, targetSec);
-    const plainAnswerText = chunks.map((c) => c.text).join('\n');
+    let startedStreaming = false;
+    let footerRevealed = false;
 
-    const revealFooter = () => {
-      if (cites.length > 0) {
+    const revealFooter = (wasCancelledBeforeOutput: boolean) => {
+      if (footerRevealed) return;
+      footerRevealed = true;
+
+      if (wasCancelledBeforeOutput) {
+        copyBtn.hidden = true;
+        sourcesToggle.hidden = true;
+      } else if (cites.length > 0) {
         sourcesToggle.hidden = false;
-        sourcesToggle.innerHTML = `<span>引用了 ${cites.length} 个原文段落</span><span aria-hidden="true">▸</span>`;
-        sourcesDrawer.innerHTML = '';
+        sourcesToggle.textContent = '';
+        const toggleText = document.createElement('span');
+        toggleText.textContent = `引用了 ${cites.length} 个原文段落`;
+        const toggleArrow = document.createElement('span');
+        toggleArrow.setAttribute('aria-hidden', 'true');
+        toggleArrow.textContent = '▸';
+        sourcesToggle.appendChild(toggleText);
+        sourcesToggle.appendChild(toggleArrow);
+
+        sourcesDrawer.textContent = '';
         cites.forEach((c, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'ai-source-row';
-          btn.innerHTML = `<span class="mono-label">0${idx + 1}</span><span><strong>§ ${c.title}</strong> — ${c.summary}</span><span>跳转 ↗</span>`;
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'mono-label';
+          numSpan.textContent = String(idx + 1).padStart(2, '0');
+
+          const bodySpan = document.createElement('span');
+          const strongTitle = document.createElement('strong');
+          strongTitle.textContent = `§ ${c.title}`;
+          bodySpan.appendChild(strongTitle);
+          bodySpan.appendChild(document.createTextNode(` — ${c.summary}`));
+
+          const jumpSpan = document.createElement('span');
+          jumpSpan.textContent = '跳转 ↗';
+
+          btn.appendChild(numSpan);
+          btn.appendChild(bodySpan);
+          btn.appendChild(jumpSpan);
           btn.addEventListener('click', () => jumpToSection(c.slug));
           sourcesDrawer.appendChild(btn);
         });
@@ -563,10 +683,12 @@ const presets = [
       }
 
       copyBtn.addEventListener('click', async () => {
+        const renderedText = (streamContent.textContent ?? '').trim();
+        if (!renderedText) return;
         try {
-          await navigator.clipboard.writeText(plainAnswerText);
+          await navigator.clipboard.writeText(renderedText);
           copyBtn.textContent = '已复制 ✓';
-          setTimeout(() => (copyBtn.textContent = '复制回答'), 1800);
+          window.setTimeout(() => (copyBtn.textContent = '复制回答'), 1800);
         } catch {
           copyBtn.textContent = '复制失败';
         }
@@ -590,15 +712,23 @@ const presets = [
     activeStopHandler = () => {
       thinkingPill.hidden = true;
       streamContent.hidden = false;
-      revealFooter();
+      const cancelledBeforeOutput = !startedStreaming || streamContent.textContent?.trim().length === 0;
+      if (cancelledBeforeOutput) {
+        const note = document.createElement('p');
+        note.className = 'ai-stream-para';
+        note.textContent = '已停止本次检索，可点击「重新生成」或重新提问。';
+        streamContent.appendChild(note);
+      }
+      revealFooter(cancelledBeforeOutput);
       finishStreaming('已停止生成');
     };
 
-    thinkTimer = setTimeout(() => {
+    thinkTimer = window.setTimeout(() => {
+      startedStreaming = true;
       thinkingPill.hidden = true;
       streamContent.hidden = false;
 
-      const steps = [];
+      const steps: StreamStep[] = [];
       chunks.forEach((chunk) => {
         const pEl = document.createElement('p');
         pEl.className = 'ai-stream-para';
@@ -614,26 +744,32 @@ const presets = [
       });
 
       let cursor = 0;
-      streamTimer = setInterval(() => {
+      streamTimer = window.setInterval(() => {
         if (!isStreaming || cursor >= steps.length) {
-          clearInterval(streamTimer);
-          revealFooter();
+          window.clearInterval(streamTimer);
+          revealFooter(false);
           finishStreaming();
           return;
         }
 
         const item = steps[cursor];
-        if (item.kind === 'tok') {
+        if (item.kind === 'tok' && item.text) {
           const span = document.createElement('span');
           span.className = 'stream-word';
           span.textContent = item.text;
           item.parent.appendChild(span);
-        } else if (item.kind === 'cite') {
+        } else if (item.kind === 'cite' && item.cite) {
+          const cite = item.cite;
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'citation-chip';
-          chip.innerHTML = `<span class="cite-dot"></span><span>§ ${item.cite.title}</span>`;
-          chip.addEventListener('click', () => jumpToSection(item.cite.slug));
+          const dot = document.createElement('span');
+          dot.className = 'cite-dot';
+          const label = document.createElement('span');
+          label.textContent = `§ ${cite.title}`;
+          chip.appendChild(dot);
+          chip.appendChild(label);
+          chip.addEventListener('click', () => jumpToSection(cite.slug));
           item.parent.appendChild(chip);
         }
         cursor += 1;
@@ -642,7 +778,7 @@ const presets = [
     }, 420);
   }
 
-  document.querySelectorAll('[data-ai-preset]').forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>('[data-ai-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-ai-preset') || 'summary';
       const label = btn.textContent?.replace('✦', '').trim() || '总结全文';
@@ -657,7 +793,7 @@ const presets = [
       return;
     }
     const q = textarea?.value.replace(/@[^\s]*$/, '').trim();
-    if (!q) return;
+    if (!q || !textarea) return;
     textarea.value = '';
     syncTextareaHeight();
     runQuestion(q, 'custom', scopedSection);
@@ -666,7 +802,7 @@ const presets = [
   clearThreadBtn?.addEventListener('click', () => {
     if (isStreaming && activeStopHandler) activeStopHandler();
     if (thread) {
-      thread.innerHTML = '';
+      thread.textContent = '';
       thread.hidden = true;
     }
     clearThreadBtn.hidden = true;
@@ -675,10 +811,11 @@ const presets = [
     if (statusText) statusText.textContent = baseStatusText;
   });
 
-  // Read Along Elastic Highlight Stepper
+  // Read Along Elastic Highlight Stepper (with ResizeObserver sync)
   const raToggleBtn = document.getElementById('readAlongToggleBtn');
   const raDrawer = document.getElementById('readAlongDrawer');
-  const raItems = Array.from(document.querySelectorAll('.read-along-item'));
+  const raList = document.getElementById('readAlongList');
+  const raItems = Array.from(document.querySelectorAll<HTMLButtonElement>('.read-along-item'));
   const raIndicator = document.getElementById('readAlongIndicator');
   const raCounter = document.getElementById('raStepCounter');
   const raPrevBtn = document.getElementById('raPrevBtn');
@@ -686,20 +823,42 @@ const presets = [
   const raAutoBtn = document.getElementById('raAutoBtn');
 
   let raIdx = 0;
-  let raAutoTimer = null;
+  let raAutoTimer: number | null = null;
 
-  function moveReadAlong(next) {
-    if (raItems.length === 0) return;
-    raIdx = (next + raItems.length) % raItems.length;
-    raItems.forEach((el, i) => el.classList.toggle('is-active', i === raIdx));
+  function stopReadAlongAuto() {
+    if (raAutoTimer !== null) {
+      window.clearInterval(raAutoTimer);
+      raAutoTimer = null;
+      if (raAutoBtn) {
+        raAutoBtn.textContent = '自动播放';
+        raAutoBtn.classList.remove('is-playing');
+      }
+    }
+  }
+
+  function syncIndicatorBox() {
     const activeEl = raItems[raIdx];
-    if (raIndicator && activeEl) {
+    if (raIndicator && activeEl && raDrawer && !raDrawer.hidden) {
       raIndicator.style.transform = `translateY(${activeEl.offsetTop}px)`;
       raIndicator.style.height = `${activeEl.offsetHeight}px`;
     }
+  }
+
+  function moveReadAlong(next: number) {
+    if (raItems.length === 0) return;
+    raIdx = (next + raItems.length) % raItems.length;
+    raItems.forEach((el, i) => el.classList.toggle('is-active', i === raIdx));
+    syncIndicatorBox();
     if (raCounter) {
       raCounter.textContent = `${String(raIdx + 1).padStart(2, '0')} / ${String(raItems.length).padStart(2, '0')}`;
     }
+  }
+
+  if (raList && 'ResizeObserver' in window) {
+    const ro = new ResizeObserver(syncIndicatorBox);
+    ro.observe(raList);
+  } else {
+    window.addEventListener('resize', syncIndicatorBox, { passive: true });
   }
 
   raToggleBtn?.addEventListener('click', () => {
@@ -707,22 +866,23 @@ const presets = [
     const isOpen = raToggleBtn.getAttribute('aria-expanded') === 'true';
     raToggleBtn.setAttribute('aria-expanded', String(!isOpen));
     raDrawer.hidden = isOpen;
-    if (!isOpen) requestAnimationFrame(() => moveReadAlong(raIdx));
+    if (isOpen) {
+      stopReadAlongAuto();
+    } else {
+      requestAnimationFrame(() => moveReadAlong(raIdx));
+    }
   });
 
   raItems.forEach((el, i) => el.addEventListener('click', () => moveReadAlong(i)));
   raPrevBtn?.addEventListener('click', () => moveReadAlong(raIdx - 1));
   raNextBtn?.addEventListener('click', () => moveReadAlong(raIdx + 1));
   raAutoBtn?.addEventListener('click', () => {
-    if (raAutoTimer) {
-      clearInterval(raAutoTimer);
-      raAutoTimer = null;
-      raAutoBtn.textContent = '自动播放';
-      raAutoBtn.classList.remove('is-playing');
+    if (raAutoTimer !== null) {
+      stopReadAlongAuto();
     } else {
       raAutoBtn.textContent = '暂停';
       raAutoBtn.classList.add('is-playing');
-      raAutoTimer = setInterval(() => moveReadAlong(raIdx + 1), 2400);
+      raAutoTimer = window.setInterval(() => moveReadAlong(raIdx + 1), 2400);
     }
   });
 </script>

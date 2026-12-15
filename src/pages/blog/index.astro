@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectVisual from '@/components/ProjectVisual.astro';
 import { siteMeta } from '@/data/site';
+import { getPostReadingTime } from '@/utils/readingTime';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -44,7 +45,7 @@ const formatDate = (d: Date) =>
             <span class="pill pill-purple">NO.01 · 置顶推荐</span>
             <span class="pill">{leadPost.data.category}</span>
             <span class="mono-label text-muted tabular-nums">
-              {formatDate(leadPost.data.pubDate)} · {leadPost.data.readingTime}
+              {formatDate(leadPost.data.pubDate)} · {getPostReadingTime(leadPost.body, leadPost.data.readingTime)}
             </span>
           </div>
           <h2>
@@ -87,7 +88,13 @@ const formatDate = (d: Date) =>
       <div class="filter-controls">
         <div class="cat-group" role="tablist" aria-label="文章分类筛选">
           {categories.map((cat, idx) => (
-            <button type="button" class:list={['cat-btn', { 'is-active': idx === 0 }]} data-blog-cat={cat}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              class:list={['cat-btn', { 'is-active': idx === 0 }]}
+              data-blog-cat={cat}
+            >
               <span>{cat}</span>
               <span class="cat-count tabular-nums">{categoryCounts.get(cat) ?? 0}</span>
             </button>
@@ -162,7 +169,7 @@ const formatDate = (d: Date) =>
 
           <div class="blog-row__right">
             <span class="ai-ready-tag mono-label">✦ AI 伴读</span>
-            <span class="mono-label text-muted">{post.data.readingTime}</span>
+            <span class="mono-label text-muted">{getPostReadingTime(post.body, post.data.readingTime)}</span>
             <span class="row-arrow">↗</span>
           </div>
         </a>
@@ -229,7 +236,11 @@ const formatDate = (d: Date) =>
   const initialTag = params.get('tag');
   if (initialCat) {
     activeCat = initialCat;
-    catButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.blogCat === initialCat));
+    catButtons.forEach((b) => {
+      const active = b.dataset.blogCat === initialCat;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
   }
   if (initialTag) {
     activeTag = initialTag;
@@ -270,7 +281,11 @@ const formatDate = (d: Date) =>
     activeTag = 'ALL';
     query = '';
     if (searchInput) searchInput.value = '';
-    catButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.blogCat === '全部'));
+    catButtons.forEach((b) => {
+      const active = b.dataset.blogCat === '全部';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
     tagButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.blogTag === 'ALL'));
     applyFilter();
   }
@@ -278,8 +293,11 @@ const formatDate = (d: Date) =>
   catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeCat = btn.dataset.blogCat ?? '全部';
-      catButtons.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
+      catButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
       applyFilter();
     });
   });

@@ -11,7 +11,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.enum(['前端工程', 'AI 应用', '系统架构', '设计思考']),
     tags: z.array(z.string()),
-    readingTime: z.string(),
+    readingTime: z.string().optional(),
     featured: z.boolean().default(false),
     accent: z.enum(['purple', 'orange', 'blue', 'yellow']).default('purple'),
     coverKey: z.string(),

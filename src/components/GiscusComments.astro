@@ -2,6 +2,7 @@
 import { giscusConfig, siteMeta } from '@/data/site';
 
 const isConfigured = Boolean(giscusConfig.enabled && giscusConfig.repo && giscusConfig.repoId && giscusConfig.categoryId);
+const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
 ---
 
 <section class="comments-wrap container-medium" aria-label="文章交流与评论">
@@ -19,17 +20,19 @@ const isConfigured = Boolean(giscusConfig.enabled && giscusConfig.repo && giscus
     ) : (
       <div class="comments-fallback squircle">
         <p>
-          站点目前处于纯静态本地写作阶段，欢迎直接写信和我交流文中的技术方案、踩坑细节或不同看法。
+          欢迎直接写信或通过 GitHub 和我交流文中的技术方案、踩坑细节或不同看法，看到后会认真回复。
         </p>
         <div class="comments-fallback__actions">
           <button type="button" class="btn btn-black btn-sm squircle" id="giscusCopyEmailBtn" data-email={siteMeta.email}>
             复制邮箱：{siteMeta.email}
           </button>
           <a href={`mailto:${siteMeta.email}`} class="btn btn-outline btn-sm squircle">直接发送邮件 ↗</a>
+          {githubSocial && (
+            <a href={githubSocial.href} target="_blank" rel="noreferrer" class="btn btn-stone btn-sm squircle">
+              GitHub {githubSocial.handle} ↗
+            </a>
+          )}
         </div>
-        <p class="comments-hint mono-label text-muted">
-          提示：推送至 GitHub 并开启 Discussions 后，只需在 <code>src/data/site.ts</code> 中开启 <code>giscusConfig.enabled</code> 即可自动启用免后端评论区。
-        </p>
       </div>
     )}
   </div>

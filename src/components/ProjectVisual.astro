@@ -71,18 +71,18 @@ const { visualKey, compact = false } = Astro.props;
         <div class="pv-bench-top">
           <span class="pv-dot-group"><i></i><i></i><i></i></span>
           <span class="mono-label">5-bucket-eval.jsonl</span>
-          <span class="pv-badge-pass">ONNX · F1 96%+</span>
+          <span class="pv-badge-pass">ONNX · F1 97.25%</span>
         </div>
         <div class="pv-bench-rows">
           <div class="pv-bench-row">
             <span class="pv-step-pill" style="background:#ebe9f4;color:#383361;">STAGE 01</span>
             <span>混合召回与 MRR 基准</span>
-            <span class="mono-label">Recall 98%</span>
+            <span class="mono-label">Recall@5 95.3%</span>
           </div>
           <div class="pv-bench-row">
             <span class="pv-step-pill" style="background:#dce6f0;color:#223b54;">STAGE 02</span>
-            <span>置信度闸门拒答边界</span>
-            <span class="mono-label">误放 0%</span>
+            <span>两级门控未知拒答边界</span>
+            <span class="mono-label">拒答 100%</span>
           </div>
           <div class="pv-bench-row">
             <span class="pv-step-pill" style="background:#efe7cc;color:#57491d;">STAGE 03</span>

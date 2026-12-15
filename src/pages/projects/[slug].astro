@@ -45,7 +45,12 @@ const { Content } = await render(project);
 
       <div class="proj-detail-actions">
         {project.data.demoUrl && (
-          <a href={project.data.demoUrl} target="_blank" rel="noreferrer" class="btn btn-black squircle">
+          <a
+            href={project.data.demoUrl}
+            target={project.data.demoUrl.startsWith('http') ? '_blank' : undefined}
+            rel={project.data.demoUrl.startsWith('http') ? 'noreferrer' : undefined}
+            class="btn btn-black squircle"
+          >
             <span>在线演示 / Demo</span>
             <span aria-hidden="true">↗</span>
           </a>

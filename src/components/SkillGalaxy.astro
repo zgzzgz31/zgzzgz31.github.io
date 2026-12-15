@@ -21,6 +21,8 @@ const defaultNode = skillGalaxy[0];
         {categories.map((cat, i) => (
           <button
             type="button"
+            role="tab"
+            aria-selected={i === 0 ? 'true' : 'false'}
             class:list={['galaxy-pill', { 'is-active': i === 0 }]}
             data-galaxy-filter={cat}
           >
@@ -88,22 +90,27 @@ const defaultNode = skillGalaxy[0];
   const sphereCanvas = document.getElementById('thinkingSphereCanvas') as HTMLCanvasElement | null;
   const sphereStatus = document.getElementById('sphereStatusPill');
 
-  // 3D Fibonacci Particle Thinking Sphere
+  // 3D Fibonacci Particle Thinking Sphere (pauses RAF completely off-screen / tab hidden)
   let activeColor = '#8e86cc';
   let pulseBoost = 0;
   let pointerTiltX = 0;
   let pointerTiltY = 0;
   let isGalaxyVisible = true;
+  let rafId: number | null = null;
+  let drawFrameFn: (() => void) | null = null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function triggerSpherePulse(colorHex?: string) {
     if (colorHex) activeColor = colorHex;
     pulseBoost = 1;
+    if (reducedMotion && drawFrameFn) {
+      drawFrameFn();
+    }
     if (sphereStatus) {
       const label = sphereStatus.querySelector('span');
       if (label) label.textContent = 'Quiet sphere · Syncing';
       sphereStatus.classList.add('is-pulsing');
-      setTimeout(() => {
+      window.setTimeout(() => {
         if (label) label.textContent = 'Quiet sphere · Ready';
         sphereStatus.classList.remove('is-pulsing');
       }, 650);
@@ -112,7 +119,7 @@ const defaultNode = skillGalaxy[0];
 
   if (sphereCanvas) {
     const ctx = sphereCanvas.getContext('2d');
-    const N = 680;
+    const N = 720;
     const pts = Array.from({ length: N }, (_, i) => {
       const y = 1 - (i / (N - 1)) * 2;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
@@ -135,67 +142,95 @@ const defaultNode = skillGalaxy[0];
       sphereCanvas.width = Math.max(1, Math.floor(cw * dpr));
       sphereCanvas.height = Math.max(1, Math.floor(ch * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion && drawFrameFn) drawFrameFn();
+    };
+
+    let angle = 0;
+    const drawFrame = () => {
+      if (!ctx || cw <= 0 || ch <= 0) return;
+      ctx.clearRect(0, 0, cw, ch);
+      const radius = Math.min(cw, ch) * 0.42;
+      const cx = cw * 0.5;
+      const cy = ch * 0.5;
+
+      pulseBoost *= 0.91;
+      const breathe = 1 + Math.sin(angle * 1.4) * 0.025 + pulseBoost * 0.24;
+
+      const cosY = Math.cos(angle + pointerTiltX);
+      const sinY = Math.sin(angle + pointerTiltX);
+      const cosX = Math.cos(0.28 + pointerTiltY);
+      const sinX = Math.sin(0.28 + pointerTiltY);
+
+      for (let i = 0; i < N; i++) {
+        const p = pts[i];
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.z * cosY + p.x * sinY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + p.y * sinX;
+
+        const scale = 2.3 / (2.3 - z2 * 0.72);
+        const sx = cx + x1 * radius * breathe * scale;
+        const sy = cy + y2 * radius * breathe * scale;
+        const depthAlpha = Math.max(0.08, Math.min(0.72, (z2 + 1.15) * 0.32));
+        const dotSize = Math.max(0.8, 1.55 * scale);
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
+        ctx.fillStyle = i % 5 === 0 ? activeColor : `rgba(247, 247, 242, ${depthAlpha})`;
+        ctx.globalAlpha = i % 5 === 0 ? depthAlpha * 0.85 : 1;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+    drawFrameFn = drawFrame;
+
+    const tick = () => {
+      rafId = null;
+      if (!isGalaxyVisible || document.hidden) return;
+      drawFrame();
+      if (!reducedMotion) {
+        angle += 0.0042 + pulseBoost * 0.015;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const startLoop = () => {
+      if (reducedMotion) {
+        drawFrame();
+        return;
+      }
+      if (rafId === null && isGalaxyVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
 
     if ('IntersectionObserver' in window && box) {
       const obs = new IntersectionObserver(
         (entries) => {
           isGalaxyVisible = entries[0]?.isIntersecting ?? true;
+          if (isGalaxyVisible) startLoop();
+          else stopLoop();
         },
         { threshold: 0.05 }
       );
       obs.observe(box);
     }
 
-    let angle = 0;
-    const renderSphere = () => {
-      if (ctx && cw > 0 && ch > 0 && isGalaxyVisible) {
-        ctx.clearRect(0, 0, cw, ch);
-        const radius = Math.min(cw, ch) * 0.42;
-        const cx = cw * 0.5;
-        const cy = ch * 0.5;
-
-        pulseBoost *= 0.91;
-        const breathe = 1 + Math.sin(angle * 1.4) * 0.025 + pulseBoost * 0.24;
-
-        const cosY = Math.cos(angle + pointerTiltX);
-        const sinY = Math.sin(angle + pointerTiltX);
-        const cosX = Math.cos(0.28 + pointerTiltY);
-        const sinX = Math.sin(0.28 + pointerTiltY);
-
-        for (let i = 0; i < N; i++) {
-          const p = pts[i];
-          const x1 = p.x * cosY - p.z * sinY;
-          const z1 = p.z * cosY + p.x * sinY;
-          const y2 = p.y * cosX - z1 * sinX;
-          const z2 = z1 * cosX + p.y * sinX;
-
-          const scale = 2.3 / (2.3 - z2 * 0.72);
-          const sx = cx + x1 * radius * breathe * scale;
-          const sy = cy + y2 * radius * breathe * scale;
-          const depthAlpha = Math.max(0.08, Math.min(0.72, (z2 + 1.15) * 0.32));
-          const dotSize = Math.max(0.8, 1.55 * scale);
-
-          ctx.beginPath();
-          ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
-          ctx.fillStyle = i % 5 === 0 ? activeColor : `rgba(247, 247, 242, ${depthAlpha})`;
-          if (i % 5 === 0) ctx.globalAlpha = depthAlpha * 0.85;
-          else ctx.globalAlpha = 1;
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      if (!reducedMotion) {
-        angle += 0.0042 + pulseBoost * 0.015;
-        requestAnimationFrame(renderSphere);
-      }
-    };
-
-    renderSphere();
+    startLoop();
   }
 
   // Cursor-tracking blue/cyan glow + subtle sphere parallax
@@ -238,8 +273,11 @@ const defaultNode = skillGalaxy[0];
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.galaxyFilter ?? '全部';
-      filterBtns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
 
       let firstMatch: HTMLButtonElement | null = null;
       nodes.forEach((n) => {

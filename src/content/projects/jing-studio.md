@@ -18,6 +18,7 @@ metrics:
 stack: ["Astro", "TypeScript", "CSS Tokens", "Canvas 2D", "Shiki"]
 visualKey: "jing-web"
 demoUrl: "/"
+repoUrl: "https://github.com/zgzzgz31/zgzzgz31.github.io"
 order: 4
 ---
 

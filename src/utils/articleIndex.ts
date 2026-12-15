@@ -8,6 +8,7 @@ export interface ArticleSection {
   slug: string;
   title: string;
   summary: string;
+  excerpt: string;
   bullets: string[];
   quotes: string[];
   codeLangs: string[];
@@ -24,6 +25,7 @@ export interface ArticleKnowledge {
 function stripMarkdown(text: string): string {
   return text
     .replace(/```[\s\S]*?```/g, '')
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/[*_~>#]/g, '')
@@ -44,6 +46,7 @@ export function extractArticleKnowledge(
   interface Bucket {
     heading: ArticleHeading;
     lines: string[];
+    proseLines: string[];
   }
 
   const buckets: Bucket[] = [];
@@ -52,7 +55,7 @@ export function extractArticleKnowledge(
   let inCodeFence = false;
 
   for (const line of lines) {
-    if (/^```/.test(line.trim())) {
+    if (/^\s*```/.test(line)) {
       inCodeFence = !inCodeFence;
       if (activeBucket) activeBucket.lines.push(line);
       continue;
@@ -63,18 +66,21 @@ export function extractArticleKnowledge(
       if (m) {
         const depth = m[1].length;
         const rawTitle = m[2].trim();
+        const cleanTitle = stripMarkdown(rawTitle);
         const matched =
-          targetHeadings.slice(headingCursor).find((h) => h.depth === depth && h.text === rawTitle) ??
+          targetHeadings
+            .slice(headingCursor)
+            .find((h) => h.depth === depth && (h.text === rawTitle || h.text === cleanTitle)) ??
           targetHeadings[headingCursor] ?? {
             depth,
-            slug: rawTitle.toLowerCase().replace(/\s+/g, '-'),
-            text: rawTitle,
+            slug: cleanTitle.toLowerCase().replace(/\s+/g, '-'),
+            text: cleanTitle,
           };
 
         const idx = targetHeadings.indexOf(matched, headingCursor);
         if (idx >= 0) headingCursor = idx + 1;
 
-        activeBucket = { heading: matched, lines: [] };
+        activeBucket = { heading: matched, lines: [], proseLines: [] };
         buckets.push(activeBucket);
         continue;
       }
@@ -82,6 +88,9 @@ export function extractArticleKnowledge(
 
     if (activeBucket) {
       activeBucket.lines.push(line);
+      if (!inCodeFence) {
+        activeBucket.proseLines.push(line);
+      }
     }
   }
 
@@ -98,13 +107,13 @@ export function extractArticleKnowledge(
     );
     const hasCode = /```/.test(chunk);
 
-    const bullets = b.lines
+    const bullets = b.proseLines
       .filter((l) => /^\s*(?:[-*]|\d+\.)\s+/.test(l))
       .map((l) => stripMarkdown(l.replace(/^\s*(?:[-*]|\d+\.)\s+/, '')))
       .filter(Boolean)
       .slice(0, 4);
 
-    const quotes = b.lines
+    const quotes = b.proseLines
       .filter((l) => /^\s*>\s*/.test(l))
       .map((l) => stripMarkdown(l.replace(/^\s*>\s*/, '')))
       .filter((q) => q.length > 4)
@@ -115,9 +124,13 @@ export function extractArticleKnowledge(
     });
 
     const cleanedParagraph = stripMarkdown(
-      b.lines
+      b.proseLines
         .filter((l) => !/^\s*(?:[-*]|\d+\.)\s+/.test(l) && !/^\s*\|/.test(l) && !/^\s*>/.test(l))
         .join(' ')
+    );
+
+    const fullProse = stripMarkdown(
+      b.proseLines.filter((l) => !/^\s*\|[-:\s|]+\|\s*$/.test(l)).join(' ')
     );
 
     const sentences = cleanedParagraph
@@ -135,6 +148,7 @@ export function extractArticleKnowledge(
       slug: b.heading.slug,
       title: b.heading.text,
       summary: summary.slice(0, 150) + (summary.length > 150 ? '…' : ''),
+      excerpt: fullProse.slice(0, 320),
       bullets,
       quotes,
       codeLangs,

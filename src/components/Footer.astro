@@ -19,7 +19,7 @@ import { siteMeta } from '@/data/site';
         <p class="footer-eyebrow mono-label">{siteMeta.brand} · DIGITAL STUDIO</p>
         <h2 class="footer-heading">于喧嚣处留白，把思考沉淀进代码与文字。</h2>
         <div class="footer-pills">
-          <a href="/blog" class="btn btn-stone squircle">阅读技术文章 ↗</a>
+          <a href="/blog" class="btn footer-light-cta squircle">阅读技术文章 ↗</a>
           <a href="/projects" class="footer-dark-pill squircle">浏览项目作品</a>
           <button type="button" class="footer-dark-pill squircle" id="footerCopyEmailBtn" data-email={siteMeta.email}>
             复制邮箱：{siteMeta.email}
@@ -175,6 +175,16 @@ import { siteMeta } from '@/data/site';
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .footer-light-cta {
+    background: #f1efe9;
+    color: #121211;
+  }
+
+  .footer-light-cta:hover {
+    background: #ffffff;
+    color: #121211;
   }
 
   .footer-dark-pill {

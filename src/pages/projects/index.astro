@@ -24,7 +24,13 @@ const otherProjects = projects.slice(1);
 
     <div class="proj-filter-row" role="tablist" aria-label="项目分类筛选">
       {categories.map((cat, idx) => (
-        <button type="button" class:list={['proj-filter-btn', { 'is-active': idx === 0 }]} data-proj-cat={cat}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          class:list={['proj-filter-btn', { 'is-active': idx === 0 }]}
+          data-proj-cat={cat}
+        >
           <span>{cat}</span>
           <span class="proj-cat-count tabular-nums">{categoryCounts.get(cat) ?? 0}</span>
         </button>
@@ -162,8 +168,11 @@ const otherProjects = projects.slice(1);
   btns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.projCat ?? '全部';
-      btns.forEach((b) => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
       cards.forEach((c) => {
         c.hidden = !(cat === '全部' || c.dataset.projItemCat === cat);
       });

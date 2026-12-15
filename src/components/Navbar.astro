@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import { siteMeta, tickerItems } from '@/data/site';
 
 interface Props {
@@ -6,6 +7,23 @@ interface Props {
 }
 
 const { currentPath = '/' } = Astro.props;
+
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
+
+const formatTickerDate = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '.');
+
+const liveTickerItems = [
+  ...latestPosts.map((p) => ({
+    handle: siteMeta.handle,
+    action: '最新文章',
+    target: p.data.title,
+    time: formatTickerDate(p.data.pubDate),
+  })),
+  ...tickerItems,
+];
 
 const isActive = (href: string) => {
   if (href === '/') return currentPath === '/';
@@ -32,9 +50,19 @@ const secondaryNav = [
   <!-- 20px Live Activity Ticker Strip (plnty.app signature) -->
   <div class="ticker-bar marquee-container" aria-label="近期动态">
     <div class="ticker-track marquee-track">
-      {[...tickerItems, ...tickerItems].map((item) => (
+      {liveTickerItems.map((item) => (
         <span class="ticker-item">
           <span class="ticker-dot" aria-hidden="true"></span>
+          <strong>{item.handle}</strong>
+          <span>{item.action}</span>
+          <em>{item.target}</em>
+          <span class="ticker-sep">·</span>
+          <span>{item.time}</span>
+        </span>
+      ))}
+      {liveTickerItems.map((item) => (
+        <span class="ticker-item" aria-hidden="true">
+          <span class="ticker-dot"></span>
           <strong>{item.handle}</strong>
           <span>{item.action}</span>
           <em>{item.target}</em>

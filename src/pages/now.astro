@@ -1,20 +1,20 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { nowItems, nowFocusColumns, siteMeta } from '@/data/site';
+import { nowItems, nowFocusColumns, nowMeta, siteMeta } from '@/data/site';
 ---
 
 <BaseLayout title={`近况 /Now · ${siteMeta.brand}`} description={`${siteMeta.author}当前正在专注的项目、研究方向与阅读清单。`}>
   <section class="page-head frame">
-    <span class="pill pill-blue">/NOW · LAST UPDATED 2026.12</span>
+    <span class="pill pill-blue">/NOW · LAST UPDATED {nowMeta.updated}</span>
     <h1 class="display-lg" style="margin-top: 14px;">这个月，我在忙些什么。</h1>
     <p class="text-muted page-sub">
       灵感来自 Derek Sivers 的 /now 页面约定——一张贴在工作室桌面上的安静便签墙，记录最近真正花时间的事情。
     </p>
 
     <div class="now-meta-strip">
-      <span class="pill pill-stone">坐标：{siteMeta.location}</span>
-      <span class="pill pill-stone">状态：静心研究与构建</span>
-      <span class="pill pill-stone">更新于 2026.12</span>
+      <span class="pill">坐标：{siteMeta.location}</span>
+      <span class="pill">状态：静心研究与构建</span>
+      <span class="pill">更新于 {nowMeta.updated}</span>
     </div>
   </section>
 

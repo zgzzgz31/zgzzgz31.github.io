@@ -5,7 +5,7 @@ import { siteMeta } from '@/data/site';
 
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featuredProjects = allProjects.filter((p) => p.data.featured);
-const restProjects = allProjects.slice(0, 3);
+const gridProjects = allProjects;
 ---
 
 <section class="section-pad container-wide reveal" id="projects-showcase">
@@ -143,16 +143,19 @@ const restProjects = allProjects.slice(0, 3);
     </div>
   </div>
 
-  <!-- Secondary Bento Grid -->
+  <!-- Complete Project Index Bento Grid (All Projects) -->
   <div class="bento-projects">
-    {restProjects.map((proj) => (
+    {gridProjects.map((proj) => (
       <a href={`/projects/${proj.id}`} class="bento-card squircle hop group">
         <div class="bento-card__visual">
           <ProjectVisual visualKey={proj.data.visualKey} compact />
         </div>
         <div class="bento-card__body">
           <div class="bento-card__meta">
-            <span class="pill">{proj.data.category}</span>
+            <div class="bento-card__meta-left">
+              <span class:list={['pill', `pill-${proj.data.accent}`]}>{proj.data.category}</span>
+              <span class="pill">{proj.data.status}</span>
+            </div>
             <span class="mono-label text-muted">{proj.data.year}</span>
           </div>
           <h3 class="wavy-link">{proj.data.title}</h3>
@@ -457,12 +460,18 @@ const restProjects = allProjects.slice(0, 3);
     z-index: 4;
   }
 
-  /* Secondary Bento Grid */
+  /* Complete Project Index Bento Grid */
   .bento-projects {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
     margin-top: 22px;
+  }
+
+  .bento-card__meta-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .bento-card {

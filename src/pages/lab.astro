@@ -146,13 +146,13 @@ const labReadAlongLines = [
               <button type="button" class="lab-cite-chip" data-cite-target="2">[§ 原文证据]</button>。
             </p>
 
-            <div class="lab-ra-box squircle">
+            <div class="lab-ra-box squircle" id="labRaBox">
               <div class="lab-ra-pill" id="labRaPill" aria-hidden="true"></div>
               {labReadAlongLines.map((line, i) => (
-                <div class:list={['lab-ra-line', { 'is-active': i === 0 }]} data-lab-ra-line={i}>
+                <button type="button" class:list={['lab-ra-line', { 'is-active': i === 0 }]} data-lab-ra-line={i}>
                   <span class="mono-label">0{i + 1}</span>
                   <span>{line}</span>
-                </div>
+                </button>
               ))}
             </div>
           </div>
@@ -172,15 +172,17 @@ const labReadAlongLines = [
 
 <script>
   // 1. Per-card Light / Dark Stage Toggle
+  let redrawLabSphere: (() => void) | null = null;
   document.querySelectorAll<HTMLButtonElement>('[data-lab-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const card = btn.closest<HTMLElement>('[data-lab-theme]');
       if (!card) return;
       card.dataset.labTheme = card.dataset.labTheme === 'dark' ? 'light' : 'dark';
+      if (card.contains(labCanvas) && redrawLabSphere) redrawLabSphere();
     });
   });
 
-  // 2. Lab Thinking Sphere
+  // 2. Lab Thinking Sphere (pauses RAF when off-screen or tab hidden)
   const labCanvas = document.getElementById('labSphereCanvas') as HTMLCanvasElement | null;
   const pulseBtn = document.getElementById('labSpherePulseBtn');
   const colorDots = document.querySelectorAll<HTMLButtonElement>('[data-sphere-color]');
@@ -193,11 +195,13 @@ const labReadAlongLines = [
       dot.classList.add('is-active');
       labColor = dot.dataset.sphereColor ?? '#8e86cc';
       labPulse = 0.85;
+      redrawLabSphere?.();
     });
   });
 
   pulseBtn?.addEventListener('click', () => {
     labPulse = 1.25;
+    redrawLabSphere?.();
   });
 
   if (labCanvas) {
@@ -210,6 +214,49 @@ const labReadAlongLines = [
       return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
     });
 
+    let isVisible = true;
+    let rafId: number | null = null;
+    let ang = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const drawFrame = () => {
+      const p = labCanvas.parentElement;
+      if (!ctx || !p) return;
+      const w = p.clientWidth;
+      const h = p.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      const isLight = p.closest<HTMLElement>('[data-lab-theme]')?.dataset.labTheme === 'light';
+      ctx.clearRect(0, 0, w, h);
+      const radius = Math.min(w, h) * 0.31;
+      const cx = w * 0.5;
+      const cy = h * 0.45;
+      labPulse *= 0.91;
+      const scalePulse = 1 + Math.sin(ang * 1.5) * 0.03 + labPulse * 0.25;
+      const cy1 = Math.cos(ang);
+      const sy1 = Math.sin(ang);
+
+      for (let i = 0; i < N; i++) {
+        const pt = pts[i];
+        const x1 = pt.x * cy1 - pt.z * sy1;
+        const z1 = pt.z * cy1 + pt.x * sy1;
+        const sc = 2.4 / (2.4 - z1 * 0.72);
+        const sx = cx + x1 * radius * scalePulse * sc;
+        const sy = cy + pt.y * radius * scalePulse * sc;
+        const alpha = Math.max(0.12, Math.min(0.85, (z1 + 1.15) * 0.36));
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.55 * sc, 0, Math.PI * 2);
+        ctx.fillStyle =
+          i % 4 === 0
+            ? labColor
+            : isLight
+              ? `rgba(26, 26, 25, ${alpha})`
+              : `rgba(247, 247, 242, ${alpha})`;
+        ctx.fill();
+      }
+    };
+    redrawLabSphere = drawFrame;
+
     const resize = () => {
       const p = labCanvas.parentElement;
       if (!p) return;
@@ -217,53 +264,56 @@ const labReadAlongLines = [
       labCanvas.width = p.clientWidth * dpr;
       labCanvas.height = p.clientHeight * dpr;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reduced) drawFrame();
     };
-    resize();
-    window.addEventListener('resize', resize);
 
-    let ang = 0;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const draw = () => {
-      const p = labCanvas.parentElement;
-      if (ctx && p) {
-        const w = p.clientWidth;
-        const h = p.clientHeight;
-        const isLight = p.closest<HTMLElement>('[data-lab-theme]')?.dataset.labTheme === 'light';
-        ctx.clearRect(0, 0, w, h);
-        const radius = Math.min(w, h) * 0.31;
-        const cx = w * 0.5;
-        const cy = h * 0.45;
-        labPulse *= 0.91;
-        const scalePulse = 1 + Math.sin(ang * 1.5) * 0.03 + labPulse * 0.25;
-        const cy1 = Math.cos(ang);
-        const sy1 = Math.sin(ang);
-
-        for (let i = 0; i < N; i++) {
-          const pt = pts[i];
-          const x1 = pt.x * cy1 - pt.z * sy1;
-          const z1 = pt.z * cy1 + pt.x * sy1;
-          const sc = 2.4 / (2.4 - z1 * 0.72);
-          const sx = cx + x1 * radius * scalePulse * sc;
-          const sy = cy + pt.y * radius * scalePulse * sc;
-          const alpha = Math.max(0.12, Math.min(0.85, (z1 + 1.15) * 0.36));
-
-          ctx.beginPath();
-          ctx.arc(sx, sy, 1.55 * sc, 0, Math.PI * 2);
-          ctx.fillStyle =
-            i % 4 === 0
-              ? labColor
-              : isLight
-                ? `rgba(26, 26, 25, ${alpha})`
-                : `rgba(247, 247, 242, ${alpha})`;
-          ctx.fill();
-        }
-      }
+    const tick = () => {
+      rafId = null;
+      if (!isVisible || document.hidden) return;
+      drawFrame();
       if (!reduced) {
         ang += 0.006 + labPulse * 0.02;
-        requestAnimationFrame(draw);
+        rafId = requestAnimationFrame(tick);
       }
     };
-    draw();
+
+    const start = () => {
+      if (reduced) {
+        drawFrame();
+        return;
+      }
+      if (rafId === null && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0]?.isIntersecting ?? true;
+          if (isVisible) start();
+          else stop();
+        },
+        { threshold: 0.05 }
+      );
+      obs.observe(labCanvas);
+    }
+
+    start();
   }
 
   // 3. Lab Prompt Box + Goo Thinking
@@ -332,7 +382,7 @@ const labReadAlongLines = [
     'Build fast with Astro 7.5 & Squircle UI',
     'Astro Content Layer zero-JS architecture',
     'CSS Motion spring physics 0.28s hop',
-    'CanvasNote local-first CRDT sync',
+    'LangGraph deterministic Agent workflow',
   ];
   let activeGhostMatch = '';
 
@@ -367,26 +417,41 @@ const labReadAlongLines = [
     }
   });
 
-  // 5. Lab Citation Chips + Read Along
+  // 5. Lab Citation Chips + Read Along (clickable lines + ResizeObserver)
   const citeChips = document.querySelectorAll<HTMLButtonElement>('[data-cite-target]');
-  const raLines = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-ra-line]'));
+  const raBox = document.getElementById('labRaBox');
+  const raLines = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lab-ra-line]'));
   const raPill = document.getElementById('labRaPill');
+  let activeRaIdx = 0;
 
-  const moveLabRa = (idx: number) => {
-    citeChips.forEach((c, i) => c.classList.toggle('is-active', i === idx));
-    raLines.forEach((l, i) => l.classList.toggle('is-active', i === idx));
-    const target = raLines[idx];
+  const syncLabRaBox = () => {
+    const target = raLines[activeRaIdx];
     if (raPill && target) {
       raPill.style.transform = `translateY(${target.offsetTop}px)`;
       raPill.style.height = `${target.offsetHeight}px`;
     }
   };
 
+  const moveLabRa = (idx: number) => {
+    activeRaIdx = idx;
+    citeChips.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+    raLines.forEach((l, i) => l.classList.toggle('is-active', i === idx));
+    syncLabRaBox();
+  };
+
   requestAnimationFrame(() => moveLabRa(0));
+  if (raBox && 'ResizeObserver' in window) {
+    new ResizeObserver(syncLabRaBox).observe(raBox);
+  } else {
+    window.addEventListener('resize', syncLabRaBox, { passive: true });
+  }
   citeChips.forEach((chip) => {
     chip.addEventListener('click', () => {
       moveLabRa(Number(chip.dataset.citeTarget ?? 0));
     });
+  });
+  raLines.forEach((line, i) => {
+    line.addEventListener('click', () => moveLabRa(i));
   });
 </script>
 
@@ -811,6 +876,11 @@ const labReadAlongLines = [
     position: relative;
     z-index: 1;
     display: flex;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: inherit;
     gap: 8px;
     padding: 6px 10px;
     font-size: 0.8rem;

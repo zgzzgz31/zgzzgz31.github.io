@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import { siteMeta, techMarquee } from '@/data/site';
+import { nowMeta, siteMeta, techMarquee } from '@/data/site';
+import { getPostReadingTime } from '@/utils/readingTime';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -10,6 +11,22 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 const leadProject = projects[0];
 const secondProject = projects[1];
 const leadPost = posts[0];
+
+const coverKeyToBoardId: Record<string, string> = {
+  'rag-agent': 'rag-agent',
+  'agentic-canvas': 'rag-agent',
+  'voice-control': 'voice-control',
+  'eval-bench': 'eval-bench',
+  'jing-web': 'jing-web',
+  'squircle-motion': 'jing-web',
+  'astro-content': 'jing-web',
+  'local-first': 'jing-web',
+};
+
+const leadPostBoardId = leadPost ? (coverKeyToBoardId[leadPost.data.coverKey] ?? 'jing-web') : 'jing-web';
+const leadProjectChromeLabel = leadProject?.data.repoUrl
+  ? leadProject.data.repoUrl.replace(/\/+$/, '').split('/').pop() ?? leadProject.id
+  : (leadProject?.id ?? 'project');
 
 const formatShortDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '.');
@@ -64,7 +81,7 @@ const formatShortDate = (d: Date) =>
         <a
           href={`/blog/${leadPost.id}`}
           class="mb-card mb-card--essay squircle hop"
-          data-board-id="jing-web"
+          data-board-id={leadPostBoardId}
         >
           <div class="mb-card__top">
             <span class="pill pill-purple">{leadPost.data.category}</span>
@@ -72,7 +89,7 @@ const formatShortDate = (d: Date) =>
           </div>
           <h3>{leadPost.data.title}</h3>
           <p>{leadPost.data.description}</p>
-          <span class="mb-card__meta mono-label">最新文章 · {leadPost.data.readingTime} ↗</span>
+          <span class="mb-card__meta mono-label">最新文章 · {getPostReadingTime(leadPost.body, leadPost.data.readingTime)} ↗</span>
         </a>
       )}
 
@@ -91,8 +108,8 @@ const formatShortDate = (d: Date) =>
 
           <div class="mb-mini-chrome" aria-hidden="true">
             <span class="mb-chrome-dots"><i></i><i></i><i></i></span>
-            <span class="mono-label">ecommerce-aftersales-agent</span>
-            <span class="mb-chrome-badge">OPEN SOURCE · MCP</span>
+            <span class="mono-label">{leadProjectChromeLabel}</span>
+            <span class="mb-chrome-badge">{leadProject.data.status === '开源' ? 'OPEN SOURCE' : leadProject.data.status}</span>
           </div>
 
           <div class="mb-card__top">
@@ -158,9 +175,9 @@ const formatShortDate = (d: Date) =>
 
       <!-- Card 5: Bottom-right /Now Sky-Blue Pinboard Note -->
       <a href="/now" class="mb-card mb-card--now squircle hop" data-board-id="eval-bench">
-        <span class="pill pill-blue">/Now · 2026.12</span>
+        <span class="pill pill-blue">/Now · {nowMeta.updated}</span>
         <strong>本月聚焦</strong>
-        <p>可控 Agent 与 RAG · 博客精修 · 读《设计心理学》</p>
+        <p>{nowMeta.summary}</p>
       </a>
     </div>
   </div>

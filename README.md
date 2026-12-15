@@ -138,12 +138,12 @@ pnpm new:project "你的项目名称"
 ├── docs/assets/                    # README 双主题 SVG 头图与视觉预览图
 ├── public/
 │   ├── .nojekyll                   # 确保 _astro/ 静态资产不被 Jekyll 过滤
-│   ├── favicon.svg / og-cover.svg  # 品牌图标与社交分享 Open Graph 封面
-│   ├── robots.txt                  # 搜索引擎与 Sitemap 指引
-│   └── images/projects/            # 本地化的开源项目高清架构配图
+│   ├── favicon.svg / og-cover.png  # 品牌图标与 1200×630 Open Graph 分享封面
+│   └── robots.txt                  # 搜索引擎与 Sitemap 指引
 ├── scripts/
 │   └── new-content.mjs             # 文章与项目 Frontmatter 脚手架工具
 ├── src/
+│   ├── assets/projects/            # 经 Astro Sharp 自动转 WebP 优化的项目高清配图
 │   ├── components/                 # Navbar、CommandPalette、ArticleAiReader、SkillGalaxy 等
 │   ├── content/
 │   │   ├── blog/                   # 8 篇原创 AI / Agent / RAG / 前端长文

@@ -2,29 +2,42 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 import { siteMeta } from '@/data/site';
 
+function escapeXml(str: string): string {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
 export async function GET(context: APIContext) {
   const site = (context.site?.toString() ?? siteMeta.siteUrl).replace(/\/$/, '');
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   const projects = await getCollection('projects');
 
   const staticPaths = [
-    '',
-    '/blog',
-    '/projects',
-    '/about',
-    '/lab',
-    '/archive',
-    '/now',
-    '/uses',
-    '/friends',
+    '/',
+    '/blog/',
+    '/projects/',
+    '/about/',
+    '/lab/',
+    '/archive/',
+    '/now/',
+    '/uses/',
+    '/friends/',
   ];
 
-  const today = new Date().toISOString().split('T')[0];
+  const latestPostDate =
+    posts
+      .map((p) => (p.data.updatedDate ?? p.data.pubDate).valueOf())
+      .sort((a, b) => b - a)[0] ?? Date.now();
+  const siteLastMod = new Date(latestPostDate).toISOString().split('T')[0];
 
   const urls = [
     ...staticPaths.map((p) => ({
-      loc: `${site}${p || '/'}`,
-      lastmod: today,
+      loc: `${site}${p}`,
+      lastmod: siteLastMod,
     })),
     ...posts.map((post) => ({
       loc: `${site}/blog/${post.id}/`,
@@ -32,7 +45,7 @@ export async function GET(context: APIContext) {
     })),
     ...projects.map((proj) => ({
       loc: `${site}/projects/${proj.id}/`,
-      lastmod: today,
+      lastmod: siteLastMod,
     })),
   ];
 
@@ -41,7 +54,7 @@ export async function GET(context: APIContext) {
 ${urls
   .map(
     (u) => `  <url>
-    <loc>${u.loc}</loc>
+    <loc>${escapeXml(u.loc)}</loc>
     <lastmod>${u.lastmod}</lastmod>
   </url>`
   )
