@@ -82,7 +82,7 @@ export const notesCarousel = [
     quote:
       '好的技术博客不该只是 API 的搬运工，而是一份“可复现的思考现场”——写清踩过的坑、权衡过的取舍，以及最终为什么选择现在这个方案。',
     metrics: [
-      { value: '8 篇', label: '围绕 Agent、RAG 与前端的原创拆解' },
+      { value: '9 篇', label: '围绕 Agent、RAG 与前端的原创拆解' },
       { value: '4 个', label: '从零梳理的代表工程与实验作品' },
     ],
   },
@@ -127,7 +127,7 @@ export const notesCarousel = [
       '先做出一个“自己每天都会用”的粗粝原型，再在真实使用的摩擦里打磨它的边缘。完成比完美重要，但保持审美的克制永远不嫌多。',
     metrics: [
       { value: '<1.0s', label: '流式语音链路端到端响应目标' },
-      { value: '22 页', label: '全站静态构建直出，耗时不到 2 秒' },
+      { value: '23 页', label: '全站静态构建直出，耗时不到 2 秒' },
     ],
   },
 ];
