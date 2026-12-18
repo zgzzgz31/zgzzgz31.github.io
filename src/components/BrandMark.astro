@@ -10,8 +10,12 @@ const { size = 26, class: className = '' } = Astro.props;
 <span class:list={['brand-mark', className]} style={`width:${size}px;height:${size}px;`} aria-hidden="true">
   <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect class="brand-mark__tile" x="2" y="2" width="60" height="60" rx="8" />
-    <path class="brand-mark__glyph" d="M28 13H36V39A12 12 0 0 1 12 39V37H20V39A4 4 0 0 0 28 39Z" />
-    <circle class="brand-mark__dot" cx="46.5" cy="45.5" r="5.5" />
+    <path class="brand-mark__ink" d="M26 17V13.5A6 6 0 0 1 38 13.5V17" stroke-width="3.2" />
+    <path class="brand-mark__ink" d="M18 29C12.5 31 12.5 44 18 46.5" stroke-width="3.2" />
+    <path class="brand-mark__ink" d="M46 29C51.5 31 51.5 44 46 46.5" stroke-width="3.2" />
+    <path class="brand-mark__pack" d="M18 28C18 19.8 23.4 16 32 16C40.6 16 46 19.8 46 28V47.5A3.5 3.5 0 0 1 42.5 51H21.5A3.5 3.5 0 0 1 18 47.5Z" stroke-width="3.2" />
+    <path class="brand-mark__ink" d="M23.5 51V38.5A2.5 2.5 0 0 1 26 36H38A2.5 2.5 0 0 1 40.5 38.5V51" stroke-width="3" />
+    <path class="brand-mark__zip" d="M27.5 41.5H36.5" stroke-width="2.6" />
   </svg>
 </span>
 
@@ -37,13 +41,22 @@ const { size = 26, class: className = '' } = Astro.props;
     transition: stroke 0.2s ease, fill 0.2s ease;
   }
 
-  .brand-mark__glyph {
-    fill: var(--ink);
-    transition: fill 0.2s ease;
+  .brand-mark__ink {
+    stroke: var(--ink);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s ease;
   }
 
-  .brand-mark__dot {
+  .brand-mark__pack {
     fill: var(--tabito-blue);
-    transition: fill 0.2s ease;
+    stroke: var(--ink);
+    stroke-linejoin: round;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+  }
+
+  .brand-mark__zip {
+    stroke: #ffffff;
+    stroke-linecap: round;
   }
 </style>

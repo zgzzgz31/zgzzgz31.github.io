@@ -5,26 +5,42 @@
       stroke: #d4d8dd;
       stroke-width: 2.5;
     }
-    .glyph {
-      fill: #0a0a0a;
+    .ink {
+      stroke: #0a0a0a;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    .dot {
+    .pack {
       fill: #008ac8;
+      stroke: #0a0a0a;
+      stroke-linejoin: round;
+    }
+    .zip {
+      stroke: #ffffff;
+      stroke-linecap: round;
     }
     @media (prefers-color-scheme: dark) {
       .tile {
         fill: #111315;
-        stroke: #3e4652;
+        stroke: #485260;
       }
-      .glyph {
-        fill: #ffffff;
+      .ink {
+        stroke: #f2f4f7;
       }
-      .dot {
+      .pack {
         fill: #38aee6;
+        stroke: #f2f4f7;
+      }
+      .zip {
+        stroke: #ffffff;
       }
     }
   </style>
   <rect class="tile" x="2" y="2" width="60" height="60" rx="8" />
-  <path class="glyph" d="M28 13H36V39A12 12 0 0 1 12 39V37H20V39A4 4 0 0 0 28 39Z" />
-  <circle class="dot" cx="46.5" cy="45.5" r="5.5" />
+  <path class="ink" d="M26 17V13.5A6 6 0 0 1 38 13.5V17" stroke-width="3.2" />
+  <path class="ink" d="M18 29C12.5 31 12.5 44 18 46.5" stroke-width="3.2" />
+  <path class="ink" d="M46 29C51.5 31 51.5 44 46 46.5" stroke-width="3.2" />
+  <path class="pack" d="M18 28C18 19.8 23.4 16 32 16C40.6 16 46 19.8 46 28V47.5A3.5 3.5 0 0 1 42.5 51H21.5A3.5 3.5 0 0 1 18 47.5Z" stroke-width="3.2" />
+  <path class="ink" d="M23.5 51V38.5A2.5 2.5 0 0 1 26 36H38A2.5 2.5 0 0 1 40.5 38.5V51" stroke-width="3" />
+  <path class="zip" d="M27.5 41.5H36.5" stroke-width="2.6" />
 </svg>
