@@ -1,0 +1,29 @@
+{
+  "name": "静 · JING.",
+  "short_name": "静 · JING.",
+  "description": "喧嚣信息流之外的一处数字自留地。记录前端工程、AI 工作流与界面美学笔记，也陈列被反复打磨的开源作品。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#008ac8",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

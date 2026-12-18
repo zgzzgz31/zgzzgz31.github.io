@@ -1,0 +1,49 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 26, class: className = '' } = Astro.props;
+---
+
+<span class:list={['brand-mark', className]} style={`width:${size}px;height:${size}px;`} aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect class="brand-mark__tile" x="2" y="2" width="60" height="60" rx="8" />
+    <path class="brand-mark__glyph" d="M28 13H36V39A12 12 0 0 1 12 39V37H20V39A4 4 0 0 0 28 39Z" />
+    <circle class="brand-mark__dot" cx="46.5" cy="45.5" r="5.5" />
+  </svg>
+</span>
+
+<style>
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  .brand-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .brand-mark__tile {
+    fill: var(--surface);
+    stroke: var(--hairline-strong);
+    stroke-width: 2.5;
+    transition: stroke 0.2s ease, fill 0.2s ease;
+  }
+
+  .brand-mark__glyph {
+    fill: var(--ink);
+    transition: fill 0.2s ease;
+  }
+
+  .brand-mark__dot {
+    fill: var(--tabito-blue);
+    transition: fill 0.2s ease;
+  }
+</style>

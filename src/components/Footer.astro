@@ -1,5 +1,6 @@
 ---
 import { siteMeta } from '@/data/site';
+import BrandMark from '@/components/BrandMark.astro';
 import WalkingTraveler from '@/components/WalkingTraveler.astro';
 ---
 
@@ -66,7 +67,8 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
 
     <div class="footer-bottom">
       <p class="footer-copy mono-label">
-        © 2025 — {siteMeta.copyrightYear} {siteMeta.brand} · {siteMeta.location}
+        <BrandMark size={18} />
+        <span>© 2025 — {siteMeta.copyrightYear} {siteMeta.brand} · {siteMeta.location}</span>
       </p>
 
       <div class="footer-stats mono-label tabular-nums" aria-label="站点累计访问统计">
@@ -216,6 +218,9 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
 
   .footer-copy {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     color: var(--ink-tertiary);
   }
 
