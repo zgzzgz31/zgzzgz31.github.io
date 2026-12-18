@@ -2,6 +2,8 @@
 import { siteMeta } from '@/data/site';
 import BrandMark from '@/components/BrandMark.astro';
 import WalkingTraveler from '@/components/WalkingTraveler.astro';
+
+const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
 ---
 
 <footer class="site-footer">
@@ -22,28 +24,33 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
           <button type="button" class="btn btn-outline btn-sm" id="footerCopyEmailBtn" data-email={siteMeta.email}>
             复制邮箱：{siteMeta.email}
           </button>
+          {githubSocial && (
+            <a href={githubSocial.href} target="_blank" rel="noreferrer" class="btn btn-stone btn-sm">
+              GitHub ↗
+            </a>
+          )}
           <a href="/rss.xml" class="btn btn-stone btn-sm">RSS 订阅 ↗</a>
         </div>
       </div>
 
       <div class="footer-cols">
         <div class="footer-col">
-          <h3 class="mono-label">INDEX · 导航</h3>
+          <h3 class="mono-label">MAIN · 主导航</h3>
           <ul>
-            <li><a href="/">01 首页</a></li>
-            <li><a href="/blog">02 文章</a></li>
-            <li><a href="/projects">03 作品</a></li>
-            <li><a href="/about">06 关于</a></li>
+            <li><a href="/">首页</a></li>
+            <li><a href="/blog">文章</a></li>
+            <li><a href="/projects">作品</a></li>
+            <li><a href="/lab">实验室</a></li>
+            <li><a href="/now">近况</a></li>
+            <li><a href="/about">关于</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h3 class="mono-label">ARCHIVE · 探索</h3>
+          <h3 class="mono-label">INDEX · 二级索引</h3>
           <ul>
-            <li><a href="/lab">04 实验室</a></li>
-            <li><a href="/now">05 近况</a></li>
-            <li><a href="/archive">07 归档</a></li>
-            <li><a href="/uses">08 工具箱</a></li>
-            <li><a href="/friends">09 友链</a></li>
+            <li><a href="/archive">时间线归档</a></li>
+            <li><a href="/uses">工具箱</a></li>
+            <li><a href="/friends">友链与常读</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -78,30 +85,12 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
         <span>访客 <strong data-visit-metric="site_uv">--</strong></span>
         <span class="footer-stats__mode" data-visit-mode-badge hidden>本地预览</span>
       </div>
-
-      <div class="footer-top-wrap">
-        <button
-          type="button"
-          class="footer-back-top"
-          id="footerBackTopBtn"
-          aria-label="回到页面顶部"
-          title="回到顶部"
-        >
-          <span class="mono-label footer-back-top__text">TOP</span>
-          <span class="circle-arrow circle-arrow--sm circle-arrow--solid" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M8 12.5V3.5M8 3.5L4 7.5M8 3.5L12 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </button>
-      </div>
     </div>
   </div>
 </footer>
 
 <script>
   const footerEmailBtn = document.getElementById('footerCopyEmailBtn');
-  const footerTopBtn = document.getElementById('footerBackTopBtn');
 
   footerEmailBtn?.addEventListener('click', async () => {
     const email = footerEmailBtn.dataset.email ?? '';
@@ -116,10 +105,6 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
       window.location.href = `mailto:${email}`;
     }
   });
-
-  footerTopBtn?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 </script>
 
 <style>
@@ -127,19 +112,14 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
     background: var(--surface-subtle);
     color: var(--ink);
     border-top: 1px solid var(--hairline);
-    padding: 68px 0 40px;
-  }
-
-  .footer-inner {
-    /* Leave comfortable breathing room on desktop for the bottom-right circular MENU button */
-    padding-right: max(var(--gutter), 84px);
+    padding: 64px 0 44px;
   }
 
   .footer-top {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
     gap: 48px;
-    padding-bottom: 48px;
+    padding-bottom: 44px;
     border-bottom: 1px solid var(--hairline);
   }
 
@@ -161,7 +141,7 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
   .footer-heading {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    font-size: clamp(1.22rem, 2.1vw, 1.58rem);
     line-height: 1.38;
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -263,36 +243,7 @@ import WalkingTraveler from '@/components/WalkingTraveler.astro';
     display: none;
   }
 
-  .footer-top-wrap {
-    display: flex;
-    align-items: center;
-  }
-
-  .footer-back-top {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    color: var(--ink-muted);
-    transition: color 0.18s ease;
-  }
-
-  .footer-back-top:hover {
-    color: var(--tabito-blue);
-  }
-
-  .footer-back-top:hover .circle-arrow svg {
-    transform: translateY(-2px);
-  }
-
   @media (max-width: 900px) {
-    .footer-inner {
-      padding-right: var(--gutter);
-      padding-bottom: 52px;
-    }
-
     .footer-top {
       grid-template-columns: 1fr;
       gap: 36px;

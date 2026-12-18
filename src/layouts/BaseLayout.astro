@@ -8,6 +8,7 @@ import '@/styles/prose.css';
 import Navbar from '@/components/Navbar.astro';
 import CommandPalette from '@/components/CommandPalette.astro';
 import Footer from '@/components/Footer.astro';
+import ScrollToTopRing from '@/components/ScrollToTopRing.astro';
 import { siteMeta } from '@/data/site';
 
 interface Props {
@@ -103,6 +104,7 @@ const isDefaultOg = ogImage === '/og-cover.png';
     </main>
 
     <Footer />
+    <ScrollToTopRing />
 
     <div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true" aria-label="图片放大预览" hidden>
       <button type="button" class="img-lightbox__close" id="imgLightboxClose" aria-label="关闭大图">✕</button>

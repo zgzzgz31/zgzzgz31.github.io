@@ -32,14 +32,19 @@ const totalStr = String(posts.length).padStart(2, '0');
           不追求高频日更，只写亲自踩过坑、打磨过方案、值得过几年再翻回来看的实战笔记。每篇文章均内置「静读伴侣」伴读与章节溯源。
         </p>
       </div>
-      <div class="mag-page-head__stat">
+      <div class="mag-page-head__stat blog-head-stat">
         <span class="mag-page-head__num tabular-nums">{totalStr}</span>
         <span class="mono-label text-muted">PUBLISHED ESSAYS</span>
+        <a href="/archive" class="archive-entry-link group">
+          <span>时间线归档</span>
+          <span class="mono-label archive-entry-link__path">/archive</span>
+          <span class="archive-entry-link__arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- Architectural Filter & Underline Category Tabs -->
+  <!-- Architectural Filter & Collapsible Tag Drawer -->
   <section class="blog-filter-section frame">
     <div class="blog-filter-top">
       <div class="cat-tabs" role="tablist" aria-label="文章分类筛选">
@@ -63,7 +68,7 @@ const totalStr = String(posts.length).padStart(2, '0');
             type="search"
             id="blogSearchInput"
             class="blog-search-input"
-            placeholder="关键词筛选（标题、标签、摘要）..."
+            placeholder="搜索标题、标签或摘要..."
             aria-label="关键词过滤文章"
           />
           <button type="button" class="search-clear-btn" id="blogSearchClear" hidden aria-label="清空搜索">×</button>
@@ -76,12 +81,31 @@ const totalStr = String(posts.length).padStart(2, '0');
       </div>
     </div>
 
-    <div class="tag-strip-row">
-      <div class="tag-strip">
-        <button type="button" class="tag-chip is-active mono-label" data-blog-tag="ALL"># ALL</button>
-        {allTags.map((tag) => (
-          <button type="button" class="tag-chip mono-label" data-blog-tag={tag}>#{tag}</button>
-        ))}
+    <div class="tag-control-row">
+      <div class="tag-control-left">
+        <button
+          type="button"
+          class="tag-toggle-btn"
+          id="blogTagToggleBtn"
+          aria-expanded="false"
+          aria-controls="blogTagDrawer"
+        >
+          <span>按标签筛选</span>
+          <span class="mono-label tabular-nums tag-toggle-count">({allTags.length})</span>
+          <span class="tag-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+
+        <div class="active-tag-pill" id="blogActiveTagPill" hidden>
+          <span class="mono-label" id="blogActiveTagText">#Tag</span>
+          <button
+            type="button"
+            class="active-tag-clear"
+            id="blogActiveTagClear"
+            aria-label="清除当前标签筛选"
+          >
+            × 清除
+          </button>
+        </div>
       </div>
 
       <div class="filter-meta">
@@ -89,6 +113,17 @@ const totalStr = String(posts.length).padStart(2, '0');
           {totalStr} / {totalStr}
         </span>
         <button type="button" class="reset-filter-btn mono-label" id="blogResetFilterBtn" hidden>RESET ×</button>
+      </div>
+    </div>
+
+    <div class="tag-drawer" id="blogTagDrawer" data-open="false" aria-hidden="true">
+      <div class="tag-drawer__inner">
+        <div class="tag-strip">
+          <button type="button" class="tag-chip is-active mono-label" data-blog-tag="ALL"># ALL</button>
+          {allTags.map((tag) => (
+            <button type="button" class="tag-chip mono-label" data-blog-tag={tag}>#{tag}</button>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -159,6 +194,11 @@ const totalStr = String(posts.length).padStart(2, '0');
 <script>
   const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-blog-cat]');
   const tagButtons = document.querySelectorAll<HTMLButtonElement>('[data-blog-tag]');
+  const tagToggleBtn = document.getElementById('blogTagToggleBtn') as HTMLButtonElement | null;
+  const tagDrawer = document.getElementById('blogTagDrawer');
+  const activeTagPill = document.getElementById('blogActiveTagPill');
+  const activeTagText = document.getElementById('blogActiveTagText');
+  const activeTagClearBtn = document.getElementById('blogActiveTagClear');
   const searchInput = document.getElementById('blogSearchInput') as HTMLInputElement | null;
   const searchClearBtn = document.getElementById('blogSearchClear');
   const blogList = document.getElementById('blogList');
@@ -172,7 +212,29 @@ const totalStr = String(posts.length).padStart(2, '0');
   let activeCat = '全部';
   let activeTag = 'ALL';
   let query = '';
+  let tagsExpanded = false;
   const totalPosts = rows.length;
+
+  function setTagsExpanded(open: boolean) {
+    tagsExpanded = open;
+    if (tagToggleBtn) {
+      tagToggleBtn.setAttribute('aria-expanded', String(open));
+      tagToggleBtn.classList.toggle('is-open', open);
+    }
+    if (tagDrawer) {
+      tagDrawer.dataset.open = String(open);
+      tagDrawer.setAttribute('aria-hidden', String(!open));
+    }
+    tagButtons.forEach((btn) => {
+      btn.tabIndex = open ? 0 : -1;
+    });
+  }
+
+  setTagsExpanded(false);
+
+  tagToggleBtn?.addEventListener('click', () => {
+    setTagsExpanded(!tagsExpanded);
+  });
 
   function applyViewMode(mode: string) {
     if (!blogList) return;
@@ -219,6 +281,15 @@ const totalStr = String(posts.length).padStart(2, '0');
     window.history.replaceState(null, '', nextUrl);
   }
 
+  function syncActiveTagPill() {
+    if (!activeTagPill) return;
+    const hasTag = activeTag !== 'ALL';
+    activeTagPill.hidden = !hasTag;
+    if (hasTag && activeTagText) {
+      activeTagText.textContent = `#${activeTag}`;
+    }
+  }
+
   function applyFilter() {
     let visibleCount = 0;
     rows.forEach((row) => {
@@ -236,9 +307,16 @@ const totalStr = String(posts.length).padStart(2, '0');
       matchCounter.textContent = `${String(visibleCount).padStart(2, '0')} / ${String(totalPosts).padStart(2, '0')}`;
     }
     if (searchClearBtn) searchClearBtn.hidden = query.length === 0;
+    syncActiveTagPill();
     const isDirty = activeCat !== '全部' || activeTag !== 'ALL' || query.length > 0;
     if (resetFilterBtn) resetFilterBtn.hidden = !isDirty;
     syncUrlParams();
+  }
+
+  function clearTagOnly() {
+    activeTag = 'ALL';
+    tagButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.blogTag === 'ALL'));
+    applyFilter();
   }
 
   function resetAllFilters() {
@@ -276,6 +354,8 @@ const totalStr = String(posts.length).padStart(2, '0');
     });
   });
 
+  activeTagClearBtn?.addEventListener('click', clearTagOnly);
+
   searchInput?.addEventListener('input', () => {
     query = searchInput.value.trim().toLowerCase();
     applyFilter();
@@ -295,9 +375,52 @@ const totalStr = String(posts.length).padStart(2, '0');
 </script>
 
 <style>
+  .blog-head-stat {
+    gap: 6px;
+  }
+
+  .archive-entry-link {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .archive-entry-link__path {
+    font-size: 0.68rem;
+    color: var(--ink-tertiary);
+    transition: color 0.2s ease;
+  }
+
+  .archive-entry-link__arrow {
+    color: var(--tabito-blue);
+    transition: transform 0.22s var(--ease-out);
+  }
+
+  .archive-entry-link:hover {
+    border-color: var(--tabito-blue);
+    background: var(--surface);
+    color: var(--tabito-blue);
+  }
+
+  .archive-entry-link:hover .archive-entry-link__path {
+    color: var(--tabito-blue);
+  }
+
+  .archive-entry-link:hover .archive-entry-link__arrow {
+    transform: translateX(3px);
+  }
+
   .blog-filter-section {
-    padding-top: 28px;
-    padding-bottom: 24px;
+    padding-top: 24px;
+    padding-bottom: 18px;
     border-bottom: 1px solid var(--hairline);
   }
 
@@ -307,7 +430,7 @@ const totalStr = String(posts.length).padStart(2, '0');
     align-items: flex-end;
     justify-content: space-between;
     gap: 18px;
-    padding-bottom: 18px;
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--hairline-subtle);
   }
 
@@ -443,7 +566,8 @@ const totalStr = String(posts.length).padStart(2, '0');
     color: var(--surface);
   }
 
-  .tag-strip-row {
+  /* Compact Collapsible Tag Control Bar */
+  .tag-control-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -452,10 +576,115 @@ const totalStr = String(posts.length).padStart(2, '0');
     padding-top: 14px;
   }
 
+  .tag-control-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tag-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-xs);
+    background: var(--surface-subtle);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .tag-toggle-btn:hover,
+  .tag-toggle-btn.is-open {
+    border-color: var(--tabito-blue);
+    background: var(--surface);
+    color: var(--tabito-blue);
+  }
+
+  .tag-toggle-count {
+    font-size: 0.7rem;
+    color: var(--ink-tertiary);
+  }
+
+  .tag-toggle-btn.is-open .tag-toggle-count,
+  .tag-toggle-btn:hover .tag-toggle-count {
+    color: var(--tabito-blue);
+  }
+
+  .tag-toggle-caret {
+    display: inline-block;
+    font-size: 0.72rem;
+    transition: transform 0.22s var(--ease-out);
+  }
+
+  .tag-toggle-btn.is-open .tag-toggle-caret {
+    transform: rotate(180deg);
+  }
+
+  .active-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--tabito-blue);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue-ink);
+    font-size: 0.74rem;
+  }
+
+  .active-tag-pill[hidden] {
+    display: none;
+  }
+
+  .active-tag-clear {
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--tabito-blue);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: opacity 0.15s ease;
+  }
+
+  .active-tag-clear:hover {
+    opacity: 0.75;
+  }
+
+  /* Smooth Collapsible Tag Drawer */
+  .tag-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.26s var(--ease-out),
+      opacity 0.2s ease,
+      margin-top 0.26s var(--ease-out);
+    margin-top: 0;
+  }
+
+  .tag-drawer[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 14px;
+  }
+
+  .tag-drawer__inner {
+    overflow: hidden;
+  }
+
   .tag-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 10px;
+    gap: 6px 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline-subtle);
+    background: var(--surface-subtle);
   }
 
   .tag-chip {
@@ -471,6 +700,7 @@ const totalStr = String(posts.length).padStart(2, '0');
   .tag-chip:hover {
     color: var(--tabito-blue);
     border-color: var(--hairline);
+    background: var(--surface);
   }
 
   .tag-chip.is-active {
@@ -500,13 +730,13 @@ const totalStr = String(posts.length).padStart(2, '0');
      Blog List & Magazine Grid
      ======================================================================== */
   .blog-list-section {
-    padding-top: 36px;
-    padding-bottom: 96px;
+    padding-top: 32px;
+    padding-bottom: 92px;
   }
 
   .blog-list {
     display: grid;
-    gap: 24px;
+    gap: 20px;
   }
 
   .blog-card {
@@ -514,7 +744,7 @@ const totalStr = String(posts.length).padStart(2, '0');
     grid-template-columns: 210px minmax(0, 1fr) 108px;
     gap: 32px;
     align-items: stretch;
-    padding: 28px 36px 28px 0;
+    padding: 28px 0;
     border-bottom: 1px solid var(--hairline);
     transition: border-color 0.22s ease;
   }

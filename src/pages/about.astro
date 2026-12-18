@@ -11,6 +11,30 @@ import {
 } from '@/data/site';
 
 const capSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-design)', 'var(--cat-fe)'];
+
+const furtherLinks = [
+  {
+    num: '01',
+    href: '/now',
+    en: 'NOW',
+    title: '本月近况',
+    desc: '近期正在聚焦的主线工程、正在读的书单，以及提醒自己刻意保持克制的不做清单。',
+  },
+  {
+    num: '02',
+    href: '/uses',
+    en: 'USES',
+    title: '工具箱',
+    desc: '日常顺手的 AI 开发栈、编码编辑器、终端环境与写作检索工具整理。',
+  },
+  {
+    num: '03',
+    href: '/friends',
+    en: 'FRIENDS',
+    title: '友链与常读',
+    desc: '长期订阅与反复回看的独立技术博客清单，也欢迎同频创作者来信交换友链。',
+  },
+];
 ---
 
 <BaseLayout title={`关于我 · ${siteMeta.brand}`} description={`${siteMeta.author}的简介、思考方式、能力方向与联系方式。`}>
@@ -139,7 +163,32 @@ const capSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-design)', 'var(
     </div>
   </section>
 
-  <!-- 7. Contact Section -->
+  <!-- 7. Further Exploration Directory (Links to /now, /uses, /friends) -->
+  <section class="section-pad frame about-band reveal" aria-label="延伸导览">
+    <div class="about-section-head">
+      <span class="editorial-kicker editorial-kicker--blue">FURTHER READING · 延伸导览</span>
+      <h2 class="display-md">继续了解近况、工具箱与常读博客。</h2>
+    </div>
+
+    <div class="further-grid">
+      {furtherLinks.map((item) => (
+        <a href={item.href} class="further-card group">
+          <div class="further-card__head">
+            <span class="mono-label text-muted tabular-nums">{item.num} · {item.en}</span>
+            <span class="mono-label further-card__path">{item.href}</span>
+          </div>
+          <h3>{item.title}</h3>
+          <p>{item.desc}</p>
+          <span class="further-card__foot">
+            <span>前往查看</span>
+            <span class="further-card__arrow" aria-hidden="true">→</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 8. Contact Section -->
   <section class="section-pad frame about-band about-band--last reveal" id="contact">
     <div class="contact-box">
       <div class="contact-top">
@@ -417,6 +466,86 @@ const capSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-design)', 'var(
     color: var(--ink-tertiary);
   }
 
+  /* Further Exploration Directory */
+  .further-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .further-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .further-card:hover {
+    border-color: var(--tabito-blue);
+    background: var(--surface-subtle);
+  }
+
+  .further-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .further-card__path {
+    font-size: 0.7rem;
+    color: var(--tabito-blue);
+  }
+
+  .further-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+    margin: 4px 0 0;
+    color: var(--ink);
+    transition: color 0.18s ease;
+  }
+
+  .further-card:hover h3 {
+    color: var(--tabito-blue);
+  }
+
+  .further-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.72;
+    color: var(--ink-muted);
+    flex: 1;
+  }
+
+  .further-card__foot {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: color 0.18s ease;
+  }
+
+  .further-card__arrow {
+    transition: transform 0.22s var(--ease-out);
+  }
+
+  .further-card:hover .further-card__foot {
+    color: var(--tabito-blue);
+  }
+
+  .further-card:hover .further-card__arrow {
+    transform: translateX(3px);
+  }
+
   /* Contact */
   .contact-box {
     padding: 36px;
@@ -478,7 +607,8 @@ const capSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-design)', 'var(
   @media (max-width: 960px) {
     .about-profile-grid,
     .philosophy-grid,
-    .cap-bento {
+    .cap-bento,
+    .further-grid {
       grid-template-columns: 1fr;
     }
 
