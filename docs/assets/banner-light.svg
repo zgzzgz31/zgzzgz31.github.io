@@ -1,63 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" fill="none">
-  <rect width="1280" height="380" rx="24" fill="#f6f5f0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" fill="none">
+  <title>静 · JING. — Quiet Architectural Magazine Blog (Light)</title>
   <defs>
-    <pattern id="dgridLight" width="64" height="40" patternUnits="userSpaceOnUse">
-      <path d="M32 2L60 20L32 38L4 20Z" fill="#e2dfd6" fill-opacity="0.45"/>
-    </pattern>
+    <linearGradient id="skylineFadeLight" x1="360" y1="0" x2="1152" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4D8DD" stop-opacity="0"/>
+      <stop offset="14%" stop-color="#D4D8DD" stop-opacity="0.9"/>
+      <stop offset="88%" stop-color="#D4D8DD" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#D4D8DD" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="skylineClipLight">
+      <rect x="48" y="108" width="1104" height="176"/>
+    </clipPath>
   </defs>
-  <rect width="1280" height="380" rx="24" fill="url(#dgridLight)"/>
-  <rect x="28" y="28" width="1224" height="324" rx="24" fill="#fcfbf8" stroke="#1c1c1a" stroke-opacity="0.12" stroke-width="1.5"/>
 
-  <!-- Brand Petal Mark Container -->
-  <rect x="76" y="76" width="64" height="64" rx="18" fill="#1c1c1a"/>
-  <path d="M97 91C102.2 91 106 94.8 106 100V106H100C94.8 106 91 102.2 91 97C91 93.7 93.7 91 97 91Z" fill="#f6f5f0"/>
-  <path d="M119 91C122.3 91 125 93.7 125 97C125 102.2 121.2 106 116 106H110V100C110 94.8 113.8 91 119 91Z" fill="#6e67a8"/>
-  <path d="M91 119C91 113.8 94.8 110 100 110H106V116C106 121.2 102.2 125 97 125C93.7 125 91 122.3 91 119Z" fill="#6c6a64"/>
-  <path d="M110 110H116C121.2 110 125 113.8 125 119C125 122.3 122.3 125 119 125C113.8 125 110 121.2 110 116V110Z" fill="#b85d3b"/>
+  <!-- Gallery White Canvas & Crisp Hairline Frame -->
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="6" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+  <rect x="16" y="16" width="1168" height="288" rx="2" fill="#FFFFFF" stroke="#EEF0F3" stroke-width="1"/>
 
-  <!-- Status Eyebrow Pill -->
-  <rect x="158" y="88" width="296" height="36" rx="18" fill="#efede7" stroke="#1c1c1a" stroke-opacity="0.1"/>
-  <circle cx="178" cy="106" r="5" fill="#6e67a8"/>
-  <text x="194" y="111" fill="#3a3935" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600">@jing · QUIET DIGITAL STUDIO</text>
+  <!-- Architectural Corner Ticks -->
+  <path d="M16 28V16H28M1172 16H1184V28M16 292V304H28M1172 304H1184V292" stroke="#CBD1D9" stroke-width="1.25"/>
 
-  <!-- Main Display Title -->
-  <text x="76" y="212" fill="#1c1c1a" font-family="'Inter Tight', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.5">静 · JING.</text>
-  <rect x="336" y="220" width="46" height="5" rx="2.5" fill="#6e67a8"/>
+  <!-- Hand-Drawn Architectural Skyline (Giant Wild Goose Pagoda & Minimalist Studios) -->
+  <g clip-path="url(#skylineClipLight)" opacity="0.92">
+    <!-- Far Subtle Clouds -->
+    <g stroke="#DCE0E6" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M610 148 C615 139, 629 138, 636 143 C643 134, 660 134, 666 143 C675 142, 684 147, 686 153 L605 153 C605 150, 607 149, 610 148 Z"/>
+      <path d="M846 164 C850 157, 861 157, 866 162 C872 155, 885 156, 889 164 C895 164, 901 167, 902 171 L841 171 C841 168, 843 165, 846 164 Z"/>
+    </g>
 
-  <!-- Bilingual Subtitles -->
-  <text x="76" y="266" fill="#3a3935" font-family="'Inter', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="20" font-weight="500">Quiet Digital Studio · AI Engineering, Hybrid RAG &amp; Craft Web</text>
-  <text x="76" y="302" fill="#6c6a64" font-family="'Inter', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif" font-size="16" font-weight="400">喧嚣信息流之外的一处数字自留地 — 技术长文、可控 Agent 与微交互实验室</text>
+    <!-- Distant Loess Plateau / Mountain Contour -->
+    <path d="M510 264 Q590 242 675 258 T855 248 T1035 256 T1156 264" stroke="#E2E6EC" stroke-width="1" stroke-linecap="round"/>
 
-  <!-- Right Side Figma-Style Selection Frame -->
-  <rect x="782" y="72" width="416" height="236" rx="18" fill="#f6f5f0" stroke="#3d6d99" stroke-width="2"/>
-  <rect x="777" y="67" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
-  <rect x="1193" y="67" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
-  <rect x="777" y="303" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
-  <rect x="1193" y="303" width="10" height="10" rx="2" fill="#fcfbf8" stroke="#3d6d99" stroke-width="2"/>
+    <!-- Skyline Architectural Elements (cleanly cleared right of subtitle, x=538..1150) -->
+    <g stroke="#CBD1D9" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Gable House & Cypress Tree -->
+      <path d="M538 280 V248 L562 232 L586 248 V280"/>
+      <rect x="557" y="255" width="10" height="10" stroke-width="1"/>
+      <path d="M606 280 V259 M606 259 C599 259 598 246 606 237 C614 246 613 259 606 259 Z"/>
 
-  <!-- Bottom Dimension Pill -->
-  <rect x="920" y="295" width="140" height="24" rx="6" fill="#3d6d99"/>
-  <text x="990" y="311" text-anchor="middle" fill="#fcfbf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">1280 × 380 · Live</text>
+      <!-- Xi'an Giant Wild Goose Pagoda (大雁塔) -->
+      <g stroke="#B8C0CA" stroke-width="1.2">
+        <path d="M642 280 V272 H704 V280"/>
+        <path d="M649 272 V253 H697 V272"/>
+        <path d="M645 253 H701"/>
+        <path d="M654 253 V236 H692 V253"/>
+        <path d="M650 236 H696"/>
+        <path d="M659 236 V220 H687 V236"/>
+        <path d="M655 220 H691"/>
+        <path d="M663 220 V206 H683 V220"/>
+        <path d="M659 206 H687"/>
+        <path d="M666 206 V194 H680 V206"/>
+        <path d="M663 194 H683 L673 183 Z"/>
+        <path d="M673 183 V174"/>
+        <!-- Arched Doorway & Windows -->
+        <path d="M670 272 V263 C670 260 676 260 676 263 V272" stroke-width="1"/>
+        <path d="M671 246 V241 M675 246 V241 M673 230 V226" stroke-width="0.95"/>
+      </g>
 
-  <!-- Inner Mini Window Header -->
-  <rect x="802" y="92" width="376" height="32" rx="10" fill="#fcfbf8" stroke="#1c1c1a" stroke-opacity="0.1"/>
-  <circle cx="820" cy="108" r="4" fill="#b85d3b"/>
-  <circle cx="834" cy="108" r="4" fill="#b29349"/>
-  <circle cx="848" cy="108" r="4" fill="#6e67a8"/>
-  <text x="866" y="112" fill="#6c6a64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500">https://zgzzgz31.github.io</text>
+      <!-- Arch Bridge & Street Lamp -->
+      <path d="M744 280 Q782 256 820 280"/>
+      <path d="M737 268 H827"/>
+      <path d="M753 268 V275 M768 268 V272 M782 268 V270 M796 268 V272 M811 268 V275" stroke-width="0.95"/>
+      <path d="M854 280 V242 C854 236 862 236 862 240"/>
+      <circle cx="862" cy="242" r="1.9"/>
 
-  <!-- Card Pill 1 -->
-  <rect x="802" y="138" width="376" height="44" rx="12" fill="#ebe9f4" stroke="#383361" stroke-opacity="0.14"/>
-  <circle cx="822" cy="160" r="5" fill="#6e67a8"/>
-  <text x="838" y="165" fill="#383361" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">Astro 7.5 · Zero-Framework UI</text>
+      <!-- Modern Minimalist Gallery & Cantilever Office -->
+      <path d="M896 280 V226 H952 V280"/>
+      <path d="M906 236 H942 M906 246 H942 M906 256 H942" stroke-width="0.95"/>
+      <path d="M952 280 V208 H992 V280"/>
+      <path d="M962 218 V270 M972 218 V270 M982 218 V270" stroke-width="0.95"/>
+      <path d="M992 252 H1028 V280"/>
+      <path d="M1002 262 H1018" stroke-width="0.95"/>
 
-  <!-- Card Pill 2 -->
-  <rect x="802" y="192" width="376" height="44" rx="12" fill="#dce6f0" stroke="#223b54" stroke-opacity="0.14"/>
-  <circle cx="822" cy="214" r="5" fill="#3d6d99"/>
-  <text x="838" y="219" fill="#223b54" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">22 Static Routes · &lt;2s Build</text>
+      <!-- Right Townhouse Cluster & Observatory Mast -->
+      <path d="M1054 280 V262 M1054 262 C1045 260 1044 247 1054 239 C1064 247 1063 260 1054 262 Z"/>
+      <path d="M1082 280 V244 L1104 228 L1126 244 V280"/>
+      <path d="M1098 254 H1110 V266 H1098 Z" stroke-width="0.95"/>
+      <path d="M1140 280 L1145 224 L1150 280"/>
+      <path d="M1142 254 H1148 M1143 240 H1147 M1145 224 V213" stroke-width="0.95"/>
+    </g>
 
-  <!-- Card Pill 3 -->
-  <rect x="802" y="246" width="376" height="40" rx="12" fill="#1c1c1a"/>
-  <circle cx="822" cy="266" r="5" fill="#d47b59"/>
-  <text x="838" y="271" fill="#f4f2ec" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600">Warm Washi Light &amp; Charcoal Dark</text>
+    <!-- Continuous Ground Horizon Line -->
+    <line x1="48" y1="280" x2="1152" y2="280" stroke="#D4D8DD" stroke-width="1.2"/>
+    <path d="M620 280 L618 275 M623 280 L625 276 M876 280 L874 275 M1040 280 L1038 275 M1043 280 L1045 276" stroke="#C6CCD4" stroke-width="1" stroke-linecap="round"/>
+  </g>
+
+  <!-- Top-Left: Plan B Minimalist Cobalt-Blue Backpack Icon (64x64 scaled to 54x54) -->
+  <g transform="translate(52, 44) scale(0.84375)">
+    <rect x="2" y="2" width="60" height="60" rx="8" fill="#FFFFFF" stroke="#CBD1D9" stroke-width="2.5"/>
+    <path d="M26 17V13.5A6 6 0 0 1 38 13.5V17" stroke="#0A0A0A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 29C12.5 31 12.5 44 18 46.5" stroke="#0A0A0A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 29C51.5 31 51.5 44 46 46.5" stroke="#0A0A0A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 28C18 19.8 23.4 16 32 16C40.6 16 46 19.8 46 28V47.5A3.5 3.5 0 0 1 42.5 51H21.5A3.5 3.5 0 0 1 18 47.5Z" fill="#008AC8" stroke="#0A0A0A" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M23.5 51V38.5A2.5 2.5 0 0 1 26 36H38A2.5 2.5 0 0 1 40.5 38.5V51" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27.5 41.5H36.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Eyebrow Meta Next to Brand Mark -->
+  <text x="122" y="65" fill="#008AC8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.6">DIGITAL ARCHIVE · XI'AN</text>
+  <text x="122" y="86" fill="#5A5E66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="500" letter-spacing="0.4">https://zgzzgz31.github.io</text>
+
+  <!-- Main Architectural Magazine Title -->
+  <text x="52" y="168" fill="#0A0A0A" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5">静<tspan fill="#008AC8" dx="8">·</tspan><tspan dx="8" letter-spacing="1.5">JING.</tspan></text>
+
+  <!-- Primary Tagline -->
+  <text x="52" y="212" fill="#1F2328" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" letter-spacing="0.5">静下来，写字、思考与造物。</text>
+
+  <!-- Subtle Subtitle -->
+  <text x="52" y="244" fill="#5A5E66" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="400">喧嚣信息流之外的数字自留地 — 可控 Agent、混合 RAG 与极简界面笔记</text>
+
+  <!-- Top-Right Editorial Metadata Block -->
+  <g text-anchor="end">
+    <text x="1148" y="61" fill="#868A92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="1.5">ARCHITECTURAL MINIMALISM · NO.09</text>
+    <text x="1148" y="83" fill="#0A0A0A" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="1.1">ASTRO · TYPESCRIPT · 9 ESSAYS · 4 WORKS</text>
+  </g>
+
+  <!-- Divider Hairline under Right Meta -->
+  <line x1="772" y1="98" x2="1148" y2="98" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- Four Low-Saturation Architectural Category Color Swatch Strip -->
+  <g transform="translate(824, 112)">
+    <rect x="0" y="0" width="74" height="22" rx="2" fill="#E6D9DA" stroke="#D8C8CA" stroke-width="0.75"/>
+    <text x="37" y="14.5" text-anchor="middle" fill="#4E3134" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.8">DESIGN</text>
+
+    <rect x="82" y="0" width="74" height="22" rx="2" fill="#DCE4D7" stroke="#CAD5C4" stroke-width="0.75"/>
+    <text x="119" y="14.5" text-anchor="middle" fill="#2F4230" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.8">AI APP</text>
+
+    <rect x="164" y="0" width="74" height="22" rx="2" fill="#D7E4EC" stroke="#C3D4DF" stroke-width="0.75"/>
+    <text x="201" y="14.5" text-anchor="middle" fill="#1A3A4C" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.8">ARCH</text>
+
+    <rect x="246" y="0" width="78" height="22" rx="2" fill="#EAE3D7" stroke="#DBD1C2" stroke-width="0.75"/>
+    <text x="285" y="14.5" text-anchor="middle" fill="#4A4030" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.8">FRONTEND</text>
+  </g>
+
+  <!-- Bottom Editorial Footer Rule -->
+  <text x="52" y="297" fill="#868A92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.4">COBALT BLUE #008AC8 · GALLERY WHITE #FFFFFF</text>
+  <text x="1148" y="297" text-anchor="end" fill="#868A92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.4">23 STATIC PAGES · ZERO RUNTIME FRAMEWORK</text>
 </svg>
