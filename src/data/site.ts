@@ -341,7 +341,7 @@ export const nowItems = [
   },
   {
     title: '抛光「静 · JING.」博客',
-    body: '去掉过亮的糖果色，把整站收束为暖和纸底色与低饱和矿石色系，专注长文阅读体验。',
+    body: '重构为日系建筑杂志极简风，以纯粹留白、旅途钴蓝与低饱和色块打造安静的长文阅读空间。',
     color: 'purple' as const,
     tilt: '1deg',
     tag: '站点建设',

@@ -1,36 +1,14 @@
 ---
-// Search index is served from /search-index.json and fetched lazily on first open,
-// avoiding duplicating ~17 KB of inline script & index data inside every static HTML page.
+// Search index is served from /search-index.json and fetched lazily on first open.
 ---
 
-<!-- DesignBookmark-Style Floating Bottom Omni-Search Pill -->
-<div class="floating-omni-wrap" id="floatingOmniWrap" aria-hidden="true">
-  <button type="button" class="floating-omni squircle" id="floatingOmniBtn" aria-label="打开全站智能搜索">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
-      <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-    </svg>
-    <span class="floating-omni__hint" id="floatingOmniHint">试试：输入 @ResolveFlow 或按 Tab 补全</span>
-    <span class="floating-omni__arrow" aria-hidden="true">↑</span>
-  </button>
-  <button
-    type="button"
-    class="floating-omni-dismiss"
-    id="floatingOmniDismiss"
-    aria-label="隐藏底部悬浮搜索条"
-    title="本次浏览不再显示（顶部 ⌘K 仍可随时搜索）"
-  >
-    ×
-  </button>
-</div>
-
-<!-- Command Palette Modal with Ghost Suggestion & @ Mention Picker -->
+<!-- Architectural Magazine Command Palette (⌘K) with Ghost Suggestion & @Mention Picker -->
 <div class="cmd-backdrop" id="cmdBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cmdInputLabel">
-  <div class="cmd-dialog squircle">
+  <div class="cmd-dialog">
     <div class="cmd-head">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
+        <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
       </svg>
 
       <!-- Active @Mention Context Chip -->
@@ -59,14 +37,14 @@
     </div>
 
     <!-- Contextual @Mention Popover -->
-    <div class="mention-popover squircle" id="cmdMentionPopover" hidden>
-      <div class="mention-head mono-label">选择上下文范围（@Mention）</div>
+    <div class="mention-popover" id="cmdMentionPopover" hidden>
+      <div class="mention-head mono-label">CONTEXT SCOPE · @MENTION</div>
       <div class="mention-list" id="cmdMentionList"></div>
     </div>
 
     <div class="cmd-results" id="cmdResults" role="listbox"></div>
 
-    <div class="cmd-foot">
+    <div class="cmd-foot mono-label">
       <span><kbd>Tab</kbd> 采纳补全</span>
       <span><kbd>@</kbd> 限定项目/专栏</span>
       <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
@@ -103,11 +81,6 @@
   const resultsEl = document.getElementById('cmdResults');
   const closeBtn = document.getElementById('cmdCloseBtn');
   const openBtn = document.getElementById('openSearchBtn');
-  const mobileOpenBtn = document.getElementById('mobileSearchBtn');
-  const floatingWrap = document.getElementById('floatingOmniWrap');
-  const floatingBtn = document.getElementById('floatingOmniBtn');
-  const floatingDismissBtn = document.getElementById('floatingOmniDismiss');
-  const floatingHint = document.getElementById('floatingOmniHint');
 
   const ghostTypedEl = document.getElementById('cmdGhostTyped');
   const ghostRestEl = document.getElementById('cmdGhostRest');
@@ -160,95 +133,6 @@
 
     return indexPromise;
   }
-
-  // Rotating floating hint messages (only ticks while floating pill is visible)
-  const omniHints = [
-    '试试：输入 @ResolveFlow 或按 Tab 补全',
-    '按 ⌘K 随时搜索技术文章、项目与 /Lab',
-    '试试搜索：LangGraph、Milvus、Squircle',
-  ];
-  let hintIdx = 0;
-  let hintTimer: number | null = null;
-
-  function syncHintRotation(visible: boolean) {
-    if (visible && hintTimer === null) {
-      hintTimer = window.setInterval(() => {
-        if (!floatingHint) return;
-        hintIdx = (hintIdx + 1) % omniHints.length;
-        floatingHint.textContent = omniHints[hintIdx];
-      }, 4200);
-    } else if (!visible && hintTimer !== null) {
-      window.clearInterval(hintTimer);
-      hintTimer = null;
-    }
-  }
-
-  // Floating bottom pill visibility (show after scroll > 360, auto-hide near footer & while typing)
-  let footerVisible = false;
-  let inputFocused = false;
-  let omniDismissed = false;
-  try {
-    omniDismissed = sessionStorage.getItem('jing_omni_dismissed') === '1';
-  } catch {}
-
-  const isTypingElement = (el: EventTarget | null): boolean => {
-    if (!(el instanceof HTMLElement)) return false;
-    const tag = el.tagName;
-    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
-  };
-
-  document.addEventListener('focusin', (e) => {
-    if (isTypingElement(e.target)) {
-      inputFocused = true;
-      syncFloatingBar();
-    }
-  });
-
-  document.addEventListener('focusout', () => {
-    window.setTimeout(() => {
-      inputFocused = isTypingElement(document.activeElement);
-      syncFloatingBar();
-    }, 30);
-  });
-
-  const footerEl = document.querySelector('footer');
-  if (footerEl && 'IntersectionObserver' in window) {
-    const fObs = new IntersectionObserver(
-      (entries) => {
-        footerVisible = entries[0]?.isIntersecting ?? false;
-        syncFloatingBar();
-      },
-      { rootMargin: '0px 0px 100px 0px', threshold: 0.01 }
-    );
-    fObs.observe(footerEl);
-  }
-
-  function syncFloatingBar() {
-    if (!floatingWrap) return;
-    const isPaletteOpen = Boolean(backdrop && !backdrop.hidden);
-    const nearBottom =
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120;
-    const show =
-      !omniDismissed &&
-      !inputFocused &&
-      window.scrollY > 360 &&
-      !footerVisible &&
-      !nearBottom &&
-      !isPaletteOpen;
-    floatingWrap.classList.toggle('is-visible', show);
-    floatingWrap.setAttribute('aria-hidden', String(!show));
-    syncHintRotation(show);
-  }
-
-  window.addEventListener('scroll', syncFloatingBar, { passive: true });
-  floatingBtn?.addEventListener('click', openPalette);
-  floatingDismissBtn?.addEventListener('click', () => {
-    omniDismissed = true;
-    try {
-      sessionStorage.setItem('jing_omni_dismissed', '1');
-    } catch {}
-    syncFloatingBar();
-  });
 
   function updateGhost() {
     if (!input || !ghostTypedEl || !ghostRestEl || !tabPillEl) return;
@@ -345,7 +229,7 @@
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'cmd-empty';
-      empty.textContent = '没有找到匹配内容，试试关键词：LangGraph、Milvus、VoiceGuard、Squircle';
+      empty.textContent = '没有找到匹配内容，试试关键词：LangGraph、Milvus、VoiceGuard、Astro';
       resultsEl.appendChild(empty);
       return;
     }
@@ -366,6 +250,7 @@
       typeBadge.textContent = item.type;
 
       const textWrap = document.createElement('div');
+      textWrap.className = 'cmd-item__text';
       const titleEl = document.createElement('div');
       titleEl.className = 'cmd-item__title';
       titleEl.textContent = item.title;
@@ -381,7 +266,7 @@
 
       const arrow = document.createElement('span');
       arrow.className = 'cmd-arrow';
-      arrow.textContent = '↗';
+      arrow.textContent = '→';
 
       link.appendChild(left);
       link.appendChild(arrow);
@@ -435,7 +320,6 @@
     if (!backdrop || !input) return;
     lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     backdrop.hidden = false;
-    syncFloatingBar();
     refreshSearch();
     requestAnimationFrame(() => input.focus());
 
@@ -455,19 +339,12 @@
     if (contextChip) contextChip.hidden = true;
     renderMentions();
     updateGhost();
-    syncFloatingBar();
     lastFocusedEl?.focus();
     lastFocusedEl = null;
   }
 
   openBtn?.addEventListener('click', openPalette);
-  mobileOpenBtn?.addEventListener('click', () => {
-    const mobileDrawer = document.getElementById('mobileDrawer');
-    const mobileBtn = document.getElementById('mobileMenuBtn');
-    if (mobileDrawer) mobileDrawer.hidden = true;
-    mobileBtn?.setAttribute('aria-expanded', 'false');
-    openPalette();
-  });
+  window.addEventListener('jing:open-search', openPalette);
   closeBtn?.addEventListener('click', closePalette);
   contextClear?.addEventListener('click', clearMention);
 
@@ -574,102 +451,12 @@
     clip: rect(0, 0, 0, 0);
   }
 
-  /* DesignBookmark Floating Bottom Omni Pill */
-  .floating-omni-wrap {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translate(-50%, 18px);
-    z-index: 45;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.28s var(--ease-out), transform 0.32s var(--ease-hop);
-  }
-
-  .floating-omni-wrap.is-visible {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    pointer-events: auto;
-  }
-
-  .floating-omni {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 40px;
-    padding: 0 6px 0 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(26, 26, 25, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: #f7f7f2;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-    transition: transform 0.25s var(--ease-hop), background-color 0.2s ease;
-  }
-
-  .floating-omni:hover {
-    transform: translateY(-2px);
-    background: #0d0d0d;
-  }
-
-  :global(html[data-theme='dark']) .floating-omni,
-  :global(html[data-theme='dark']) .floating-omni-dismiss {
-    background: rgba(36, 35, 32, 0.92);
-    border-color: rgba(244, 242, 236, 0.18);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
-  }
-
-  .floating-omni-dismiss {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(26, 26, 25, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    color: var(--ink-ticker);
-    font-size: 0.95rem;
-    line-height: 1;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
-    transition: transform 0.22s var(--ease-hop), color 0.18s ease, background-color 0.18s ease;
-  }
-
-  .floating-omni-dismiss:hover {
-    transform: scale(1.06);
-    color: #ffffff;
-    background: #0d0d0d;
-  }
-
-  .floating-omni__hint {
-    font-size: 0.82rem;
-    color: var(--ink-ticker);
-    white-space: nowrap;
-  }
-
-  .floating-omni__arrow {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #f7f7f2;
-    color: #1a1a19;
-    display: grid;
-    place-items: center;
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-
   .cmd-backdrop {
     position: fixed;
     inset: 0;
     z-index: 120;
-    background: rgba(13, 13, 13, 0.45);
-    backdrop-filter: blur(6px);
+    background: rgba(10, 10, 10, 0.42);
+    backdrop-filter: blur(5px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -683,22 +470,21 @@
   .cmd-dialog {
     position: relative;
     width: 100%;
-    max-width: 640px;
+    max-width: 660px;
     background: var(--surface);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-modal);
     overflow: visible;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--ink);
   }
 
   .cmd-head {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 16px;
-    background: var(--surface-card);
+    padding: 14px 16px;
+    background: var(--surface);
     border-bottom: 1px solid var(--hairline);
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     color: var(--ink-muted);
   }
 
@@ -707,11 +493,11 @@
     align-items: center;
     gap: 5px;
     padding: 3px 8px;
-    border-radius: 8px;
-    background: var(--accent-purple-soft);
-    color: var(--accent-purple-ink);
+    border-radius: var(--radius-xs);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue-ink);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -746,7 +532,7 @@
     overflow: hidden;
     white-space: pre;
     font-family: var(--font-sans);
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     line-height: 28px;
   }
 
@@ -761,14 +547,14 @@
   .cmd-tab-pill {
     margin-left: 7px;
     padding: 1px 6px;
-    border-radius: 6px;
-    background: var(--surface-stone);
+    border-radius: 2px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline);
     color: var(--ink-soft);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 600;
     line-height: 1.4;
-    transition: transform 0.16s var(--ease-hop), background-color 0.16s ease;
   }
 
   .cmd-tab-pill[hidden] {
@@ -776,9 +562,9 @@
   }
 
   .cmd-tab-pill.is-accepted {
-    transform: translateY(2px) scale(0.92);
-    background: var(--accent-purple);
-    color: var(--surface);
+    background: var(--tabito-blue);
+    border-color: var(--tabito-blue);
+    color: #ffffff;
   }
 
   .cmd-input {
@@ -789,7 +575,7 @@
     background: transparent;
     outline: none;
     font-family: var(--font-sans);
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     line-height: 28px;
     color: var(--ink);
   }
@@ -797,17 +583,20 @@
   .cmd-at-btn,
   .cmd-esc {
     border: 1px solid var(--hairline);
-    background: var(--surface-stone);
-    border-radius: 7px;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-xs);
     padding: 3px 8px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--ink-soft);
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
   }
 
-  .cmd-at-btn:hover {
-    background: var(--ink);
-    color: var(--surface);
+  .cmd-at-btn:hover,
+  .cmd-esc:hover {
+    border-color: var(--tabito-blue);
+    background: var(--tabito-blue);
+    color: #ffffff;
   }
 
   /* Contextual @Mention Popover */
@@ -816,11 +605,11 @@
     left: 16px;
     top: 56px;
     width: min(300px, calc(100% - 32px));
-    background: #141413;
-    color: #f7f7f2;
-    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
     padding: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--ink);
     box-shadow: var(--shadow-modal);
     z-index: 20;
   }
@@ -831,8 +620,10 @@
 
   .mention-head {
     padding: 4px 8px 8px;
-    color: var(--ink-ticker);
-    font-size: 0.68rem;
+    color: var(--ink-tertiary);
+    font-size: 0.66rem;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 4px;
   }
 
   .mention-list {
@@ -846,31 +637,32 @@
     justify-content: space-between;
     width: 100%;
     padding: 7px 10px;
-    border-radius: 9px;
+    border-radius: var(--radius-xs);
     border: 0;
     background: transparent;
-    color: #f7f7f2;
+    color: var(--ink);
     font-size: 0.84rem;
     text-align: left;
   }
 
   :global(.mention-item:hover),
   :global(.mention-item.is-active) {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue);
   }
 
   :global(.mention-kind) {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--ink-ticker);
+    font-size: 0.68rem;
+    color: var(--ink-tertiary);
   }
 
   .cmd-results {
     max-height: 360px;
     overflow-y: auto;
-    padding: 10px;
+    padding: 8px;
     display: grid;
-    gap: 4px;
+    gap: 2px;
   }
 
   :global(.cmd-item) {
@@ -878,14 +670,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    transition: background-color 0.15s ease;
+    padding: 11px 12px;
+    border-left: 2px solid transparent;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
   }
 
   :global(.cmd-item:hover),
   :global(.cmd-item.is-selected) {
-    background: var(--surface-stone);
+    background: var(--surface-subtle);
+    border-left-color: var(--tabito-blue);
   }
 
   :global(.cmd-item__left) {
@@ -895,16 +688,21 @@
     min-width: 0;
   }
 
+  :global(.cmd-item__text) {
+    min-width: 0;
+  }
+
   :global(.cmd-type) {
     flex-shrink: 0;
     margin-top: 2px;
     padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--surface-card);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--ink-muted);
   }
 
   :global(.cmd-item__title) {
@@ -924,12 +722,17 @@
   }
 
   :global(.cmd-arrow) {
-    color: var(--ink-muted);
+    color: var(--ink-tertiary);
     font-size: 0.9rem;
   }
 
+  :global(.cmd-item:hover .cmd-arrow),
+  :global(.cmd-item.is-selected .cmd-arrow) {
+    color: var(--tabito-blue);
+  }
+
   :global(.cmd-empty) {
-    padding: 32px 16px;
+    padding: 36px 16px;
     text-align: center;
     font-size: 0.88rem;
     color: var(--ink-muted);
@@ -939,29 +742,20 @@
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    padding: 10px 18px;
-    background: var(--surface-stone);
-    border-top: 1px solid var(--menu-rule);
-    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-    font-size: 0.74rem;
+    padding: 10px 16px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--hairline);
+    font-size: 0.7rem;
     color: var(--ink-muted);
   }
 
   .cmd-foot kbd {
     padding: 1px 5px;
     margin-right: 4px;
-    border-radius: 4px;
-    background: var(--surface-card);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--ink);
-  }
-
-  @media (max-width: 640px) {
-    .floating-omni__hint {
-      max-width: 210px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
   }
 </style>

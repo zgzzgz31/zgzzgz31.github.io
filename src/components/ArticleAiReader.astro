@@ -889,11 +889,11 @@ const serializedPayload = JSON.stringify({
 
 <style>
   .ai-reader {
-    background: var(--surface-stone);
+    background: var(--surface-subtle);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
-    padding: 22px 24px;
-    margin-bottom: 24px;
+    border-radius: var(--radius-xs);
+    padding: 20px 22px;
+    margin-bottom: 32px;
     display: grid;
     gap: 16px;
     scroll-margin-top: 96px;
@@ -920,21 +920,22 @@ const serializedPayload = JSON.stringify({
     align-items: center;
     gap: 7px;
     padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--surface-card);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
     color: var(--ink-muted);
   }
 
   .ai-status-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: var(--ink-muted);
+    background: var(--ink-tertiary);
     transition: background-color 0.25s ease;
   }
 
   .ai-status-dot.is-thinking {
-    background: var(--accent-purple-hover);
+    background: var(--tabito-blue);
   }
 
   .ai-status-dot.is-done {
@@ -943,9 +944,9 @@ const serializedPayload = JSON.stringify({
 
   /* Read Along Elastic Drawer */
   .read-along-drawer {
-    background: var(--surface-card);
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xs);
     padding: 14px 16px;
   }
 
@@ -965,23 +966,23 @@ const serializedPayload = JSON.stringify({
   .read-along-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .ra-step-btn,
   .ra-auto-btn {
     padding: 3px 9px;
-    border-radius: 8px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface);
-    font-size: 0.76rem;
+    background: var(--surface-subtle);
+    font-size: 0.74rem;
     font-weight: 500;
   }
 
   .ra-auto-btn.is-playing {
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
+    background: var(--tabito-blue);
+    color: #ffffff;
+    border-color: var(--tabito-blue);
   }
 
   .read-along-list {
@@ -996,10 +997,10 @@ const serializedPayload = JSON.stringify({
     right: 0;
     top: 0;
     height: 36px;
-    border-radius: 10px;
-    background: var(--accent-purple-soft);
-    border: 1px solid rgba(110, 103, 168, 0.32);
-    transition: transform 0.36s var(--ease-hop), height 0.28s var(--ease-out);
+    border-radius: var(--radius-xs);
+    background: var(--tabito-blue-soft);
+    border-left: 2px solid var(--tabito-blue);
+    transition: transform 0.34s var(--ease-out), height 0.24s var(--ease-out);
     pointer-events: none;
   }
 
@@ -1012,10 +1013,9 @@ const serializedPayload = JSON.stringify({
     width: 100%;
     text-align: left;
     padding: 9px 12px;
-    border-radius: 10px;
     border: 0;
     background: transparent;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     line-height: 1.5;
     color: var(--ink-muted);
     transition: color 0.2s ease;
@@ -1027,7 +1027,7 @@ const serializedPayload = JSON.stringify({
   }
 
   .ra-num {
-    color: var(--accent-purple-hover);
+    color: var(--tabito-blue);
     margin-top: 2px;
   }
 
@@ -1042,18 +1042,18 @@ const serializedPayload = JSON.stringify({
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 13px;
-    border-radius: 11px;
+    padding: 7px 12px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface-card);
-    font-size: 0.84rem;
+    background: var(--surface);
+    font-size: 0.82rem;
     font-weight: 500;
     color: var(--ink);
   }
 
   .ai-preset-btn:hover {
-    border-color: var(--accent-purple);
-    background: var(--accent-purple-soft);
+    border-color: var(--tabito-blue);
+    color: var(--tabito-blue);
   }
 
   /* Multi-Turn Scrollable Thread */
@@ -1077,8 +1077,8 @@ const serializedPayload = JSON.stringify({
   :global(.ai-user-bubble) {
     justify-self: end;
     max-width: 85%;
-    padding: 9px 15px;
-    border-radius: 18px;
+    padding: 9px 14px;
+    border-radius: var(--radius-xs);
     background: var(--ink);
     color: var(--surface);
     font-size: 0.88rem;
@@ -1089,20 +1089,18 @@ const serializedPayload = JSON.stringify({
     justify-self: start;
     width: 100%;
     padding: 15px 17px;
-    border-radius: 18px;
-    background: var(--surface-card);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-card);
   }
 
   :global(.ai-thinking-pill) {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 999px;
-    background: var(--surface);
+    height: 30px;
+    padding: 0 10px;
+    background: var(--surface-subtle);
     color: var(--ink);
   }
 
@@ -1112,8 +1110,8 @@ const serializedPayload = JSON.stringify({
 
   :global(.ai-stream-para) {
     margin: 0 0 10px;
-    font-size: 0.92rem;
-    line-height: 1.72;
+    font-size: 0.91rem;
+    line-height: 1.74;
     color: var(--ink-soft);
   }
 
@@ -1126,22 +1124,21 @@ const serializedPayload = JSON.stringify({
     align-items: center;
     gap: 5px;
     margin-left: 6px;
-    padding: 2px 9px;
-    border-radius: 999px;
-    border: 1px solid rgba(110, 103, 168, 0.32);
-    background: var(--accent-purple-soft);
-    color: var(--accent-purple-ink);
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(0, 138, 200, 0.28);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue-ink);
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     vertical-align: middle;
-    transition: transform 0.2s var(--ease-hop), background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   :global(.citation-chip:hover) {
-    background: var(--accent-purple);
-    color: var(--surface);
-    transform: translateY(-1px);
+    background: var(--tabito-blue);
+    color: #ffffff;
   }
 
   :global(.cite-dot) {
@@ -1172,19 +1169,19 @@ const serializedPayload = JSON.stringify({
 
   :global(.ai-mini-action) {
     padding: 4px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface);
-    font-size: 0.76rem;
+    background: var(--surface-subtle);
+    font-size: 0.74rem;
     font-weight: 500;
     color: var(--ink-soft);
-    transition: background-color 0.16s ease, color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   }
 
   :global(.ai-mini-action:hover) {
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
+    background: var(--tabito-blue);
+    color: #ffffff;
+    border-color: var(--tabito-blue);
   }
 
   :global(.ai-sources-toggle) {
@@ -1193,10 +1190,10 @@ const serializedPayload = JSON.stringify({
     gap: 6px;
     width: fit-content;
     padding: 4px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface);
-    font-size: 0.78rem;
+    background: var(--surface-subtle);
+    font-size: 0.76rem;
     font-weight: 500;
     color: var(--ink-soft);
   }
@@ -1222,16 +1219,16 @@ const serializedPayload = JSON.stringify({
     width: 100%;
     text-align: left;
     padding: 8px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--hairline-subtle);
-    background: var(--surface);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     font-size: 0.8rem;
     color: var(--ink-soft);
   }
 
   :global(.ai-source-row:hover) {
-    border-color: var(--accent-purple);
-    background: var(--accent-purple-soft);
+    border-color: var(--tabito-blue);
+    background: var(--tabito-blue-soft);
   }
 
   /* Prompt Composer + @Section Popover */
@@ -1244,11 +1241,11 @@ const serializedPayload = JSON.stringify({
     left: 0;
     bottom: calc(100% + 8px);
     width: min(360px, 100%);
-    background: #141413;
-    color: #f7f7f2;
-    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-xs);
     padding: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--ink);
     box-shadow: var(--shadow-modal);
     z-index: 20;
   }
@@ -1260,7 +1257,9 @@ const serializedPayload = JSON.stringify({
   .ai-mention-head {
     padding: 4px 8px 8px;
     font-size: 0.68rem;
-    color: var(--ink-ticker);
+    color: var(--ink-tertiary);
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 4px;
   }
 
   .ai-mention-list {
@@ -1277,31 +1276,30 @@ const serializedPayload = JSON.stringify({
     gap: 10px;
     width: 100%;
     padding: 7px 10px;
-    border-radius: 9px;
     border: 0;
     background: transparent;
-    color: #f7f7f2;
+    color: var(--ink);
     font-size: 0.82rem;
     text-align: left;
   }
 
   :global(.ai-mention-item:hover),
   :global(.ai-mention-item.is-active) {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue);
   }
 
   :global(.ai-mention-tag) {
     font-size: 0.68rem;
-    color: var(--accent-purple);
+    color: var(--tabito-blue);
     flex-shrink: 0;
   }
 
   .prompt-box {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: 22px;
-    padding: 10px 10px 10px 16px;
-    box-shadow: var(--shadow-card);
+    background: var(--surface);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-xs);
+    padding: 10px 10px 10px 14px;
   }
 
   .prompt-status-row {
@@ -1321,10 +1319,10 @@ const serializedPayload = JSON.stringify({
   }
 
   .prompt-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--tabito-blue);
   }
 
   .prompt-dot.is-done {
@@ -1342,13 +1340,13 @@ const serializedPayload = JSON.stringify({
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 9px;
+    padding: 4px 8px;
     margin-bottom: 2px;
-    border-radius: 8px;
-    background: var(--accent-purple-soft);
-    color: var(--accent-purple-ink);
+    border-radius: var(--radius-xs);
+    background: var(--tabito-blue-soft);
+    color: var(--tabito-blue-ink);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     max-width: 220px;
   }
@@ -1378,7 +1376,7 @@ const serializedPayload = JSON.stringify({
     outline: none;
     resize: none;
     background: transparent;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     line-height: 24px;
     max-height: 88px;
     padding: 4px 0;
@@ -1386,24 +1384,24 @@ const serializedPayload = JSON.stringify({
   }
 
   .prompt-textarea::placeholder {
-    color: var(--ink-muted);
+    color: var(--ink-tertiary);
   }
 
   .prompt-at-btn {
     padding: 5px 10px;
     height: 30px;
-    border-radius: 999px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface);
+    background: var(--surface-subtle);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--ink-soft);
   }
 
   .prompt-at-btn:hover {
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
+    background: var(--tabito-blue);
+    color: #ffffff;
+    border-color: var(--tabito-blue);
   }
 
   .prompt-action-btn {
@@ -1412,26 +1410,26 @@ const serializedPayload = JSON.stringify({
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 0;
-    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     color: var(--ink-muted);
     display: grid;
     place-items: center;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-hop);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
   .prompt-action-btn.is-ready,
   .prompt-action-btn.is-streaming {
-    background: var(--ink-strong);
-    color: var(--surface);
+    background: var(--tabito-blue);
+    border-color: var(--tabito-blue);
+    color: #ffffff;
   }
 
   .prompt-action-btn .icon-stop {
     display: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 2.5px;
-    background: var(--surface);
+    width: 9px;
+    height: 9px;
+    background: #ffffff;
   }
 
   .prompt-action-btn.is-streaming .icon-send {
@@ -1444,7 +1442,7 @@ const serializedPayload = JSON.stringify({
 
   @media (max-width: 640px) {
     .ai-reader {
-      padding: 18px 16px;
+      padding: 16px 14px;
     }
   }
 </style>

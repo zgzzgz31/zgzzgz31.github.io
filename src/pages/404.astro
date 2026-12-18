@@ -1,28 +1,34 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import WalkingTraveler from '@/components/WalkingTraveler.astro';
 import { siteMeta } from '@/data/site';
 ---
 
 <BaseLayout title={`404 · 页面走丢了 · ${siteMeta.brand}`} noindex>
   <section class="frame notfound-wrap">
-    <div class="notfound-canvas bg-diamond-grid selection-frame squircle">
-      <span class="selection-handle tl"></span>
-      <span class="selection-handle tr"></span>
-      <span class="selection-handle bl"></span>
-      <span class="selection-handle br"></span>
+    <div class="notfound-stage">
+      <span class="editorial-kicker editorial-kicker--blue">ERROR 404 · ROUTE NOT FOUND</span>
 
-      <div class="sticky-note sticky-note--orange" style="transform: rotate(-2deg); margin-bottom: 18px;">
-        这张画布卡片似乎被移到别处去了
+      <div class="notfound-walker">
+        <WalkingTraveler variant="companion" size="lg" staticOnly label="404 迷路中的行走旅人插画" />
       </div>
 
-      <h1 class="display-xl">404</h1>
-      <p class="text-muted" style="max-width: 440px; margin: 12px auto 26px;">
-        没有找到你访问的页面。可以返回首页，或者按 <kbd>⌘K</kbd> 直接搜索文章与项目。
+      <h1 class="display-xl notfound-code tabular-nums">404</h1>
+      <p class="notfound-desc">
+        旅人走岔了路，没有找到你访问的页面。可以返回首页，或者按 <kbd>⌘K</kbd> 直接搜索文章与作品。
       </p>
 
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
-        <a href="/" class="btn btn-black squircle">返回首页 ↗</a>
-        <a href="/blog" class="btn btn-outline squircle">浏览技术文章</a>
+      <div class="notfound-actions">
+        <a href="/" class="notfound-home-cta group">
+          <span class="circle-arrow circle-arrow--lg circle-arrow--solid" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M14.5 9H3.5M3.5 9L8 4.5M3.5 9L8 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span>返回首页</span>
+        </a>
+
+        <a href="/blog" class="btn btn-outline">浏览全部文章</a>
       </div>
     </div>
   </section>
@@ -30,23 +36,65 @@ import { siteMeta } from '@/data/site';
 
 <style>
   .notfound-wrap {
-    padding: 56px 0 88px;
+    padding: 48px 0 96px;
   }
 
-  .notfound-canvas {
-    padding: 64px 24px;
-    border-radius: var(--radius-2xl);
+  .notfound-stage {
+    padding: 56px 24px;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 16px;
+  }
+
+  .notfound-walker {
+    margin-top: 8px;
+  }
+
+  .notfound-code {
+    line-height: 0.95;
+  }
+
+  .notfound-desc {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+
+  .notfound-actions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .notfound-home-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .notfound-home-cta:hover {
+    color: var(--tabito-blue);
   }
 
   kbd {
     padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     font-family: var(--font-mono);
-    font-size: 0.85em;
+    font-size: 0.84em;
   }
 </style>

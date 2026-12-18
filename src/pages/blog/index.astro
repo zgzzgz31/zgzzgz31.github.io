@@ -1,15 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ProjectVisual from '@/components/ProjectVisual.astro';
 import { siteMeta } from '@/data/site';
 import { getPostReadingTime } from '@/utils/readingTime';
+import { getBlogCategoryTheme } from '@/utils/categoryTheme';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const leadPost = posts.find((p) => p.data.featured) ?? posts[0];
 const categories = ['全部', ...Array.from(new Set(posts.map((p) => p.data.category)))];
 const categoryCounts = new Map<string, number>();
 categoryCounts.set('全部', posts.length);
@@ -19,166 +18,140 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
 
 const formatDate = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
+
+const totalStr = String(posts.length).padStart(2, '0');
 ---
 
-<BaseLayout title={`技术文章 · ${siteMeta.brand}`} description="关于前端工程、AI 工作流、设计系统与本地优先架构的深度笔记。">
-  <section class="page-head frame">
-    <span class="pill pill-purple">TECHNICAL WRITING · 共 {posts.length} 篇文章</span>
-    <h1 class="display-lg" style="margin-top: 14px;">技术文章与工程随笔。</h1>
-    <p class="text-muted page-sub">
-      不追求高频日更，只写亲自踩过坑、打磨过方案、值得过几年再翻回来看的实战笔记。每篇文章均内置「静读伴侣」AI 伴读。
-    </p>
+<BaseLayout title={`技术文章 · ${siteMeta.brand}`} description="关于前端工程、AI 工作流、设计系统与系统架构的深度笔记。">
+  <section class="mag-page-head frame">
+    <div class="mag-page-head__grid">
+      <div>
+        <span class="mag-page-head__en">WRITING ARCHIVE · TECHNICAL ESSAYS</span>
+        <h1 class="display-lg">文章与工程随笔</h1>
+        <p class="mag-page-head__sub">
+          不追求高频日更，只写亲自踩过坑、打磨过方案、值得过几年再翻回来看的实战笔记。每篇文章均内置「静读伴侣」伴读与章节溯源。
+        </p>
+      </div>
+      <div class="mag-page-head__stat">
+        <span class="mag-page-head__num tabular-nums">{totalStr}</span>
+        <span class="mono-label text-muted">PUBLISHED ESSAYS</span>
+      </div>
+    </div>
   </section>
 
-  <!-- Featured Lead Card -->
-  {leadPost && (
-    <section class="container-wide reveal">
-      <article class="lead-card selection-frame squircle hop group">
-        <span class="selection-handle tl"></span>
-        <span class="selection-handle tr"></span>
-        <span class="selection-handle bl"></span>
-        <span class="selection-handle br"></span>
-        <span class="lead-dim-pill mono-label" aria-hidden="true">FEATURED ESSAY · 精选长文</span>
-
-        <div class="lead-card__info">
-          <div class="lead-card__meta">
-            <span class="pill pill-purple">NO.01 · 置顶推荐</span>
-            <span class="pill">{leadPost.data.category}</span>
-            <span class="mono-label text-muted tabular-nums">
-              {formatDate(leadPost.data.pubDate)} · {getPostReadingTime(leadPost.body, leadPost.data.readingTime)}
-            </span>
-          </div>
-          <h2>
-            <a href={`/blog/${leadPost.id}`} class="wavy-link">{leadPost.data.title}</a>
-          </h2>
-          <p>{leadPost.data.description}</p>
-          <div class="lead-card__actions">
-            <a href={`/blog/${leadPost.id}`} class="btn btn-black btn-sm squircle">阅读全文 ↗</a>
-            <a href={`/blog/${leadPost.id}#articleAiReader`} class="btn btn-stone btn-sm squircle">AI 速览 ✦</a>
-          </div>
-        </div>
-
-        <div class="lead-card__visual" data-stage-theme="light">
+  <!-- Architectural Filter & Underline Category Tabs -->
+  <section class="blog-filter-section frame">
+    <div class="blog-filter-top">
+      <div class="cat-tabs" role="tablist" aria-label="文章分类筛选">
+        {categories.map((cat, idx) => (
           <button
             type="button"
-            class="lead-stage-toggle"
-            id="leadStageToggleBtn"
-            aria-label="切换精选封面明暗主题"
-            title="切换封面明暗预览"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['cat-tab', { 'is-active': idx === 0 }]}
+            data-blog-cat={cat}
           >
-            <svg class="icon-moon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-            </svg>
-            <svg class="icon-sun" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            </svg>
+            <span>{cat}</span>
+            <span class="cat-tab__count mono-label tabular-nums">{String(categoryCounts.get(cat) ?? 0).padStart(2, '0')}</span>
           </button>
-          <a href={`/blog/${leadPost.id}`} aria-label={`阅读《${leadPost.data.title}》`}>
-            <ProjectVisual visualKey={leadPost.data.coverKey} />
-          </a>
-        </div>
-      </article>
-    </section>
-  )}
-
-  <!-- Search + Category & Tag Filter Bar + View Mode Switcher -->
-  <section class="section-pad container-wide">
-    <div class="filter-bar squircle">
-      <div class="filter-controls">
-        <div class="cat-group" role="tablist" aria-label="文章分类筛选">
-          {categories.map((cat, idx) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              class:list={['cat-btn', { 'is-active': idx === 0 }]}
-              data-blog-cat={cat}
-            >
-              <span>{cat}</span>
-              <span class="cat-count tabular-nums">{categoryCounts.get(cat) ?? 0}</span>
-            </button>
-          ))}
-        </div>
-
-        <div class="filter-right-tools">
-          <div class="search-box-wrap">
-            <input
-              type="search"
-              id="blogSearchInput"
-              class="blog-search-input squircle"
-              placeholder="关键词过滤（标题、标签、摘要）..."
-              aria-label="关键词过滤文章"
-            />
-            <button type="button" class="search-clear-btn" id="blogSearchClear" hidden aria-label="清空搜索">×</button>
-          </div>
-
-          <div class="view-switch squircle" role="group" aria-label="文章列表视图切换">
-            <button type="button" class="view-btn is-active" data-view-mode="list">编辑列表</button>
-            <button type="button" class="view-btn" data-view-mode="grid">杂志卡片</button>
-          </div>
-        </div>
+        ))}
       </div>
 
-      <div class="tag-strip-row">
-        <div class="tag-strip">
-          <button type="button" class="tag-chip is-active" data-blog-tag="ALL"># 全部标签</button>
-          {allTags.map((tag) => (
-            <button type="button" class="tag-chip" data-blog-tag={tag}>#{tag}</button>
-          ))}
+      <div class="blog-filter-tools">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="blogSearchInput"
+            class="blog-search-input"
+            placeholder="关键词筛选（标题、标签、摘要）..."
+            aria-label="关键词过滤文章"
+          />
+          <button type="button" class="search-clear-btn" id="blogSearchClear" hidden aria-label="清空搜索">×</button>
         </div>
 
-        <div class="filter-meta">
-          <span class="mono-label text-muted tabular-nums" id="blogMatchCounter">
-            显示 {posts.length} / {posts.length} 篇
-          </span>
-          <button type="button" class="reset-filter-btn" id="blogResetFilterBtn" hidden>重置筛选 ×</button>
+        <div class="view-switch" role="group" aria-label="文章列表视图切换">
+          <button type="button" class="view-btn is-active" data-view-mode="list">编号列表</button>
+          <button type="button" class="view-btn" data-view-mode="grid">杂志双栏</button>
         </div>
       </div>
     </div>
 
-    <!-- Article List / Magazine Grid -->
+    <div class="tag-strip-row">
+      <div class="tag-strip">
+        <button type="button" class="tag-chip is-active mono-label" data-blog-tag="ALL"># ALL</button>
+        {allTags.map((tag) => (
+          <button type="button" class="tag-chip mono-label" data-blog-tag={tag}>#{tag}</button>
+        ))}
+      </div>
+
+      <div class="filter-meta">
+        <span class="mono-label text-muted tabular-nums" id="blogMatchCounter">
+          {totalStr} / {totalStr}
+        </span>
+        <button type="button" class="reset-filter-btn mono-label" id="blogResetFilterBtn" hidden>RESET ×</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Numbered Magazine Article List -->
+  <section class="blog-list-section frame">
     <div class="blog-list" id="blogList" data-view="list">
-      {posts.map((post, idx) => (
-        <a
-          href={`/blog/${post.id}`}
-          class="blog-row squircle hop group"
-          data-cat={post.data.category}
-          data-tags={post.data.tags.join(',')}
-          data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
-        >
-          <div class="blog-row__cover" aria-hidden="true">
-            <ProjectVisual visualKey={post.data.coverKey} compact />
-          </div>
-
-          <div class="blog-row__left">
-            <span class="mono-label issue-num tabular-nums">NO.{String(idx + 1).padStart(2, '0')}</span>
-            <span class="mono-label text-muted tabular-nums">{formatDate(post.data.pubDate)}</span>
-            <span class:list={['pill', `pill-${post.data.accent}`]}>{post.data.category}</span>
-          </div>
-
-          <div class="blog-row__main">
-            <h3 class="wavy-link">{post.data.title}</h3>
-            <p>{post.data.description}</p>
-            <div class="blog-row__tags">
-              {post.data.tags.map((t) => (
-                <span class="pill pill-outline">{t}</span>
-              ))}
+      {posts.map((post, idx) => {
+        const theme = getBlogCategoryTheme(post.data.category);
+        const readTime = getPostReadingTime(post.body, post.data.readingTime);
+        const issueNum = String(idx + 1).padStart(2, '0');
+        return (
+          <a
+            href={`/blog/${post.id}`}
+            class="blog-card group"
+            data-cat={post.data.category}
+            data-tags={post.data.tags.join(',')}
+            data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <div class="blog-card__slab-col">
+              <span class="blog-card__slab" style={`background:${theme.bgVar};`} aria-hidden="true"></span>
+              <div class="blog-card__idx-row">
+                <span class="blog-card__num tabular-nums">#{issueNum}</span>
+                <span class="blog-card__total mono-label tabular-nums">/ {totalStr}</span>
+              </div>
+              <span class="blog-card__en">{theme.en}</span>
+              <span class="blog-card__cat-cn">{post.data.category}</span>
             </div>
-          </div>
 
-          <div class="blog-row__right">
-            <span class="ai-ready-tag mono-label">✦ AI 伴读</span>
-            <span class="mono-label text-muted">{getPostReadingTime(post.body, post.data.readingTime)}</span>
-            <span class="row-arrow">↗</span>
-          </div>
-        </a>
-      ))}
+            <div class="blog-card__main">
+              <div class="blog-card__mobile-meta mono-label tabular-nums">
+                <span>{formatDate(post.data.pubDate)}</span>
+                <span>·</span>
+                <span>{readTime}</span>
+              </div>
+              <h2 class="blog-card__title">{post.data.title}</h2>
+              <p class="blog-card__desc">{post.data.description}</p>
+              <div class="blog-card__tags">
+                {post.data.tags.map((t) => (
+                  <span class="mono-label blog-card__tag">#{t}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="blog-card__rail">
+              <time class="blog-card__vdate mono-label tabular-nums" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <span class="blog-card__rt mono-label">{readTime}</span>
+              <span class="circle-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        );
+      })}
     </div>
 
-    <div class="blog-empty squircle" id="blogEmptyState" hidden>
-      <p style="margin: 0 0 12px;">没有匹配当前筛选条件的文章。</p>
-      <button type="button" class="btn btn-stone btn-sm squircle" id="blogEmptyResetBtn">重置全部筛选条件</button>
+    <div class="blog-empty" id="blogEmptyState" hidden>
+      <p>没有匹配当前筛选条件的文章。</p>
+      <button type="button" class="btn btn-outline btn-sm" id="blogEmptyResetBtn">重置全部筛选条件</button>
     </div>
   </section>
 </BaseLayout>
@@ -195,21 +168,12 @@ const formatDate = (d: Date) =>
   const resetFilterBtn = document.getElementById('blogResetFilterBtn');
   const emptyResetBtn = document.getElementById('blogEmptyResetBtn');
   const viewBtns = document.querySelectorAll<HTMLButtonElement>('[data-view-mode]');
-  const leadStageToggle = document.getElementById('leadStageToggleBtn');
 
   let activeCat = '全部';
   let activeTag = 'ALL';
   let query = '';
   const totalPosts = rows.length;
 
-  // Lead card cover light/dark stage toggle
-  leadStageToggle?.addEventListener('click', () => {
-    const visual = leadStageToggle.closest<HTMLElement>('[data-stage-theme]');
-    if (!visual) return;
-    visual.dataset.stageTheme = visual.dataset.stageTheme === 'dark' ? 'light' : 'dark';
-  });
-
-  // View mode switch (Editorial List vs Magazine Grid)
   function applyViewMode(mode: string) {
     if (!blogList) return;
     blogList.dataset.view = mode;
@@ -230,7 +194,6 @@ const formatDate = (d: Date) =>
     btn.addEventListener('click', () => applyViewMode(btn.dataset.viewMode ?? 'list'));
   });
 
-  // Support ?category=...&tag=... URL params
   const params = new URLSearchParams(window.location.search);
   const initialCat = params.get('category');
   const initialTag = params.get('tag');
@@ -269,7 +232,9 @@ const formatDate = (d: Date) =>
     });
 
     if (emptyState) emptyState.hidden = visibleCount > 0;
-    if (matchCounter) matchCounter.textContent = `显示 ${visibleCount} / ${totalPosts} 篇`;
+    if (matchCounter) {
+      matchCounter.textContent = `${String(visibleCount).padStart(2, '0')} / ${String(totalPosts).padStart(2, '0')}`;
+    }
     if (searchClearBtn) searchClearBtn.hidden = query.length === 0;
     const isDirty = activeCat !== '全部' || activeTag !== 'ALL' || query.length > 0;
     if (resetFilterBtn) resetFilterBtn.hidden = !isDirty;
@@ -330,208 +295,122 @@ const formatDate = (d: Date) =>
 </script>
 
 <style>
-  .page-head {
-    padding: 52px 0 36px;
-    text-align: center;
+  .blog-filter-section {
+    padding-top: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .page-sub {
-    max-width: 620px;
-    margin: 14px auto 0;
-    font-size: 1.02rem;
-  }
-
-  /* Lead Card */
-  .lead-card {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 28px;
-    align-items: center;
-    padding: 28px 28px 34px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-card);
-  }
-
-  .lead-dim-pill {
-    position: absolute;
-    left: 50%;
-    bottom: -13px;
-    transform: translateX(-50%);
-    padding: 2px 10px;
-    border-radius: 6px;
-    background: var(--accent-selection);
-    color: var(--surface);
-    font-size: 0.66rem;
-    font-weight: 600;
-    white-space: nowrap;
-    z-index: 5;
-  }
-
-  .lead-card__meta {
+  .blog-filter-top {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .lead-card__info h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
-    line-height: 1.25;
-    margin: 0 0 12px;
-  }
-
-  .lead-card__info p {
-    margin: 0 0 20px;
-    color: var(--ink-muted);
-    font-size: 0.96rem;
-  }
-
-  .lead-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .lead-card__visual {
-    position: relative;
-    padding: 6px;
-    border-radius: 18px;
-    background: var(--surface-subtle);
-    transition: background-color 0.25s ease;
-  }
-
-  .lead-card__visual[data-stage-theme='dark'] {
-    background: #141413;
-  }
-
-  .lead-stage-toggle {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 5;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(28, 28, 26, 0.14);
-    background: rgba(255, 255, 255, 0.88);
-    color: #1c1c1a;
-    display: grid;
-    place-items: center;
-  }
-
-  .lead-stage-toggle .icon-sun {
-    display: none;
-  }
-
-  .lead-card__visual[data-stage-theme='dark'] .lead-stage-toggle {
-    background: rgba(26, 26, 25, 0.9);
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #f7f7f2;
-  }
-
-  .lead-card__visual[data-stage-theme='dark'] .lead-stage-toggle .icon-moon {
-    display: none;
-  }
-
-  .lead-card__visual[data-stage-theme='dark'] .lead-stage-toggle .icon-sun {
-    display: block;
-  }
-
-  /* Filter & View Bar */
-  .filter-bar {
-    background: var(--surface-stone);
-    padding: 18px 20px;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--hairline);
-    margin-bottom: 24px;
-    display: grid;
-    gap: 14px;
-  }
-
-  .filter-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--hairline-subtle);
+  }
+
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .cat-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 8px 0 10px;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: color 0.18s ease;
+  }
+
+  .cat-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--tabito-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.24s var(--ease-out);
+  }
+
+  .cat-tab:hover,
+  .cat-tab.is-active {
+    color: var(--ink);
+  }
+
+  .cat-tab.is-active {
+    font-weight: 600;
+  }
+
+  .cat-tab:hover::after,
+  .cat-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .cat-tab__count {
+    font-size: 0.68rem;
+    color: var(--ink-tertiary);
+  }
+
+  .cat-tab.is-active .cat-tab__count {
+    color: var(--tabito-blue);
+  }
+
+  .blog-filter-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
   }
 
-  .cat-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .cat-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: var(--surface-translucent);
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--ink-soft);
-    transition: all 0.18s ease;
-  }
-
-  .cat-count {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    opacity: 0.65;
-  }
-
-  .cat-btn:hover,
-  .cat-btn.is-active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--surface);
-  }
-
-  .filter-right-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .search-box-wrap {
+  .search-wrap {
     position: relative;
   }
 
   .blog-search-input {
     width: min(260px, 100%);
-    height: 38px;
-    padding: 0 30px 0 14px;
-    border-radius: 12px;
+    height: 36px;
+    padding: 0 30px 0 12px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface-card);
+    background: var(--surface);
     color: var(--ink);
-    font-size: 0.86rem;
+    font-size: 0.84rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .blog-search-input:focus {
+    outline: none;
+    border-color: var(--tabito-blue);
   }
 
   .blog-search-input::placeholder {
-    color: var(--ink-muted);
+    color: var(--ink-tertiary);
   }
 
   .search-clear-btn {
     position: absolute;
-    right: 8px;
+    right: 6px;
     top: 50%;
     transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
+    width: 22px;
+    height: 22px;
     border: 0;
-    background: var(--surface-stone);
-    color: var(--ink);
-    font-size: 0.8rem;
-    line-height: 1;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
   }
 
   .search-clear-btn[hidden] {
@@ -540,21 +419,23 @@ const formatDate = (d: Date) =>
 
   .view-switch {
     display: inline-flex;
-    padding: 3px;
-    border-radius: 12px;
-    background: var(--surface-translucent);
     border: 1px solid var(--hairline);
-    gap: 2px;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
   }
 
   .view-btn {
-    padding: 5px 11px;
-    border-radius: 9px;
+    padding: 7px 12px;
     border: 0;
-    background: transparent;
-    font-size: 0.8rem;
+    background: var(--surface);
+    font-size: 0.78rem;
     font-weight: 500;
-    color: var(--ink-soft);
+    color: var(--ink-muted);
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .view-btn + .view-btn {
+    border-left: 1px solid var(--hairline);
   }
 
   .view-btn.is-active {
@@ -568,30 +449,33 @@ const formatDate = (d: Date) =>
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--menu-rule);
+    padding-top: 14px;
   }
 
   .tag-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 6px 10px;
   }
 
   .tag-chip {
-    padding: 4px 10px;
-    border-radius: 8px;
+    padding: 4px 8px;
+    border-radius: var(--radius-xs);
     border: 1px solid transparent;
-    background: var(--surface-translucent);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-soft);
+    background: transparent;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
   }
 
-  .tag-chip:hover,
+  .tag-chip:hover {
+    color: var(--tabito-blue);
+    border-color: var(--hairline);
+  }
+
   .tag-chip.is-active {
-    background: var(--accent-purple);
-    color: var(--surface);
+    background: var(--tabito-blue);
+    color: #ffffff;
   }
 
   .filter-meta {
@@ -601,133 +485,240 @@ const formatDate = (d: Date) =>
   }
 
   .reset-filter-btn {
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
-    background: var(--surface-card);
-    font-size: 0.74rem;
-    color: var(--ink);
+    padding: 3px 8px;
+    border: 1px solid var(--tabito-blue);
+    background: transparent;
+    color: var(--tabito-blue);
+    font-size: 0.68rem;
   }
 
   .reset-filter-btn[hidden] {
     display: none;
   }
 
-  /* List View (default) */
+  /* ========================================================================
+     Blog List & Magazine Grid
+     ======================================================================== */
+  .blog-list-section {
+    padding-top: 36px;
+    padding-bottom: 96px;
+  }
+
   .blog-list {
     display: grid;
-    gap: 14px;
+    gap: 24px;
   }
 
-  .blog-row {
+  .blog-card {
     display: grid;
-    grid-template-columns: 185px 1fr 124px;
-    gap: 20px;
-    align-items: center;
-    padding: 22px 24px;
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    grid-template-columns: 210px minmax(0, 1fr) 108px;
+    gap: 32px;
+    align-items: stretch;
+    padding: 28px 36px 28px 0;
+    border-bottom: 1px solid var(--hairline);
+    transition: border-color 0.22s ease;
   }
 
-  .blog-row[hidden] {
+  .blog-card[hidden] {
     display: none;
   }
 
-  .blog-row__cover {
-    display: none;
+  .blog-card:hover {
+    border-bottom-color: var(--tabito-blue);
   }
 
-  .blog-row__left {
+  .blog-card__slab-col {
+    position: relative;
+    padding: 18px 18px 20px 20px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
+    justify-content: space-between;
+    min-height: 144px;
   }
 
-  .issue-num {
-    color: var(--ink);
-    font-weight: 600;
+  .blog-card__slab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 10px;
+    bottom: 10px;
+    z-index: 0;
+    transition: transform 0.3s var(--ease-out);
   }
 
-  .blog-row__main h3 {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    margin: 0 0 6px;
+  .blog-card:hover .blog-card__slab {
+    transform: translate(5px, 5px);
   }
 
-  .blog-row__main p {
-    margin: 0 0 10px;
-    font-size: 0.9rem;
-    color: var(--ink-muted);
+  .blog-card__idx-row,
+  .blog-card__en,
+  .blog-card__cat-cn {
+    position: relative;
+    z-index: 1;
   }
 
-  .blog-row__tags {
+  .blog-card__idx-row {
     display: flex;
-    flex-wrap: wrap;
+    align-items: baseline;
     gap: 6px;
   }
 
-  .blog-row__right {
+  .blog-card__num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .blog-card__total {
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+  }
+
+  .blog-card__en {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+  }
+
+  .blog-card__cat-cn {
+    margin-top: 3px;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .blog-card__main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .blog-card__mobile-meta {
+    display: none;
+    gap: 8px;
+    color: var(--ink-tertiary);
+    margin-bottom: 8px;
+  }
+
+  .blog-card__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.18rem, 1.8vw, 1.42rem);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 10px;
+    transition: color 0.18s ease;
+  }
+
+  .blog-card:hover .blog-card__title {
+    color: var(--tabito-blue);
+  }
+
+  .blog-card__desc {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    line-height: 1.72;
+    color: var(--ink-muted);
+  }
+
+  .blog-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .blog-card__tag {
+    font-size: 0.72rem;
+    color: var(--ink-tertiary);
+  }
+
+  .blog-card__rail {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 12px;
+    padding-left: 16px;
+    border-left: 1px solid var(--hairline-subtle);
   }
 
-  .ai-ready-tag {
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--accent-purple-soft);
-    color: var(--accent-purple-ink);
-    font-size: 0.68rem;
+  .blog-card__vdate {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-tertiary);
   }
 
-  .row-arrow {
-    font-size: 1.15rem;
+  .blog-card__rt {
+    font-size: 0.7rem;
     color: var(--ink-muted);
+    white-space: nowrap;
   }
 
-  /* Magazine Card Grid Mode */
+  /* 2-Column Magazine Grid Mode */
   .blog-list[data-view='grid'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 28px;
   }
 
-  .blog-list[data-view='grid'] .blog-row {
+  .blog-list[data-view='grid'] .blog-card {
     grid-template-columns: 1fr;
-    align-items: start;
-    gap: 14px;
-    padding: 16px;
+    gap: 18px;
+    padding: 24px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-card);
   }
 
-  .blog-list[data-view='grid'] .blog-row__cover {
-    display: block;
+  .blog-list[data-view='grid'] .blog-card:hover {
+    border-color: var(--tabito-blue);
   }
 
-  .blog-list[data-view='grid'] .blog-row__left {
+  .blog-list[data-view='grid'] .blog-card__slab-col {
+    min-height: auto;
     flex-direction: row;
+    align-items: center;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 12px 16px;
   }
 
-  .blog-list[data-view='grid'] .blog-row__right {
+  .blog-list[data-view='grid'] .blog-card__slab {
+    right: 0;
+    bottom: 0;
+  }
+
+  .blog-list[data-view='grid'] .blog-card__en,
+  .blog-list[data-view='grid'] .blog-card__cat-cn {
+    margin-top: 0;
+  }
+
+  .blog-list[data-view='grid'] .blog-card__rail {
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    padding-top: 10px;
+    justify-content: space-between;
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: 0;
     border-top: 1px solid var(--hairline-subtle);
   }
 
+  .blog-list[data-view='grid'] .blog-card__vdate {
+    writing-mode: horizontal-tb;
+    letter-spacing: 0.04em;
+  }
+
   .blog-empty {
-    padding: 40px 20px;
+    padding: 56px 20px;
     text-align: center;
-    background: var(--surface-card);
     border: 1px dashed var(--hairline-strong);
-    border-radius: var(--radius-lg);
     color: var(--ink-muted);
   }
 
@@ -735,26 +726,55 @@ const formatDate = (d: Date) =>
     display: none;
   }
 
+  .blog-empty p {
+    margin: 0 0 16px;
+  }
+
   @media (max-width: 860px) {
-    .lead-card {
-      grid-template-columns: 1fr;
-    }
     .blog-list[data-view='grid'] {
       grid-template-columns: 1fr;
     }
-    .blog-row {
+
+    .blog-card {
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 16px;
+      padding: 22px 0;
     }
-    .blog-row__left {
+
+    .blog-card__slab-col {
+      min-height: auto;
       flex-direction: row;
+      align-items: center;
       flex-wrap: wrap;
-      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
     }
-    .blog-row__right {
+
+    .blog-card__slab {
+      right: 0;
+      bottom: 0;
+    }
+
+    .blog-card__en,
+    .blog-card__cat-cn {
+      margin-top: 0;
+    }
+
+    .blog-card__mobile-meta {
+      display: flex;
+    }
+
+    .blog-card__rail {
       flex-direction: row;
-      justify-content: space-between;
       align-items: center;
+      justify-content: flex-end;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .blog-card__vdate,
+    .blog-card__rt {
+      display: none;
     }
   }
 </style>

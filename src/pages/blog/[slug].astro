@@ -1,11 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ProjectVisual from '@/components/ProjectVisual.astro';
 import ArticleAiReader from '@/components/ArticleAiReader.astro';
 import GiscusComments from '@/components/GiscusComments.astro';
 import { extractArticleKnowledge } from '@/utils/articleIndex';
 import { getPostReadingTime } from '@/utils/readingTime';
+import { getBlogCategoryTheme } from '@/utils/categoryTheme';
 import { siteMeta } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -17,17 +17,21 @@ export async function getStaticPaths() {
     params: { slug: post.id },
     props: {
       post,
+      issueIndex: index + 1,
+      totalCount: posts.length,
       prevPost: posts[index + 1] ?? null,
       nextPost: posts[index - 1] ?? null,
     },
   }));
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, issueIndex, totalCount, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const knowledge = extractArticleKnowledge(post.body ?? '', headings);
 const readingTime = getPostReadingTime(post.body, post.data.readingTime);
+const catTheme = getBlogCategoryTheme(post.data.category);
+const issueStr = `#${String(issueIndex).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
 
 const siteOrigin = (Astro.site?.toString() ?? siteMeta.siteUrl).replace(/\/$/, '');
 const articleUrl = `${siteOrigin}/blog/${post.id}/`;
@@ -68,7 +72,7 @@ const articleJsonLd = [
 ];
 
 const formatDate = (d: Date) =>
-  d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
 ---
 
 <BaseLayout
@@ -79,72 +83,127 @@ const formatDate = (d: Date) =>
   updatedDate={post.data.updatedDate}
   jsonLd={articleJsonLd}
 >
-  <!-- Top Reading Progress Bar -->
+  <!-- Top Reading Progress Line -->
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
 
   <article class="post-page" id="postPageRoot" data-zen="false">
-    <!-- Article Header -->
-    <header class="post-head container-medium">
-      <nav class="breadcrumbs mono-label text-muted" aria-label="面包屑导航">
-        <a href="/">首页</a>
-        <span>/</span>
-        <a href="/blog">技术文章</a>
-        <span>/</span>
-        <a href={`/blog?category=${encodeURIComponent(post.data.category)}`}>{post.data.category}</a>
-      </nav>
+    <!-- Category Low-Saturation Color Block Archive Header -->
+    <header class="archive-header" style={`--archive-tint: ${catTheme.bgVar};`}>
+      <div class="frame archive-header__inner">
+        <div class="archive-header__top">
+          <nav class="breadcrumbs mono-label" aria-label="面包屑导航">
+            <a href="/">首页</a>
+            <span>/</span>
+            <a href="/blog">文章</a>
+            <span>/</span>
+            <a href={`/blog?category=${encodeURIComponent(post.data.category)}`}>{post.data.category}</a>
+          </nav>
 
-      <div class="post-badges">
-        <a href={`/blog?category=${encodeURIComponent(post.data.category)}`} class:list={['pill', `pill-${post.data.accent}`]}>
-          {post.data.category}
-        </a>
-        {post.data.tags.map((tag) => (
-          <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="pill pill-outline hop">#{tag}</a>
-        ))}
-      </div>
+          <button type="button" class="archive-copy-btn mono-label" id="copyPostLinkBtn">
+            COPY LINK ↗
+          </button>
+        </div>
 
-      <h1 class="display-lg post-title">{post.data.title}</h1>
-      <p class="post-desc text-muted">{post.data.description}</p>
+        <div class="archive-header__stamp">
+          <span class="archive-issue tabular-nums">{issueStr}</span>
+          <span class="archive-en">{catTheme.en}</span>
+        </div>
 
-      <div class="post-meta-bar">
-        <div class="post-author">
-          <span class="post-avatar">{siteMeta.author.slice(0, 1)}</span>
-          <div>
-            <strong>{siteMeta.author} ({siteMeta.handle})</strong>
-            <span class="mono-label text-muted">
-              发布于 {formatDate(post.data.pubDate)} · 预计阅读 {readingTime} · 阅读 <strong class="post-views-num tabular-nums" data-visit-metric="page_pv">--</strong> 次
+        <h1 class="archive-title">{post.data.title}</h1>
+        <p class="archive-desc">{post.data.description}</p>
+
+        <div class="archive-meta-grid">
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 发布日期 ]</span>
+            <time class="archive-meta-val tabular-nums" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 阅读时长 ]</span>
+            <span class="archive-meta-val tabular-nums">{readingTime}</span>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 分类 ]</span>
+            <a href={`/blog?category=${encodeURIComponent(post.data.category)}`} class="archive-meta-val archive-meta-link">
+              {post.data.category}
+            </a>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 累计阅读 ]</span>
+            <span class="archive-meta-val tabular-nums">
+              <strong data-visit-metric="page_pv">--</strong> 次
             </span>
           </div>
         </div>
 
-        <button type="button" class="btn btn-stone btn-sm squircle" id="copyPostLinkBtn">
-          复制本文链接
-        </button>
-      </div>
-
-      <div class="post-cover selection-frame squircle">
-        <span class="selection-handle tl"></span>
-        <span class="selection-handle tr"></span>
-        <span class="selection-handle bl"></span>
-        <span class="selection-handle br"></span>
-        <ProjectVisual visualKey={post.data.coverKey} />
+        <div class="archive-tags">
+          {post.data.tags.map((tag) => (
+            <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="mono-label archive-tag">
+              #{tag}
+            </a>
+          ))}
+        </div>
       </div>
     </header>
 
-    <!-- Body + Sticky TOC -->
-    <div class="post-layout container-wide">
-      <div class="post-main-col">
-        <ArticleAiReader
-          title={post.data.title}
-          category={post.data.category}
-          readingTime={readingTime}
-          sections={knowledge.sections}
-          takeaways={knowledge.takeaways}
-          allQuotes={knowledge.allQuotes}
-          codeCount={knowledge.codeCount}
-        />
+    <!-- Desktop Left Sticky Vertical TOC Rail + Quiet Pure-White Reading Column -->
+    <div class="post-layout frame">
+      <aside class="post-toc-rail" aria-label="竖排章节目录与阅读控制">
+        <div class="vertical-rail-head">
+          <span class="vertical-contents-label" aria-hidden="true">CONTENTS</span>
+          <span class="vertical-rail-line" aria-hidden="true"></span>
+          <span class="vertical-progress mono-label tabular-nums" id="rcPercent">0%</span>
+        </div>
 
-        <!-- Mobile / Tablet Reading Toolbar (font scale + collapsible TOC) -->
-        <div class="mobile-reading-bar squircle" aria-label="移动端阅读控制">
+        <div class="rail-body">
+          {tocHeadings.length > 0 && (
+            <nav class="rail-toc" aria-label="文章章节导航">
+              <ul class="toc-list">
+                {tocHeadings.map((h, i) => (
+                  <li class:list={[`toc-depth-${h.depth}`]}>
+                    <a href={`#${h.slug}`} data-toc-slug={h.slug}>
+                      {h.depth === 2 && (
+                        <span class="toc-num mono-label tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                      )}
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div class="rail-controls">
+            <div class="rc-bar" aria-hidden="true">
+              <span id="rcBarFill"></span>
+            </div>
+
+            <div class="rc-scale-row">
+              <span class="mono-label text-muted">字号</span>
+              <div class="rc-scale-group" role="group" aria-label="正文字号调节">
+                <button type="button" class="rc-scale-btn" data-font-btn="sm">A-</button>
+                <button type="button" class="rc-scale-btn is-active" data-font-btn="md">标准</button>
+                <button type="button" class="rc-scale-btn" data-font-btn="lg">A+</button>
+              </div>
+            </div>
+
+            <div class="rc-btn-stack">
+              <button type="button" class="rc-action-btn" id="zenToggleBtn" aria-pressed="false">
+                <span>静心阅读</span>
+                <span class="mono-label">ZEN</span>
+              </button>
+              <a href="#articleAiReader" class="rc-action-btn rc-action-btn--ai">
+                <span>✦ AI 静读伴侣</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="post-main-col">
+        <!-- Mobile / Tablet Collapsible TOC + Font Scale Bar -->
+        <div class="mobile-reading-bar" aria-label="移动端阅读控制">
           <div class="mobile-reading-bar__top">
             <div class="rc-scale-row">
               <span class="mono-label text-muted">字号</span>
@@ -156,9 +215,10 @@ const formatDate = (d: Date) =>
             </div>
             <span class="mono-label text-muted tabular-nums" data-rc-percent>0%</span>
           </div>
+
           {tocHeadings.length > 0 && (
             <details class="mobile-toc-details">
-              <summary class="mono-label">展开文章目录（{tocHeadings.length} 节）</summary>
+              <summary class="mono-label">CONTENTS · 展开目录（{tocHeadings.length} 节）</summary>
               <ul class="toc-list">
                 {tocHeadings.map((h) => (
                   <li class:list={[`toc-depth-${h.depth}`]}>
@@ -170,104 +230,70 @@ const formatDate = (d: Date) =>
           )}
         </div>
 
-        <div class="post-body-card squircle" id="postBodyCard">
+        <ArticleAiReader
+          title={post.data.title}
+          category={post.data.category}
+          readingTime={readingTime}
+          sections={knowledge.sections}
+          takeaways={knowledge.takeaways}
+          allQuotes={knowledge.allQuotes}
+          codeCount={knowledge.codeCount}
+        />
+
+        <div class="post-body-card" id="postBodyCard">
           <div class="prose" id="postProse" data-font-scale="md">
             <Content />
           </div>
 
           <footer class="post-colophon">
             <div>
-              <span class="mono-label text-muted">COLOPHON · 写完于 {formatDate(post.data.pubDate)}</span>
-              <p>感谢安静读到这里。若文中的思考对你有启发，欢迎转发或来实验室把玩交互原型。</p>
+              <span class="mono-label text-muted">COLOPHON · {formatDate(post.data.pubDate)} · {siteMeta.author}</span>
+              <p>感谢安静读到这里。若文中的思考对你有启发，欢迎来信交流或前往实验室体验交互原型。</p>
             </div>
             <div class="post-colophon__actions">
-              <button type="button" class="btn btn-stone btn-sm squircle" id="copyColophonLinkBtn">复制链接</button>
-              <a href="/lab" class="btn btn-outline btn-sm squircle">逛逛 /Lab ↗</a>
+              <button type="button" class="btn btn-stone btn-sm" id="copyColophonLinkBtn">复制链接</button>
+              <a href="/lab" class="btn btn-outline btn-sm">前往 /Lab ↗</a>
             </div>
           </footer>
         </div>
-      </div>
 
-      <aside class="post-toc-col" aria-label="阅读控制与目录">
-        <div class="reading-control-box squircle">
-          <div class="rc-progress-row">
-            <span class="mono-label text-muted">READING · 阅读进度</span>
-            <span class="mono-label tabular-nums" id="rcPercent">0%</span>
-          </div>
-          <div class="rc-bar" aria-hidden="true">
-            <span id="rcBarFill"></span>
-          </div>
+        <!-- Comments / Discussion -->
+        <GiscusComments />
 
-          <div class="rc-scale-row">
-            <span class="mono-label text-muted">字号</span>
-            <div class="rc-scale-group" role="group" aria-label="正文字号调节">
-              <button type="button" class="rc-scale-btn" data-font-btn="sm">A-</button>
-              <button type="button" class="rc-scale-btn is-active" data-font-btn="md">标准</button>
-              <button type="button" class="rc-scale-btn" data-font-btn="lg">A+</button>
-            </div>
-          </div>
-
-          <div class="rc-action-row">
-            <button type="button" class="rc-action-btn squircle" id="zenToggleBtn" aria-pressed="false">
-              <span>静心模式</span>
-              <span class="mono-label">Zen</span>
-            </button>
-            <a href="#articleAiReader" class="rc-action-btn rc-action-btn--ai squircle">
-              <span>✦ 跳到 AI 伴读</span>
+        <!-- Prev / Next Magazine Navigation -->
+        <nav class="post-nav" aria-label="上下篇文章">
+          {prevPost ? (
+            <a href={`/blog/${prevPost.id}`} class="post-nav-card group">
+              <span class="mono-label text-muted">← PREV ESSAY</span>
+              <strong>{prevPost.data.title}</strong>
             </a>
-          </div>
-        </div>
+          ) : (
+            <a href="/blog" class="post-nav-card group">
+              <span class="mono-label text-muted">← INDEX</span>
+              <strong>返回全部文章目录</strong>
+            </a>
+          )}
 
-        {tocHeadings.length > 0 && (
-          <div class="toc-box squircle">
-            <p class="mono-label toc-title">ON THIS PAGE · 目录</p>
-            <ul class="toc-list">
-              {tocHeadings.map((h) => (
-                <li class:list={[`toc-depth-${h.depth}`]}>
-                  <a href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </aside>
+          {nextPost ? (
+            <a href={`/blog/${nextPost.id}`} class="post-nav-card post-nav-card--right group">
+              <span class="mono-label text-muted">NEXT ESSAY →</span>
+              <strong>{nextPost.data.title}</strong>
+            </a>
+          ) : (
+            <a href="/projects" class="post-nav-card post-nav-card--right group">
+              <span class="mono-label text-muted">WORKS →</span>
+              <strong>浏览开源与工程作品</strong>
+            </a>
+          )}
+        </nav>
+      </div>
     </div>
 
     <!-- Floating Exit Zen Mode Pill -->
-    <button type="button" class="zen-exit-pill squircle" id="zenExitBtn" hidden>
+    <button type="button" class="zen-exit-pill" id="zenExitBtn" hidden>
       <span>退出静心模式</span>
       <kbd>ESC</kbd>
     </button>
-
-    <!-- Comments / Discussion -->
-    <GiscusComments />
-
-    <!-- Prev / Next Navigation -->
-    <nav class="post-nav container-medium" aria-label="上下篇文章">
-      {prevPost ? (
-        <a href={`/blog/${prevPost.id}`} class="post-nav-card squircle hop">
-          <span class="mono-label text-muted">← 上一篇</span>
-          <strong>{prevPost.data.title}</strong>
-        </a>
-      ) : (
-        <a href="/blog" class="post-nav-card squircle hop">
-          <span class="mono-label text-muted">← 返回</span>
-          <strong>查看全部技术文章</strong>
-        </a>
-      )}
-
-      {nextPost ? (
-        <a href={`/blog/${nextPost.id}`} class="post-nav-card post-nav-card--right squircle hop">
-          <span class="mono-label text-muted">下一篇 →</span>
-          <strong>{nextPost.data.title}</strong>
-        </a>
-      ) : (
-        <a href="/projects" class="post-nav-card post-nav-card--right squircle hop">
-          <span class="mono-label text-muted">继续探索 →</span>
-          <strong>看看我做的开源与项目作品</strong>
-        </a>
-      )}
-    </nav>
   </article>
 </BaseLayout>
 
@@ -312,7 +338,7 @@ const formatDate = (d: Date) =>
     if (!btn) return;
     try {
       await navigator.clipboard.writeText(window.location.href);
-      btn.textContent = '链接已复制 ✓';
+      btn.textContent = 'COPIED ✓';
       setTimeout(() => {
         btn.textContent = defaultLabel;
       }, 2000);
@@ -321,10 +347,9 @@ const formatDate = (d: Date) =>
     }
   }
 
-  copyLinkBtn?.addEventListener('click', () => copyUrlWithFeedback(copyLinkBtn, '复制本文链接'));
+  copyLinkBtn?.addEventListener('click', () => copyUrlWithFeedback(copyLinkBtn, 'COPY LINK ↗'));
   copyColophonBtn?.addEventListener('click', () => copyUrlWithFeedback(copyColophonBtn, '复制链接'));
 
-  // Font Scale Controls (persisted to localStorage)
   function applyFontScale(scale: string) {
     if (!proseEl) return;
     proseEl.dataset.fontScale = scale;
@@ -345,7 +370,6 @@ const formatDate = (d: Date) =>
     btn.addEventListener('click', () => applyFontScale(btn.dataset.fontBtn ?? 'md'));
   });
 
-  // Zen Mode Toggle
   function setZenMode(enabled: boolean) {
     if (!postRoot) return;
     postRoot.dataset.zen = String(enabled);
@@ -369,7 +393,6 @@ const formatDate = (d: Date) =>
     }
   });
 
-  // Heading Copy-Anchor Links + Active TOC Tracking
   const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
   headings.forEach((h) => {
     const id = h.getAttribute('id');
@@ -416,140 +439,359 @@ const formatDate = (d: Date) =>
     position: fixed;
     top: 0;
     left: 0;
-    height: 3px;
+    height: 2.5px;
     width: 0%;
-    background: linear-gradient(90deg, var(--ink), var(--accent-purple));
+    background: var(--tabito-blue);
     z-index: 90;
     transition: width 0.08s linear;
   }
 
   .post-page {
-    padding: 36px 0 80px;
+    padding-bottom: 88px;
+  }
+
+  /* ========================================================================
+     Category Low-Saturation Color Block Archive Header
+     ======================================================================== */
+  .archive-header {
+    background: var(--archive-tint);
+    border-bottom: 1px solid var(--hairline);
+    padding: 40px 0 48px;
+  }
+
+  .archive-header__inner {
+    max-width: 1120px;
+  }
+
+  .archive-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 28px;
   }
 
   .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 18px;
+    color: var(--ink-muted);
   }
 
   .breadcrumbs a:hover {
-    color: var(--ink);
+    color: var(--tabito-blue);
   }
 
-  .post-badges {
+  .archive-copy-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.7rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .archive-copy-btn:hover {
+    border-color: var(--tabito-blue);
+    background: var(--tabito-blue);
+    color: #ffffff;
+  }
+
+  .archive-header__stamp {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: baseline;
+    gap: 16px;
     margin-bottom: 16px;
   }
 
-  .post-title {
-    margin-bottom: 14px;
+  .archive-issue {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    letter-spacing: -0.03em;
+    color: var(--ink);
   }
 
-  .post-desc {
-    font-size: 1.08rem;
-    line-height: 1.65;
-    margin: 0 0 24px;
+  .archive-en {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--tabito-blue);
   }
 
-  .post-meta-bar {
+  .archive-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.85rem, 3.6vw, 2.9rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin: 0 0 18px;
+    max-width: 28ch;
+  }
+
+  .archive-desc {
+    margin: 0 0 28px;
+    max-width: 68ch;
+    font-size: 1rem;
+    line-height: 1.78;
+    color: var(--ink-soft);
+  }
+
+  .archive-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 24px;
+    padding: 18px 0;
+    border-top: 1px solid var(--hairline-strong);
+    border-bottom: 1px solid var(--hairline-strong);
+  }
+
+  .archive-meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .archive-meta-key {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .archive-meta-val {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .archive-meta-link:hover {
+    color: var(--tabito-blue);
+  }
+
+  .archive-tags {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 0 24px;
-    border-top: 1px solid var(--hairline-subtle);
+    gap: 8px 14px;
+    margin-top: 18px;
   }
 
-  .post-author {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  .archive-tag {
+    color: var(--ink-soft);
+    font-size: 0.74rem;
+    transition: color 0.16s ease;
   }
 
-  .post-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 3px solid var(--accent-purple);
-    background: var(--ink);
-    color: var(--surface);
-    font-family: var(--font-display);
-    font-weight: 600;
-    display: grid;
-    place-items: center;
+  .archive-tag:hover {
+    color: var(--tabito-blue);
   }
 
-  .post-author strong {
-    display: block;
-    font-size: 0.94rem;
-  }
-
-  .post-author .post-views-num {
-    display: inline;
-    font-size: inherit;
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .post-cover {
-    border-radius: var(--radius-xl);
-    padding: 10px;
-    background: var(--surface-card);
-    margin-bottom: 36px;
-    box-shadow: var(--shadow-card);
-  }
-
+  /* ========================================================================
+     Desktop Left Sticky Vertical TOC Rail + Main Reading Column
+     ======================================================================== */
   .post-layout {
+    max-width: 1120px;
+    padding-top: 48px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 260px;
-    gap: 28px;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 56px;
     align-items: start;
   }
 
-  .post-body-card {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
-    padding: 40px 44px;
-    box-shadow: var(--shadow-card);
+  .post-toc-rail {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
   }
 
-  .post-toc-col {
-    position: sticky;
-    top: 104px;
+  .vertical-rail-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-top: 2px;
+  }
+
+  .vertical-contents-label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    color: var(--tabito-blue);
+  }
+
+  .vertical-rail-line {
+    display: block;
+    width: 1px;
+    height: 44px;
+    background: var(--hairline-strong);
+  }
+
+  .vertical-progress {
+    writing-mode: vertical-rl;
+    font-size: 0.68rem;
+    color: var(--ink-tertiary);
+  }
+
+  .rail-body {
     display: grid;
-    gap: 14px;
+    gap: 24px;
+    border-left: 1px solid var(--hairline);
+    padding-left: 14px;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .toc-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    transition: color 0.16s ease;
+  }
+
+  .toc-num {
+    font-size: 0.66rem;
+    color: var(--ink-tertiary);
+    flex-shrink: 0;
+  }
+
+  .toc-depth-3 a {
+    padding-left: 14px;
+    font-size: 0.76rem;
+  }
+
+  .toc-list a:hover,
+  .toc-list a.is-active {
+    color: var(--tabito-blue);
+    font-weight: 600;
+  }
+
+  .toc-list a.is-active .toc-num {
+    color: var(--tabito-blue);
+  }
+
+  .rail-controls {
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    display: grid;
+    gap: 12px;
+  }
+
+  .rc-bar {
+    height: 2px;
+    background: var(--hairline);
+    overflow: hidden;
+  }
+
+  .rc-bar span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--tabito-blue);
+    transition: width 0.1s linear;
+  }
+
+  .rc-scale-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .rc-scale-group {
+    display: inline-flex;
+    border: 1px solid var(--hairline);
+  }
+
+  .rc-scale-btn {
+    padding: 3px 8px;
+    border: 0;
+    background: var(--surface);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .rc-scale-btn + .rc-scale-btn {
+    border-left: 1px solid var(--hairline);
+  }
+
+  .rc-scale-btn.is-active {
+    background: var(--tabito-blue);
+    color: #ffffff;
+  }
+
+  .rc-btn-stack {
+    display: grid;
+    gap: 6px;
+  }
+
+  .rc-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .rc-action-btn:hover {
+    border-color: var(--tabito-blue);
+    color: var(--tabito-blue);
+  }
+
+  .rc-action-btn--ai {
+    justify-content: center;
+    background: var(--tabito-blue-soft);
+    border-color: transparent;
+    color: var(--tabito-blue-ink);
   }
 
   /* Zen Mode */
   .post-page[data-zen='true'] .post-layout {
-    grid-template-columns: minmax(0, 780px);
+    grid-template-columns: minmax(0, 760px);
     justify-content: center;
   }
 
-  .post-page[data-zen='true'] .post-toc-col {
+  .post-page[data-zen='true'] .post-toc-rail {
     display: none;
   }
 
   .zen-exit-pill {
     position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 75;
+    left: 24px;
+    bottom: 28px;
+    z-index: 80;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 9px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--surface);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 500;
     box-shadow: var(--shadow-pop);
   }
@@ -560,109 +802,24 @@ const formatDate = (d: Date) =>
 
   .zen-exit-pill kbd {
     padding: 1px 5px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
   }
 
-  :global(html[data-theme='dark']) .zen-exit-pill kbd {
-    background: rgba(19, 19, 18, 0.14);
+  /* Main Reading Area */
+  .post-main-col {
+    min-width: 0;
   }
 
-  /* Reading Control Box */
-  .reading-control-box {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    padding: 16px;
-    display: grid;
-    gap: 12px;
-    box-shadow: var(--shadow-card);
+  .post-body-card {
+    padding: 8px 0 36px;
   }
 
-  .rc-progress-row,
-  .rc-scale-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .rc-bar {
-    height: 4px;
-    border-radius: 99px;
-    background: var(--surface-stone);
-    overflow: hidden;
-  }
-
-  .rc-bar span {
-    display: block;
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--ink), var(--accent-purple));
-    transition: width 0.1s linear;
-  }
-
-  .rc-scale-group {
-    display: inline-flex;
-    padding: 3px;
-    border-radius: 10px;
-    background: var(--surface-stone);
-    gap: 2px;
-  }
-
-  .rc-scale-btn {
-    padding: 3px 9px;
-    border-radius: 7px;
-    border: 0;
-    background: transparent;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--ink-soft);
-  }
-
-  .rc-scale-btn.is-active {
-    background: var(--surface-card);
-    color: var(--ink);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
-
-  .rc-action-row {
-    display: grid;
-    gap: 7px;
-  }
-
-  .rc-action-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 11px;
-    border-radius: 10px;
-    border: 1px solid var(--hairline);
-    background: var(--surface);
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--ink);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
-  }
-
-  .rc-action-btn:hover {
-    background: var(--surface-stone);
-  }
-
-  .rc-action-btn--ai {
-    background: var(--accent-purple-soft);
-    border-color: rgba(110, 103, 168, 0.28);
-    color: var(--accent-purple-ink);
-    justify-content: center;
-  }
-
-  /* End-Cap Colophon */
   .post-colophon {
-    margin-top: 40px;
-    padding-top: 22px;
-    border-top: 1px solid var(--hairline-subtle);
+    margin-top: 52px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -681,48 +838,7 @@ const formatDate = (d: Date) =>
     gap: 8px;
   }
 
-  .toc-box {
-    background: var(--surface-stone);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    padding: 18px;
-  }
-
-  .toc-title {
-    margin: 0 0 12px;
-    color: var(--ink-muted);
-  }
-
-  .toc-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 8px;
-  }
-
-  .toc-list a {
-    display: block;
-    font-size: 0.84rem;
-    color: var(--ink-soft);
-    line-height: 1.45;
-    padding-left: 10px;
-    border-left: 2px solid transparent;
-    transition: color 0.16s ease, border-color 0.16s ease;
-  }
-
-  .toc-depth-3 a {
-    padding-left: 20px;
-    font-size: 0.8rem;
-  }
-
-  .toc-list a:hover,
-  .toc-list a.is-active {
-    color: var(--ink);
-    border-left-color: var(--accent-purple);
-    font-weight: 600;
-  }
-
+  /* Prev / Next Navigation */
   .post-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -731,13 +847,17 @@ const formatDate = (d: Date) =>
   }
 
   .post-nav-card {
-    padding: 20px 22px;
-    background: var(--surface-card);
+    padding: 22px 24px;
+    background: var(--surface-subtle);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
     display: grid;
-    gap: 6px;
-    box-shadow: var(--shadow-card);
+    gap: 8px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .post-nav-card:hover {
+    border-color: var(--tabito-blue);
+    background: var(--surface);
   }
 
   .post-nav-card--right {
@@ -746,18 +866,18 @@ const formatDate = (d: Date) =>
 
   .post-nav-card strong {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 0.98rem;
+    color: var(--ink);
   }
 
+  /* Mobile Collapsible TOC Bar */
   .mobile-reading-bar {
     display: none;
-    background: var(--surface-card);
+    background: var(--surface-subtle);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
     padding: 12px 16px;
-    margin-bottom: 18px;
-    gap: 10px;
-    box-shadow: var(--shadow-card);
+    margin-bottom: 22px;
+    gap: 12px;
   }
 
   .mobile-reading-bar__top {
@@ -768,39 +888,45 @@ const formatDate = (d: Date) =>
   }
 
   .mobile-toc-details {
-    border-top: 1px solid var(--hairline-subtle);
+    border-top: 1px solid var(--hairline);
     padding-top: 10px;
   }
 
   .mobile-toc-details summary {
     cursor: pointer;
-    color: var(--ink-soft);
+    color: var(--tabito-blue);
     user-select: none;
   }
 
   .mobile-toc-details[open] summary {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1040px) {
     .post-layout {
       grid-template-columns: 1fr;
+      gap: 24px;
+      padding-top: 32px;
     }
-    .post-toc-col {
+
+    .post-toc-rail {
       display: none;
     }
+
     .mobile-reading-bar {
       display: grid;
     }
   }
 
-  @media (max-width: 640px) {
-    .post-body-card {
-      padding: 24px 20px;
+  @media (max-width: 760px) {
+    .archive-meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
     .post-nav {
       grid-template-columns: 1fr;
     }
+
     .post-nav-card--right {
       text-align: left;
     }

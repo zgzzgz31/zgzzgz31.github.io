@@ -1,41 +1,46 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { usesGroups, siteMeta } from '@/data/site';
+
+const groupSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-fe)'];
 ---
 
 <BaseLayout title={`工具箱 /Uses · ${siteMeta.brand}`} description={`${siteMeta.author}日常使用的 AI 开发工具、工程环境与思考工作流清单。`}>
-  <section class="page-head frame">
-    <span class="pill pill-yellow">/USES · WORKBENCH INVENTORY</span>
-    <h1 class="display-lg" style="margin-top: 14px;">工具箱与日常工作流。</h1>
-    <p class="text-muted page-sub">
-      顺手的工具能减少表达和思考之间的摩擦。这里记录我目前主力使用的 AI 工程栈、开发环境与写作工具。
-    </p>
-
-    <div class="uses-anchors">
-      {usesGroups.map((group, idx) => (
-        <a href={`#uses-sec-${idx + 1}`} class="pill pill-outline hop">
-          <span class="mono-label">0{idx + 1}</span>
-          <span>{group.title}</span>
-        </a>
-      ))}
+  <section class="mag-page-head frame">
+    <div class="mag-page-head__grid">
+      <div>
+        <span class="mag-page-head__en">/USES · WORKBENCH INVENTORY</span>
+        <h1 class="display-lg">工具箱与日常工作流</h1>
+        <p class="mag-page-head__sub">
+          顺手的工具能减少表达与思考之间的摩擦。这里记录我目前主力使用的 AI 工程栈、开发环境与写作工具。
+        </p>
+      </div>
+      <div class="uses-anchors">
+        {usesGroups.map((group, idx) => (
+          <a href={`#uses-sec-${idx + 1}`} class="uses-anchor-link">
+            <span class="mono-label tabular-nums">0{idx + 1}</span>
+            <span>{group.title}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="container-wide" style="padding-bottom: 88px;">
+  <section class="uses-body frame">
     <div class="uses-stack">
       {usesGroups.map((group, idx) => (
-        <section class="uses-group squircle" id={`uses-sec-${idx + 1}`}>
+        <section class="uses-group" id={`uses-sec-${idx + 1}`}>
           <div class="uses-group__head">
             <div class="uses-title-wrap">
-              <span class="mono-label uses-num">0{idx + 1}</span>
+              <span class="uses-num tabular-nums" style={`background:${groupSlabs[idx % groupSlabs.length]};`}>#0{idx + 1}</span>
               <h2 class="display-md">{group.title}</h2>
             </div>
-            <span class="text-muted">{group.subtitle}</span>
+            <span class="text-muted uses-sub">{group.subtitle}</span>
           </div>
 
           <div class="uses-grid">
             {group.items.map((item) => (
-              <div class="uses-tile squircle hop">
+              <div class="uses-tile">
                 <div class="uses-tile__top">
                   <strong>{item.name}</strong>
                   <span class="mono-label uses-item-tag">{item.tag}</span>
@@ -51,33 +56,40 @@ import { usesGroups, siteMeta } from '@/data/site';
 </BaseLayout>
 
 <style>
-  .page-head {
-    padding: 52px 0 36px;
-    text-align: center;
-  }
-
-  .page-sub {
-    max-width: 580px;
-    margin: 14px auto 22px;
-  }
-
   .uses-anchors {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .uses-anchor-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+
+  .uses-anchor-link:hover {
+    border-color: var(--tabito-blue);
+    color: var(--tabito-blue);
+  }
+
+  .uses-body {
+    padding-top: 44px;
+    padding-bottom: 96px;
   }
 
   .uses-stack {
     display: grid;
-    gap: 24px;
+    gap: 44px;
   }
 
   .uses-group {
-    padding: 28px;
-    background: var(--surface-stone);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
     scroll-margin-top: 96px;
   }
 
@@ -87,36 +99,44 @@ import { usesGroups, siteMeta } from '@/data/site';
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 22px;
   }
 
   .uses-title-wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
   }
 
   .uses-num {
-    padding: 3px 9px;
-    border-radius: 8px;
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
+    padding: 4px 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
     color: var(--ink);
-    font-weight: 600;
+  }
+
+  .uses-sub {
+    font-size: 0.88rem;
   }
 
   .uses-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 18px;
   }
 
   .uses-tile {
-    padding: 20px;
+    padding: 22px 24px;
     background: var(--surface-card);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    transition: border-color 0.2s ease;
+  }
+
+  .uses-tile:hover {
+    border-color: var(--tabito-blue);
   }
 
   .uses-tile__top {
@@ -124,34 +144,33 @@ import { usesGroups, siteMeta } from '@/data/site';
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .uses-tile strong {
     font-family: var(--font-display);
     font-size: 1.08rem;
+    color: var(--ink);
   }
 
   .uses-item-tag {
     padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--surface-stone);
-    color: var(--ink-muted);
-    font-size: 0.68rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline);
+    color: var(--tabito-blue);
+    font-size: 0.66rem;
   }
 
   .uses-tile p {
     margin: 0;
     font-size: 0.88rem;
+    line-height: 1.72;
     color: var(--ink-muted);
   }
 
   @media (max-width: 720px) {
     .uses-grid {
       grid-template-columns: 1fr;
-    }
-    .uses-group {
-      padding: 20px;
     }
   }
 </style>

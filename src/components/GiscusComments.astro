@@ -5,12 +5,12 @@ const isConfigured = Boolean(giscusConfig.enabled && giscusConfig.repo && giscus
 const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
 ---
 
-<section class="comments-wrap container-medium" aria-label="文章交流与评论">
-  <div class="comments-card squircle">
+<section class="comments-wrap" aria-label="文章交流与评论">
+  <div class="comments-card">
     <div class="comments-head">
       <div>
-        <span class="pill pill-outline">DISCUSSION · 交流与反馈</span>
-        <h2 class="display-md" style="margin-top: 10px;">写下你的想法或疑问。</h2>
+        <span class="editorial-kicker editorial-kicker--blue">DISCUSSION · 交流与反馈</span>
+        <h2 class="display-md" style="margin-top: 8px;">写下你的想法或疑问。</h2>
       </div>
       <span class="mono-label text-muted">{siteMeta.handle}</span>
     </div>
@@ -18,17 +18,17 @@ const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
     {isConfigured ? (
       <div class="giscus-mount" id="giscusMount"></div>
     ) : (
-      <div class="comments-fallback squircle">
+      <div class="comments-fallback">
         <p>
           欢迎直接写信或通过 GitHub 和我交流文中的技术方案、踩坑细节或不同看法，看到后会认真回复。
         </p>
         <div class="comments-fallback__actions">
-          <button type="button" class="btn btn-black btn-sm squircle" id="giscusCopyEmailBtn" data-email={siteMeta.email}>
+          <button type="button" class="btn btn-blue btn-sm" id="giscusCopyEmailBtn" data-email={siteMeta.email}>
             复制邮箱：{siteMeta.email}
           </button>
-          <a href={`mailto:${siteMeta.email}`} class="btn btn-outline btn-sm squircle">直接发送邮件 ↗</a>
+          <a href={`mailto:${siteMeta.email}`} class="btn btn-outline btn-sm">直接发送邮件 ↗</a>
           {githubSocial && (
-            <a href={githubSocial.href} target="_blank" rel="noreferrer" class="btn btn-stone btn-sm squircle">
+            <a href={githubSocial.href} target="_blank" rel="noreferrer" class="btn btn-stone btn-sm">
               GitHub {githubSocial.handle} ↗
             </a>
           )}
@@ -92,15 +92,13 @@ const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
 
 <style>
   .comments-wrap {
-    margin-top: 36px;
+    margin-top: 40px;
   }
 
   .comments-card {
-    background: var(--surface-card);
+    background: var(--surface-panel);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
     padding: 28px 30px;
-    box-shadow: var(--shadow-card);
     display: grid;
     gap: 18px;
   }
@@ -115,9 +113,8 @@ const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
 
   .comments-fallback {
     padding: 20px;
-    border-radius: var(--radius-lg);
-    background: var(--surface-stone);
-    border: 1px solid var(--hairline-subtle);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
     display: grid;
     gap: 14px;
   }
@@ -126,24 +123,12 @@ const githubSocial = siteMeta.socials.find((s) => s.label === 'GitHub');
     margin: 0;
     font-size: 0.92rem;
     color: var(--ink-soft);
-    line-height: 1.7;
+    line-height: 1.72;
   }
 
   .comments-fallback__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-  }
-
-  .comments-hint {
-    font-size: 0.74rem;
-    opacity: 0.85;
-  }
-
-  .comments-hint code {
-    padding: 1px 5px;
-    border-radius: 5px;
-    background: var(--surface-card);
-    font-family: var(--font-mono);
   }
 </style>

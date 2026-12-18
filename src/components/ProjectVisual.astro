@@ -9,26 +9,26 @@ const { visualKey, compact = false } = Astro.props;
 
 <div class:list={['pv-stage', `pv-stage--${visualKey}`, { 'pv-stage--compact': compact }]}>
   {visualKey === 'rag-agent' && (
-    <div class="pv-canvas pv-canvas--clay">
+    <div class="pv-canvas pv-canvas--arch">
       <div class="pv-grid-dots"></div>
       <svg class="pv-connectors" viewBox="0 0 560 320" fill="none" aria-hidden="true">
-        <path d="M175 110 C235 110, 240 184, 300 184" stroke="#1c1c1a" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="5 5"/>
-        <path d="M295 104 C355 104, 370 154, 415 154" stroke="#b85d3b" stroke-width="2"/>
-        <circle cx="175" cy="110" r="4" fill="#1c1c1a"/>
-        <circle cx="300" cy="184" r="4" fill="#3d6d99"/>
+        <path d="M175 110 C235 110, 240 184, 300 184" stroke="var(--pv-connector)" stroke-width="1.5" stroke-dasharray="4 4" />
+        <path d="M295 104 C355 104, 370 154, 415 154" stroke="#008ac8" stroke-width="1.8" />
+        <circle cx="175" cy="110" r="3.5" fill="var(--pv-connector-dot)" />
+        <circle cx="300" cy="184" r="3.5" fill="#008ac8" />
       </svg>
-      <div class="pv-node pv-node--light" style="left: 6%; top: 16%; transform: rotate(-1.5deg);">
-        <span class="pv-tag" style="background: #f3e6df; color: #5e2a17;">WORKFLOW 8→6</span>
+      <div class="pv-node pv-node--light" style="left: 5%; top: 14%;">
+        <span class="pv-tag pv-tag--blue">WORKFLOW 8→6</span>
         <strong>LangGraph 意图路由</strong>
         <p>必经查单与政策检索由确定性图节点调度。</p>
       </div>
-      <div class="pv-node pv-node--clay" style="left: 52%; top: 14%; transform: rotate(1.8deg);">
-        <span class="pv-tag" style="background: rgba(255,255,255,0.22); color: #fff;">RECALL@5 95.3%</span>
+      <div class="pv-node pv-node--blue" style="left: 53%; top: 12%;">
+        <span class="pv-tag pv-tag--inv">RECALL@5 95.3%</span>
         <strong>BGE-M3 + BM25 + RRF</strong>
         <p>混合召回后经 Reranker 精排注入上下文。</p>
       </div>
-      <div class="pv-node pv-node--dark" style="left: 34%; top: 53%; transform: rotate(-1deg);">
-        <span class="pv-tag" style="background: #ebe9f4; color: #383361;">CONFIDENCE GATE</span>
+      <div class="pv-node pv-node--dark" style="left: 28%; top: 56%;">
+        <span class="pv-tag pv-tag--ai">CONFIDENCE GATE</span>
         <strong>两级幻觉门控 · 拒答 100%</strong>
         <div class="pv-bars">
           <span style="width: 86%;"></span>
@@ -39,7 +39,7 @@ const { visualKey, compact = false } = Astro.props;
   )}
 
   {visualKey === 'voice-control' && (
-    <div class="pv-canvas pv-canvas--blue">
+    <div class="pv-canvas pv-canvas--arch">
       <div class="pv-voice-shell">
         <div class="pv-voice-head">
           <span class="mono-label">16kHz WS STREAM · SILERO-VAD</span>
@@ -66,7 +66,7 @@ const { visualKey, compact = false } = Astro.props;
   )}
 
   {visualKey === 'eval-bench' && (
-    <div class="pv-canvas pv-canvas--purple">
+    <div class="pv-canvas pv-canvas--ai">
       <div class="pv-bench-card">
         <div class="pv-bench-top">
           <span class="pv-dot-group"><i></i><i></i><i></i></span>
@@ -75,17 +75,17 @@ const { visualKey, compact = false } = Astro.props;
         </div>
         <div class="pv-bench-rows">
           <div class="pv-bench-row">
-            <span class="pv-step-pill" style="background:#ebe9f4;color:#383361;">STAGE 01</span>
+            <span class="pv-step-pill pv-step-pill--1">STAGE 01</span>
             <span>混合召回与 MRR 基准</span>
             <span class="mono-label">Recall@5 95.3%</span>
           </div>
           <div class="pv-bench-row">
-            <span class="pv-step-pill" style="background:#dce6f0;color:#223b54;">STAGE 02</span>
+            <span class="pv-step-pill pv-step-pill--2">STAGE 02</span>
             <span>两级门控未知拒答边界</span>
             <span class="mono-label">拒答 100%</span>
           </div>
           <div class="pv-bench-row">
-            <span class="pv-step-pill" style="background:#efe7cc;color:#57491d;">STAGE 03</span>
+            <span class="pv-step-pill pv-step-pill--3">STAGE 03</span>
             <span>RoBERTa 知识缺口归因</span>
             <span class="mono-label">17 类分布</span>
           </div>
@@ -95,19 +95,19 @@ const { visualKey, compact = false } = Astro.props;
   )}
 
   {(visualKey === 'jing-web' || visualKey === 'squircle-motion') && (
-    <div class="pv-canvas pv-canvas--sand">
+    <div class="pv-canvas pv-canvas--fe">
       <div class="pv-squircle-grid">
         <div class="pv-sq-tile pv-sq-tile--a">
           <span>brand</span>
           <strong>静 · JING.</strong>
         </div>
         <div class="pv-sq-tile pv-sq-tile--b">
-          <span>surface</span>
-          <strong>#f6f5f0</strong>
+          <span>accent</span>
+          <strong>#008AC8</strong>
         </div>
         <div class="pv-sq-tile pv-sq-tile--c">
-          <span>motion</span>
-          <strong>0.28s hop</strong>
+          <span>surface</span>
+          <strong>#FFFFFF</strong>
         </div>
         <div class="pv-sq-tile pv-sq-tile--d">
           <span>runtime</span>
@@ -118,7 +118,7 @@ const { visualKey, compact = false } = Astro.props;
   )}
 
   {visualKey === 'local-first' && (
-    <div class="pv-canvas pv-canvas--sand">
+    <div class="pv-canvas pv-canvas--fe">
       <div class="pv-rss-stack">
         <div class="pv-rss-card pv-rss-card--back"></div>
         <div class="pv-rss-card pv-rss-card--front">
@@ -139,13 +139,13 @@ const { visualKey, compact = false } = Astro.props;
   )}
 
   {(visualKey === 'agentic-canvas' || visualKey === 'astro-content') && (
-    <div class="pv-canvas pv-canvas--editorial">
+    <div class="pv-canvas pv-canvas--design">
       <div class="pv-editorial-sheet">
         <div class="pv-editorial-bar">
           <span></span><span></span><span></span>
         </div>
         <div class="pv-editorial-grid">
-          <div class="pv-ed-box pv-ed-box--accent">
+          <div class="pv-ed-box--accent">
             <span class="mono-label">{visualKey === 'agentic-canvas' ? 'WORKFLOW' : 'CONTENT LAYER'}</span>
             <strong>{visualKey === 'agentic-canvas' ? 'State Machine + UI' : 'Zero-JS Islands'}</strong>
           </div>
@@ -162,46 +162,39 @@ const { visualKey, compact = false } = Astro.props;
 
 <style>
   .pv-stage {
-    --pv-bg: #eceae2;
-    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #f6f5f0, #e6e3da);
-    --pv-clay-bg: radial-gradient(circle at 20% 20%, #f6f1ec, #e8dfd7);
-    --pv-purple-bg: radial-gradient(circle at 80% 20%, #eeecf6, #e1deec);
-    --pv-blue-bg: radial-gradient(circle at 25% 25%, #ebf1f6, #dce5ee);
-    --pv-sand-bg: radial-gradient(circle at 75% 25%, #f6f2e4, #e9e2ce);
-    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #fcfbf8, #e9e6de);
-    --pv-dots: rgba(28, 28, 26, 0.13);
-    --pv-connector: rgba(28, 28, 26, 0.45);
-    --pv-connector-dot: #1c1c1a;
-    --pv-card-bg: #fcfbf8;
-    --pv-card-border: rgba(28, 28, 26, 0.12);
-    --pv-card-border-subtle: rgba(28, 28, 26, 0.08);
-    --pv-card-ink: #1c1c1a;
-    --pv-card-muted: #5c5a54;
-    --pv-sub-bg: #f6f5f0;
-    --pv-wave-bg: #efede7;
-    --pv-wave-bar: #3d6d99;
-    --pv-pill-bg: #e9e6de;
-    --pv-pill-ink: #1c1c1a;
-    --pv-ed-bar-bg: #e9e6de;
-    --pv-ed-bar-dot: rgba(28, 28, 26, 0.22);
-    --pv-ed-line: #e9e6de;
-    --pv-rss-back: #efe7cc;
-    --pv-rss-back-border: rgba(178, 147, 73, 0.25);
-    --pv-badge-verify-bg: #dce6f0;
-    --pv-badge-verify-ink: #223b54;
+    --pv-bg: #f5f6f7;
+    --pv-arch-bg: #eef2f5;
+    --pv-ai-bg: #eef2ec;
+    --pv-fe-bg: #f3f0ea;
+    --pv-design-bg: #f2eced;
+    --pv-dots: rgba(10, 10, 10, 0.12);
+    --pv-connector: rgba(10, 10, 10, 0.35);
+    --pv-connector-dot: #0a0a0a;
+    --pv-card-bg: #ffffff;
+    --pv-card-border: #d9dee4;
+    --pv-card-ink: #0a0a0a;
+    --pv-card-muted: #5a5e66;
+    --pv-sub-bg: #f5f6f7;
+    --pv-wave-bg: #edf1f4;
+    --pv-wave-bar: #008ac8;
+    --pv-pill-bg: #eff1f2;
+    --pv-pill-ink: #0a0a0a;
+    --pv-ed-bar-bg: #f5f6f7;
+    --pv-ed-bar-dot: rgba(10, 10, 10, 0.22);
+    --pv-ed-line: #e5e7eb;
 
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 240px;
-    border-radius: var(--radius-md);
+    min-height: 260px;
+    border-radius: var(--radius-xs);
     overflow: hidden;
     background: var(--pv-bg);
     color: var(--pv-card-ink);
   }
 
   .pv-stage--compact {
-    min-height: 176px;
+    min-height: 184px;
   }
 
   .pv-canvas {
@@ -213,28 +206,13 @@ const { visualKey, compact = false } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--pv-canvas-bg);
+    background: var(--pv-bg);
   }
 
-  .pv-canvas--clay {
-    background: var(--pv-clay-bg);
-  }
-
-  .pv-canvas--purple {
-    background: var(--pv-purple-bg);
-  }
-
-  .pv-canvas--blue {
-    background: var(--pv-blue-bg);
-  }
-
-  .pv-canvas--sand {
-    background: var(--pv-sand-bg);
-  }
-
-  .pv-canvas--editorial {
-    background: var(--pv-editorial-bg);
-  }
+  .pv-canvas--arch { background: var(--pv-arch-bg); }
+  .pv-canvas--ai { background: var(--pv-ai-bg); }
+  .pv-canvas--fe { background: var(--pv-fe-bg); }
+  .pv-canvas--design { background: var(--pv-design-bg); }
 
   .pv-grid-dots {
     position: absolute;
@@ -252,35 +230,26 @@ const { visualKey, compact = false } = Astro.props;
     pointer-events: none;
   }
 
-  .pv-connectors path[stroke='#1c1c1a'] {
-    stroke: var(--pv-connector);
-  }
-
-  .pv-connectors circle[fill='#1c1c1a'] {
-    fill: var(--pv-connector-dot);
-  }
-
   .pv-node {
     position: absolute;
-    width: 44%;
-    min-width: 145px;
+    width: 42%;
+    min-width: 142px;
     padding: 12px 14px;
-    border-radius: 14px;
-    box-shadow: var(--shadow-sticky);
+    border-radius: var(--radius-xs);
     font-size: 0.78rem;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   .pv-node strong {
     display: block;
     margin-top: 6px;
     font-family: var(--font-display);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
   }
 
   .pv-node p {
     margin: 4px 0 0;
-    opacity: 0.86;
+    opacity: 0.85;
     font-size: 0.72rem;
   }
 
@@ -290,25 +259,28 @@ const { visualKey, compact = false } = Astro.props;
     color: var(--pv-card-ink);
   }
 
-  .pv-node--clay {
-    background: #8f472d;
-    color: #f6f5f0;
+  .pv-node--blue {
+    background: #008ac8;
+    color: #ffffff;
   }
 
   .pv-node--dark {
-    background: #1c1c1a;
-    color: #f4f2ec;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #111315;
+    color: #f2f4f7;
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .pv-tag {
     display: inline-block;
-    padding: 2px 7px;
-    border-radius: 6px;
+    padding: 2px 6px;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 500;
+    font-size: 0.62rem;
+    font-weight: 600;
   }
+
+  .pv-tag--blue { background: rgba(0, 138, 200, 0.12); color: #006694; }
+  .pv-tag--inv { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+  .pv-tag--ai { background: rgba(56, 174, 230, 0.2); color: #9fdbf7; }
 
   .pv-bars {
     display: grid;
@@ -318,20 +290,17 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-bars span {
     display: block;
-    height: 5px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.22);
+    height: 4px;
+    background: rgba(255, 255, 255, 0.28);
   }
 
-  /* VoiceGuard card */
+  /* VoiceGuard */
   .pv-voice-shell {
     width: 92%;
     background: var(--pv-card-bg);
     border: 1px solid var(--pv-card-border);
     color: var(--pv-card-ink);
-    border-radius: 16px;
     padding: 16px;
-    box-shadow: var(--shadow-card);
     display: grid;
     gap: 14px;
   }
@@ -346,11 +315,10 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-badge-verify {
     padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--pv-badge-verify-bg);
-    color: var(--pv-badge-verify-ink);
+    background: rgba(0, 138, 200, 0.12);
+    color: #006694;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     font-weight: 600;
   }
 
@@ -361,15 +329,13 @@ const { visualKey, compact = false } = Astro.props;
     gap: 6px;
     height: 44px;
     padding: 0 10px;
-    border-radius: 10px;
     background: var(--pv-wave-bg);
   }
 
   .pv-wave-row span {
     flex: 1;
-    border-radius: 99px;
     background: var(--pv-wave-bar);
-    opacity: 0.78;
+    opacity: 0.85;
   }
 
   .pv-voice-cards {
@@ -380,9 +346,8 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-vc-item {
     padding: 10px 12px;
-    border-radius: 11px;
     background: var(--pv-sub-bg);
-    border: 1px solid var(--pv-card-border-subtle);
+    border: 1px solid var(--pv-card-border);
     color: var(--pv-card-ink);
   }
 
@@ -398,15 +363,13 @@ const { visualKey, compact = false } = Astro.props;
     font-size: 0.86rem;
   }
 
-  /* EvalFlywheel card */
+  /* EvalFlywheel */
   .pv-bench-card {
     width: 92%;
-    background: #161614;
-    color: #f4f2ec;
-    border-radius: 16px;
+    background: #111315;
+    color: #f2f4f7;
     padding: 14px;
-    box-shadow: var(--shadow-pop);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .pv-bench-top {
@@ -416,7 +379,7 @@ const { visualKey, compact = false } = Astro.props;
     gap: 8px;
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    color: #c4c0b6;
+    color: #9ba3ae;
   }
 
   .pv-dot-group {
@@ -425,8 +388,8 @@ const { visualKey, compact = false } = Astro.props;
   }
 
   .pv-dot-group i {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
     display: block;
@@ -434,11 +397,10 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-badge-pass {
     padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(142, 134, 204, 0.22);
-    color: #d8d4f0;
+    background: rgba(56, 174, 230, 0.2);
+    color: #9fdbf7;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.64rem;
   }
 
   .pv-bench-rows {
@@ -453,20 +415,22 @@ const { visualKey, compact = false } = Astro.props;
     justify-content: space-between;
     gap: 8px;
     padding: 8px 10px;
-    border-radius: 10px;
     background: rgba(255, 255, 255, 0.05);
     font-size: 0.78rem;
   }
 
   .pv-step-pill {
     padding: 2px 7px;
-    border-radius: 6px;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.62rem;
     font-weight: 600;
   }
 
-  /* Squircle / JING Grid */
+  .pv-step-pill--1 { background: #dce4d7; color: #0a0a0a; }
+  .pv-step-pill--2 { background: #d7e4ec; color: #0a0a0a; }
+  .pv-step-pill--3 { background: #e6d9da; color: #0a0a0a; }
+
+  /* JING Grid */
   .pv-squircle-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -476,28 +440,27 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-sq-tile {
     padding: 14px;
-    border-radius: 18px;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    box-shadow: var(--shadow-sticky);
+    border: 1px solid var(--pv-card-border);
   }
 
   .pv-sq-tile span {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    opacity: 0.78;
+    font-size: 0.66rem;
+    opacity: 0.75;
   }
 
   .pv-sq-tile strong {
     font-family: var(--font-display);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
   }
 
-  .pv-sq-tile--a { background: #1c1c1a; color: #f4f2ec; border: 1px solid var(--pv-card-border); transform: rotate(-1.4deg); }
-  .pv-sq-tile--b { background: #ebe9f4; color: #383361; border: 1px solid rgba(56, 51, 97, 0.14); transform: rotate(1.4deg); }
-  .pv-sq-tile--c { background: #dce6f0; color: #223b54; border: 1px solid rgba(34, 59, 84, 0.14); transform: rotate(1deg); }
-  .pv-sq-tile--d { background: var(--pv-card-bg); color: var(--pv-card-ink); border: 1px solid var(--pv-card-border); transform: rotate(-1deg); }
+  .pv-sq-tile--a { background: #0a0a0a; color: #ffffff; border-color: #0a0a0a; }
+  .pv-sq-tile--b { background: #008ac8; color: #ffffff; border-color: #008ac8; }
+  .pv-sq-tile--c { background: #d7e4ec; color: #0a0a0a; border-color: transparent; }
+  .pv-sq-tile--d { background: var(--pv-card-bg); color: var(--pv-card-ink); }
 
   /* Local-first Stack */
   .pv-rss-stack {
@@ -507,16 +470,13 @@ const { visualKey, compact = false } = Astro.props;
   }
 
   .pv-rss-card {
-    border-radius: 16px;
     padding: 16px;
   }
 
   .pv-rss-card--back {
     position: absolute;
-    inset: 6px -6px -6px 6px;
-    background: var(--pv-rss-back);
-    border: 1px solid var(--pv-rss-back-border);
-    transform: rotate(2deg);
+    inset: 8px -8px -8px 8px;
+    background: #d7e4ec;
   }
 
   .pv-rss-card--front {
@@ -524,7 +484,6 @@ const { visualKey, compact = false } = Astro.props;
     background: var(--pv-card-bg);
     border: 1px solid var(--pv-card-border);
     color: var(--pv-card-ink);
-    box-shadow: var(--shadow-card);
   }
 
   .pv-rss-head {
@@ -536,10 +495,10 @@ const { visualKey, compact = false } = Astro.props;
   }
 
   .pv-rss-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--accent-orange);
+    background: #008ac8;
   }
 
   .pv-rss-card--front strong {
@@ -560,8 +519,7 @@ const { visualKey, compact = false } = Astro.props;
   }
 
   .pv-rss-pills span {
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 2px 8px;
     background: var(--pv-pill-bg);
     color: var(--pv-pill-ink);
     font-family: var(--font-mono);
@@ -572,10 +530,8 @@ const { visualKey, compact = false } = Astro.props;
   .pv-editorial-sheet {
     width: 88%;
     background: var(--pv-card-bg);
-    border-radius: 16px;
     border: 1px solid var(--pv-card-border);
     color: var(--pv-card-ink);
-    box-shadow: var(--shadow-card);
     overflow: hidden;
   }
 
@@ -584,12 +540,12 @@ const { visualKey, compact = false } = Astro.props;
     gap: 6px;
     padding: 10px 14px;
     background: var(--pv-ed-bar-bg);
-    border-bottom: 1px solid var(--pv-card-border-subtle);
+    border-bottom: 1px solid var(--pv-card-border);
   }
 
   .pv-editorial-bar span {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--pv-ed-bar-dot);
   }
@@ -602,10 +558,8 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-ed-box--accent {
     padding: 12px 14px;
-    border-radius: 12px;
-    background: #1c1c1a;
-    color: #f4f2ec;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #0a0a0a;
+    color: #ffffff;
     display: grid;
     gap: 4px;
   }
@@ -617,8 +571,7 @@ const { visualKey, compact = false } = Astro.props;
 
   .pv-ed-lines span {
     display: block;
-    height: 8px;
-    border-radius: 99px;
+    height: 7px;
     background: var(--pv-ed-line);
   }
 
@@ -628,66 +581,51 @@ const { visualKey, compact = false } = Astro.props;
     }
   }
 
-  /* Auto-follow Global Dark Mode + Per-Card Stage Dark Override */
+  /* Dark Mode Follow & Stage Toggle */
   :global(html[data-theme='dark']) .pv-stage,
   :global([data-stage-theme='dark']) .pv-stage {
-    --pv-bg: #141413;
-    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #1c1c1a, #111110);
-    --pv-clay-bg: radial-gradient(circle at 20% 20%, #241c18, #12100f);
-    --pv-purple-bg: radial-gradient(circle at 80% 20%, #211f2d, #121118);
-    --pv-blue-bg: radial-gradient(circle at 25% 25%, #16202a, #0f1318);
-    --pv-sand-bg: radial-gradient(circle at 75% 25%, #232017, #14130e);
-    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #1f1f1d, #131311);
-    --pv-dots: rgba(255, 255, 255, 0.12);
-    --pv-connector: rgba(244, 242, 236, 0.42);
-    --pv-connector-dot: #d2cfc7;
-    --pv-card-bg: #1c1c1a;
-    --pv-card-border: rgba(255, 255, 255, 0.12);
-    --pv-card-border-subtle: rgba(255, 255, 255, 0.08);
-    --pv-card-ink: #f4f2ec;
-    --pv-card-muted: #b8b4aa;
-    --pv-sub-bg: #252522;
-    --pv-wave-bg: #242527;
-    --pv-wave-bar: #6c98c2;
-    --pv-pill-bg: #2a2926;
-    --pv-pill-ink: #f4f2ec;
-    --pv-ed-bar-bg: #252522;
-    --pv-ed-bar-dot: rgba(255, 255, 255, 0.24);
-    --pv-ed-line: #2a2926;
-    --pv-rss-back: #272419;
-    --pv-rss-back-border: rgba(196, 168, 96, 0.3);
-    --pv-badge-verify-bg: rgba(108, 152, 194, 0.22);
-    --pv-badge-verify-ink: #dce8f4;
+    --pv-bg: #15181c;
+    --pv-arch-bg: #161d23;
+    --pv-ai-bg: #161e18;
+    --pv-fe-bg: #1d1b17;
+    --pv-design-bg: #1e181a;
+    --pv-dots: rgba(242, 244, 247, 0.12);
+    --pv-connector: rgba(242, 244, 247, 0.35);
+    --pv-connector-dot: #f2f4f7;
+    --pv-card-bg: #1a1e24;
+    --pv-card-border: rgba(242, 244, 247, 0.14);
+    --pv-card-ink: #f2f4f7;
+    --pv-card-muted: #9ba3ae;
+    --pv-sub-bg: #13161a;
+    --pv-wave-bg: #13181e;
+    --pv-wave-bar: #38aee6;
+    --pv-pill-bg: #232830;
+    --pv-pill-ink: #f2f4f7;
+    --pv-ed-bar-bg: #14171b;
+    --pv-ed-bar-dot: rgba(242, 244, 247, 0.25);
+    --pv-ed-line: #242932;
   }
 
-  /* Allow individual card to force Light Stage even when global theme is dark */
   :global(html[data-theme='dark']) :global([data-stage-theme='light']) .pv-stage {
-    --pv-bg: #eceae2;
-    --pv-canvas-bg: radial-gradient(circle at 20% 20%, #f6f5f0, #e6e3da);
-    --pv-clay-bg: radial-gradient(circle at 20% 20%, #f6f1ec, #e8dfd7);
-    --pv-purple-bg: radial-gradient(circle at 80% 20%, #eeecf6, #e1deec);
-    --pv-blue-bg: radial-gradient(circle at 25% 25%, #ebf1f6, #dce5ee);
-    --pv-sand-bg: radial-gradient(circle at 75% 25%, #f6f2e4, #e9e2ce);
-    --pv-editorial-bg: radial-gradient(circle at 30% 20%, #fcfbf8, #e9e6de);
-    --pv-dots: rgba(28, 28, 26, 0.13);
-    --pv-connector: rgba(28, 28, 26, 0.45);
-    --pv-connector-dot: #1c1c1a;
-    --pv-card-bg: #fcfbf8;
-    --pv-card-border: rgba(28, 28, 26, 0.12);
-    --pv-card-border-subtle: rgba(28, 28, 26, 0.08);
-    --pv-card-ink: #1c1c1a;
-    --pv-card-muted: #5c5a54;
-    --pv-sub-bg: #f6f5f0;
-    --pv-wave-bg: #efede7;
-    --pv-wave-bar: #3d6d99;
-    --pv-pill-bg: #e9e6de;
-    --pv-pill-ink: #1c1c1a;
-    --pv-ed-bar-bg: #e9e6de;
-    --pv-ed-bar-dot: rgba(28, 28, 26, 0.22);
-    --pv-ed-line: #e9e6de;
-    --pv-rss-back: #efe7cc;
-    --pv-rss-back-border: rgba(178, 147, 73, 0.25);
-    --pv-badge-verify-bg: #dce6f0;
-    --pv-badge-verify-ink: #223b54;
+    --pv-bg: #f5f6f7;
+    --pv-arch-bg: #eef2f5;
+    --pv-ai-bg: #eef2ec;
+    --pv-fe-bg: #f3f0ea;
+    --pv-design-bg: #f2eced;
+    --pv-dots: rgba(10, 10, 10, 0.12);
+    --pv-connector: rgba(10, 10, 10, 0.35);
+    --pv-connector-dot: #0a0a0a;
+    --pv-card-bg: #ffffff;
+    --pv-card-border: #d9dee4;
+    --pv-card-ink: #0a0a0a;
+    --pv-card-muted: #5a5e66;
+    --pv-sub-bg: #f5f6f7;
+    --pv-wave-bg: #edf1f4;
+    --pv-wave-bar: #008ac8;
+    --pv-pill-bg: #eff1f2;
+    --pv-pill-ink: #0a0a0a;
+    --pv-ed-bar-bg: #f5f6f7;
+    --pv-ed-bar-dot: rgba(10, 10, 10, 0.22);
+    --pv-ed-line: #e5e7eb;
   }
 </style>

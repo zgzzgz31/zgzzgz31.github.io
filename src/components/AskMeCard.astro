@@ -29,22 +29,22 @@ const knowledge = {
 const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
 ---
 
-<section class="section-pad container-medium reveal" aria-label={`与${siteMeta.author}的数字分身对话`}>
-  <div class="ask-card squircle" id="askMeCard">
+<section class="section-pad frame about-band reveal" aria-label={`与${siteMeta.author}的数字分身对话`}>
+  <div class="ask-card" id="askMeCard">
     <div class="ask-head">
       <div>
-        <span class="pill pill-orange">ASK {siteMeta.handle.toUpperCase()} · 数字分身问答</span>
-        <h2 class="display-md" style="margin-top: 10px;">直接向我提问，不用翻完整页简历。</h2>
+        <span class="editorial-kicker editorial-kicker--blue">ASK {siteMeta.handle.toUpperCase()} · 数字分身问答</span>
+        <h2 class="display-md" style="margin-top: 8px;">直接向我提问，不用翻完整页简历。</h2>
       </div>
       <div class="ask-head-right">
-        <button type="button" class="btn btn-outline btn-sm squircle" id="askClearBtn" hidden>清空</button>
-        <span class="mono-label text-muted">Goo thinking + Streaming</span>
+        <button type="button" class="btn btn-outline btn-sm" id="askClearBtn" hidden>清空</button>
+        <span class="mono-label text-muted">STREAMING Q&amp;A</span>
       </div>
     </div>
 
     <div class="ask-presets">
       {askPresets.map((p) => (
-        <button type="button" class="ask-preset-pill squircle hop" data-ask-preset={p.id}>
+        <button type="button" class="ask-preset-pill" data-ask-preset={p.id}>
           {p.label}
         </button>
       ))}
@@ -332,12 +332,11 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
 
 <style>
   .ask-card {
-    background: var(--surface-stone);
+    background: var(--surface-panel);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
-    padding: 28px;
+    padding: 32px;
     display: grid;
-    gap: 18px;
+    gap: 20px;
   }
 
   .ask-head {
@@ -362,17 +361,19 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
 
   .ask-preset-pill {
     padding: 7px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--hairline);
-    background: var(--surface-card);
-    font-size: 0.85rem;
+    background: var(--surface);
+    font-size: 0.84rem;
     font-weight: 500;
     color: var(--ink);
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
   }
 
   .ask-preset-pill:hover {
-    border-color: var(--accent-orange);
-    background: var(--accent-orange-light);
+    border-color: var(--tabito-blue);
+    color: var(--tabito-blue);
+    background: var(--surface);
   }
 
   .ask-thread {
@@ -396,7 +397,7 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
     justify-self: end;
     max-width: 82%;
     padding: 9px 15px;
-    border-radius: 18px;
+    border-radius: var(--radius-xs);
     background: var(--ink);
     color: var(--surface);
     font-size: 0.9rem;
@@ -407,20 +408,18 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
     justify-self: start;
     width: 100%;
     padding: 15px 18px;
-    border-radius: 18px;
-    background: var(--surface-card);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-card);
   }
 
   :global(.ask-goo-pill) {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 999px;
-    background: var(--surface);
+    height: 30px;
+    padding: 0 10px;
+    background: var(--surface-subtle);
     color: var(--ink);
   }
 
@@ -451,29 +450,28 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
     display: inline-flex;
     align-items: center;
     padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     color: var(--ink);
     font-size: 0.8rem;
     font-weight: 500;
-    transition: transform 0.22s var(--ease-hop), background-color 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
   }
 
   :global(.ask-link-chip:hover) {
-    background: var(--ink);
-    color: var(--surface);
-    transform: translateY(-2px);
+    background: var(--tabito-blue);
+    border-color: var(--tabito-blue);
+    color: #ffffff;
   }
 
   .ask-prompt-box {
     display: flex;
     align-items: flex-end;
     gap: 10px;
-    padding: 10px 10px 10px 16px;
-    border-radius: 22px;
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-card);
+    padding: 10px 10px 10px 14px;
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    border: 1px solid var(--hairline-strong);
   }
 
   .ask-textarea {
@@ -490,7 +488,7 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
   }
 
   .ask-textarea::placeholder {
-    color: var(--ink-muted);
+    color: var(--ink-tertiary);
   }
 
   .ask-send-btn {
@@ -498,26 +496,26 @@ const serializedKnowledge = JSON.stringify(knowledge).replace(/</g, '\\u003c');
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 0;
-    background: var(--surface-stone);
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     color: var(--ink-muted);
     display: grid;
     place-items: center;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   }
 
   .ask-send-btn.is-ready,
   .ask-send-btn.is-streaming {
-    background: var(--ink-strong);
-    color: var(--surface);
+    background: var(--tabito-blue);
+    border-color: var(--tabito-blue);
+    color: #ffffff;
   }
 
   .ask-send-btn .icon-stop {
     display: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 2.5px;
-    background: var(--surface);
+    width: 9px;
+    height: 9px;
+    background: #ffffff;
   }
 
   .ask-send-btn.is-streaming .icon-send {

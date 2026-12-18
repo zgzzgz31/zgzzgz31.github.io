@@ -1,0 +1,371 @@
+---
+interface Props {
+  variant?: 'hero' | 'companion';
+  size?: 'sm' | 'md' | 'lg';
+  staticOnly?: boolean;
+  label?: string;
+}
+
+const {
+  variant = 'hero',
+  size = 'md',
+  staticOnly = false,
+  label = '背着蓝色双肩包向前行走的旅人插画',
+} = Astro.props;
+---
+
+{variant === 'hero' ? (
+  <div class="wt-hero-stage" role="img" aria-label={label}>
+    <!-- Subtle architectural corner hairlines visible especially in dark mode mat -->
+    <span class="wt-corner wt-corner--tl" aria-hidden="true"></span>
+    <span class="wt-corner wt-corner--tr" aria-hidden="true"></span>
+    <span class="wt-corner wt-corner--bl" aria-hidden="true"></span>
+    <span class="wt-corner wt-corner--br" aria-hidden="true"></span>
+
+    <!-- Far Cloud Layer (slow gentle left-to-right drift) -->
+    <div class="wt-skyline-viewport wt-clouds-viewport" aria-hidden="true">
+      <div class="wt-clouds-track">
+        {[0, 1].map(() => (
+          <svg class="wt-clouds-tile" viewBox="0 0 1200 120" fill="none" preserveAspectRatio="none">
+            <path d="M90 54 C96 42, 114 40, 124 46 C132 34, 154 34, 162 46 C174 44, 186 50, 188 58 L84 58 C84 56, 86 54, 90 54 Z" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M460 36 C466 28, 480 28, 486 34 C494 26, 510 27, 515 36 C523 36, 530 40, 532 45 L454 45 C454 41, 456 37, 460 36 Z" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M845 62 C851 52, 868 50, 878 56 C886 44, 908 44, 916 56 C928 54, 940 60, 942 68 L838 68 C839 65, 841 63, 845 62 Z" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M1070 38 C1075 31, 1088 31, 1094 36 C1102 29, 1114 31, 1118 39 L1065 39 Z" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        ))}
+      </div>
+    </div>
+
+    <!-- Original Hand-Drawn Line-Art Architectural Skyline (seamless left-to-right drift) -->
+    <div class="wt-skyline-viewport" aria-hidden="true">
+      <div class="wt-skyline-track">
+        {[0, 1].map(() => (
+          <svg class="wt-skyline-tile" viewBox="0 0 1200 220" fill="none" preserveAspectRatio="xMidYMax slice">
+            <!-- Distant Gentle Mountain / Loess Plateau Contour -->
+            <path
+              d="M0 176 Q110 144 230 168 T470 158 T740 166 T980 148 T1200 176"
+              stroke="currentColor"
+              stroke-width="1.05"
+              stroke-linecap="round"
+              opacity="0.72"
+            />
+
+            <!-- Left Minimalist Studio Building + Gable Roof House -->
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M54 196 V126 H112 V196" />
+              <path d="M66 138 H78 M88 138 H100 M66 152 H78 M88 152 H100 M66 166 H78 M88 166 H100" stroke-width="1.05" />
+              <path d="M112 196 V154 L144 134 L176 154 V196" />
+              <rect x="137" y="164" width="14" height="14" stroke-width="1.05" />
+              <!-- Small Cypress Trees -->
+              <path d="M205 196 V168 M205 168 C196 168 194 152 205 140 C216 152 214 168 205 168 Z" />
+              <path d="M226 196 V176 M226 176 C220 176 218 164 226 156 C234 164 232 176 226 176 Z" />
+            </g>
+
+            <!-- Xi'an Giant Wild Goose Pagoda (大雁塔) Stepped Architectural Silhouette -->
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M356 196 V186 H430 V196" />
+              <path d="M364 186 V164 H422 V186" />
+              <path d="M360 164 H426" />
+              <path d="M370 164 V144 H416 V164" />
+              <path d="M366 144 H420" />
+              <path d="M376 144 V126 H410 V144" />
+              <path d="M372 126 H414" />
+              <path d="M381 126 V110 H405 V126" />
+              <path d="M377 110 H409" />
+              <path d="M385 110 V96 H401 V110" />
+              <path d="M382 96 H404 L393 84 Z" />
+              <path d="M393 84 V74" />
+              <!-- Pagoda Arched Doorways -->
+              <path d="M389 186 V175 C389 172 397 172 397 175 V186" stroke-width="1.05" />
+              <path d="M390 156 V150 M396 156 V150 M393 137 V132" stroke-width="1" />
+            </g>
+
+            <!-- Midground Arch Bridge & Street Lamp -->
+            <g stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M482 196 Q530 168 578 196" />
+              <path d="M474 182 H586" />
+              <path d="M494 182 V190 M512 182 V187 M530 182 V185 M548 182 V187 M566 182 V190" stroke-width="1" />
+              <path d="M626 196 V150 C626 143 636 143 636 148" />
+              <circle cx="636" cy="150" r="2.2" />
+            </g>
+
+            <!-- Modern Minimalist Gallery & Cantilever Office -->
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M694 196 V132 H764 V196" />
+              <path d="M706 144 H752 M706 156 H752 M706 168 H752" stroke-width="1" />
+              <path d="M764 196 V112 H812 V196" />
+              <path d="M776 124 V184 M788 124 V184 M800 124 V184" stroke-width="1" />
+              <path d="M812 162 H856 V196" />
+              <path d="M824 174 H844" stroke-width="1" />
+            </g>
+
+            <!-- Right Townhouse Cluster, Tree & Wind-vane Tower -->
+            <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M926 196 V174 M926 174 C914 172 912 156 926 146 C940 156 938 172 926 174 Z" />
+              <path d="M982 196 V148 L1016 126 L1050 148 V196" />
+              <path d="M1006 162 H1026 V178 H1006 Z" stroke-width="1" />
+              <path d="M1050 196 V140 H1098 V196" />
+              <path d="M1062 152 H1072 M1080 152 H1088 M1062 166 H1072 M1080 166 H1088" stroke-width="1" />
+              <!-- Delicate Radio / Observatory Mast -->
+              <path d="M1138 196 L1144 126 L1150 196" />
+              <path d="M1140 164 H1148 M1142 146 H1146 M1144 126 V112" stroke-width="1" />
+            </g>
+
+            <!-- Continuous Delicate Grass & Horizon Baseline beneath the Traveler's Feet -->
+            <path
+              d="M0 196 C120 194, 210 197, 340 196 C480 195, 620 198, 780 196 C920 194, 1060 197, 1200 196"
+              stroke="var(--skyline-ground)"
+              stroke-width="1.35"
+              stroke-linecap="round"
+            />
+            <!-- Subtle Hand-drawn Grass Tufts -->
+            <path d="M158 196 L156 190 M161 196 L163 191 M452 196 L450 191 M455 196 L457 190 M664 196 L662 191 M888 196 L886 190 M892 196 L894 192 M1112 196 L1110 191" stroke="var(--skyline-ground)" stroke-width="1.1" stroke-linecap="round" />
+          </svg>
+        ))}
+      </div>
+    </div>
+
+    <!-- Centered Walking Traveler (Original Hand-Drawn Animated WebP + Reduced-Motion PNG Fallback) -->
+    <div class="wt-character-wrap">
+      {!staticOnly && (
+        <img
+          src="/images/walker/walker.webp"
+          alt=""
+          class="wt-character-img wt-character-img--anim"
+          width="240"
+          height="320"
+          loading="eager"
+          decoding="async"
+        />
+      )}
+      <img
+        src="/images/walker/walker-static.png"
+        alt=""
+        class:list={['wt-character-img', staticOnly ? 'wt-character-img--only' : 'wt-character-img--static']}
+        width="240"
+        height="320"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+  </div>
+) : (
+  <div class:list={['wt-companion', `wt-companion--${size}`]} role="img" aria-label={label}>
+    <div class="wt-companion__frame">
+      {!staticOnly && (
+        <img
+          src="/images/walker/walker.webp"
+          alt=""
+          class="wt-character-img wt-character-img--anim"
+          width="140"
+          height="186"
+          loading="eager"
+          decoding="async"
+        />
+      )}
+      <img
+        src="/images/walker/walker-static.png"
+        alt=""
+        class:list={['wt-character-img', staticOnly ? 'wt-character-img--only' : 'wt-character-img--static']}
+        width="140"
+        height="186"
+        loading="eager"
+        decoding="async"
+      />
+      <span class="wt-companion__ground" aria-hidden="true"></span>
+    </div>
+  </div>
+)}
+
+<style>
+  /* ========================================================================
+     Hero Stage Mode
+     ======================================================================== */
+  .wt-hero-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(270px, 34vw, 360px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--walker-stage-bg);
+    border: 1px solid var(--walker-stage-border);
+    border-radius: var(--radius-sm);
+    transition: background-color 0.28s ease, border-color 0.28s ease;
+  }
+
+  /* Subtle Architectural Corner Ticks (especially refined in Dark Mode paper mat) */
+  .wt-corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  :global(html[data-theme='dark']) .wt-corner {
+    opacity: 0.45;
+  }
+
+  .wt-corner--tl { top: 10px; left: 10px; border-top: 1px solid #5a6470; border-left: 1px solid #5a6470; }
+  .wt-corner--tr { top: 10px; right: 10px; border-top: 1px solid #5a6470; border-right: 1px solid #5a6470; }
+  .wt-corner--bl { bottom: 10px; left: 10px; border-bottom: 1px solid #5a6470; border-left: 1px solid #5a6470; }
+  .wt-corner--br { bottom: 10px; right: 10px; border-bottom: 1px solid #5a6470; border-right: 1px solid #5a6470; }
+
+  /* Seamless Scrolling Skyline */
+  .wt-skyline-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--skyline-stroke);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  }
+
+  .wt-clouds-viewport {
+    bottom: auto;
+    height: 45%;
+    opacity: 0.85;
+  }
+
+  .wt-clouds-track {
+    display: flex;
+    width: 200%;
+    height: 100%;
+    will-change: transform;
+    animation: cloud-drift-right 58s linear infinite;
+  }
+
+  .wt-clouds-tile {
+    width: 50%;
+    height: 100%;
+    flex-shrink: 0;
+  }
+
+  .wt-skyline-track {
+    display: flex;
+    align-items: flex-end;
+    width: 200%;
+    height: 100%;
+    will-change: transform;
+    animation: skyline-drift-right 28s linear infinite;
+  }
+
+  .wt-skyline-tile {
+    width: 50%;
+    height: 82%;
+    flex-shrink: 0;
+  }
+
+  /* Centered Walking Traveler */
+  .wt-character-wrap {
+    position: relative;
+    z-index: 2;
+    height: clamp(195px, 26vw, 268px);
+    aspect-ratio: 3 / 4;
+    margin-bottom: clamp(16px, 2.3vw, 24px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .wt-character-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+  }
+
+  .wt-character-img--static {
+    display: none;
+  }
+
+  .wt-character-img--only {
+    display: block;
+  }
+
+  /* ========================================================================
+     Companion Mode (MENU Drawer, Footer, 404)
+     ======================================================================== */
+  .wt-companion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .wt-companion__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 10px 14px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--walker-stage-bg);
+    border: 1px solid var(--walker-stage-border);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .wt-companion--sm .wt-character-img {
+    width: 68px;
+    height: 90px;
+  }
+
+  .wt-companion--md .wt-character-img {
+    width: 112px;
+    height: 148px;
+  }
+
+  .wt-companion--lg .wt-character-img {
+    width: 156px;
+    height: 206px;
+  }
+
+  .wt-companion__ground {
+    display: block;
+    width: 82%;
+    height: 1px;
+    margin-top: -3px;
+    background: var(--skyline-ground);
+  }
+
+  /* Reduced Motion: Swap to crisp static PNG & stop skyline scroll */
+  @media (prefers-reduced-motion: reduce) {
+    .wt-skyline-track,
+    .wt-clouds-track {
+      animation: none;
+      transform: translate3d(-25%, 0, 0);
+    }
+
+    .wt-character-img--anim {
+      display: none;
+    }
+
+    .wt-character-img--static {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .wt-hero-stage {
+      height: 248px;
+    }
+
+    .wt-character-wrap {
+      height: 184px;
+      margin-bottom: 18px;
+    }
+
+    .wt-skyline-tile {
+      height: 86%;
+    }
+  }
+</style>

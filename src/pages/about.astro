@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AskMeCard from '@/components/AskMeCard.astro';
+import WalkingTraveler from '@/components/WalkingTraveler.astro';
 import {
   siteMeta,
   timeline,
@@ -8,67 +9,75 @@ import {
   aboutPhilosophy,
   aboutCapabilities,
 } from '@/data/site';
+
+const capSlabs = ['var(--cat-arch)', 'var(--cat-ai)', 'var(--cat-design)', 'var(--cat-fe)'];
 ---
 
 <BaseLayout title={`关于我 · ${siteMeta.brand}`} description={`${siteMeta.author}的简介、思考方式、能力方向与联系方式。`}>
-  <!-- 1. Profile Hero Card -->
-  <section class="about-hero frame">
-    <div class="about-card selection-frame squircle">
-      <span class="selection-handle tl"></span>
-      <span class="selection-handle tr"></span>
-      <span class="selection-handle bl"></span>
-      <span class="selection-handle br"></span>
-      <span class="about-dim-pill mono-label" aria-hidden="true">ABOUT · {siteMeta.brandCn} · {siteMeta.handle}</span>
+  <!-- 1. Architectural Profile Header -->
+  <section class="mag-page-head frame">
+    <div class="mag-page-head__grid">
+      <div>
+        <span class="mag-page-head__en">ABOUT · PROFILE DOSSIER</span>
+        <h1 class="display-lg">写代码，也安静造物</h1>
+        <p class="mag-page-head__sub">{siteMeta.role} · {siteMeta.location}</p>
+      </div>
+      <div class="mag-page-head__stat">
+        <span class="mag-page-head__num">静</span>
+        <span class="mono-label text-muted">{siteMeta.handle}</span>
+      </div>
+    </div>
+  </section>
 
-      <div class="about-avatar-col">
-        <div class="about-avatar">{siteMeta.brandCn}</div>
-        <span class="pill pill-purple">{siteMeta.handle}</span>
-        <span class="mono-label text-muted">{siteMeta.location}</span>
-        <span class="about-status-chip mono-label">
-          <i class="ai-dot-pulse" aria-hidden="true"></i>
-          <span>硕士在读 · AI 应用工程</span>
-        </span>
+  <!-- 2. Profile Bio + Companion Traveler -->
+  <section class="about-bio-section frame">
+    <div class="about-profile-grid">
+      <div class="about-side-panel">
+        <span class="about-side-slab" aria-hidden="true"></span>
+        <div class="about-side-card">
+          <WalkingTraveler variant="companion" size="md" label="关于页行走旅人插画" />
+          <div class="about-side-meta">
+            <span class="mono-label text-muted">[ 坐标 ] {siteMeta.location}</span>
+            <span class="mono-label text-muted">[ 状态 ] 硕士在读 · AI 应用工程</span>
+            <span class="mono-label text-muted">[ 站点 ] {siteMeta.brand}</span>
+          </div>
+        </div>
       </div>
 
-      <div class="about-intro-col">
-        <span class="pill pill-outline">ABOUT ME · 关于「{siteMeta.author}」</span>
-        <h1 class="display-lg" style="margin-top: 12px;">写代码，也安静造物。</h1>
-        <p class="about-role">{siteMeta.role}</p>
+      <div class="about-bio-main">
         <p class="about-bio">
           目前在西安读计算机技术硕士，日常大多时间在和 <strong>Python、可控 Agent 编排、RAG 混合检索与语音交互系统</strong> 打交道。相比于“把模型直接扔进聊天框”，我更着迷于如何用清晰的工程状态机、可量化评测与轻量化部署，让 AI 真正稳妥地落进真实场景。
         </p>
         <p class="about-bio">
-          技术之外，我也很偏爱瑞士极简排版与具有物理触感的 Web 界面。取名<strong>「静」</strong>，是希望在刷屏不断的社区节奏里，留下一块能够安静写字、复盘工程取舍、陈列自用工具的数字自留地。
+          技术之外，我也很偏爱日系杂志的留白秩序与具有克制触感的 Web 界面。取名<strong>「静」</strong>，是希望在刷屏不断的社区节奏里，留下一块能够安静写字、复盘工程取舍、陈列自用工具的数字自留地。
         </p>
 
         <div class="about-focus-tags">
           {aboutFocusTags.map((tag) => (
-            <span class="pill pill-stone">{tag}</span>
+            <span class="mono-label about-tag">#{tag}</span>
           ))}
         </div>
 
         <div class="about-ctas">
-          <a href="#contact" class="btn btn-black squircle">发邮件聊聊 ↗</a>
-          <a href="/blog" class="btn btn-outline squircle">阅读技术文章</a>
-          <a href="/now" class="btn btn-stone squircle">本月近况 /Now</a>
+          <a href="#contact" class="btn btn-blue">发邮件聊聊 ↗</a>
+          <a href="/blog" class="btn btn-outline">阅读技术文章</a>
+          <a href="/now" class="btn btn-stone">本月近况 /Now</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. 「为什么取名『静』」Editorial Philosophy Strip -->
-  <section class="section-pad container-wide reveal">
-    <div class="section-head-row">
-      <div>
-        <span class="pill pill-outline">PHILOSOPHY · 取名与原则</span>
-        <h2 class="display-md" style="margin-top: 12px;">为什么取名「静」。</h2>
-      </div>
+  <!-- 3. Editorial Philosophy Strip -->
+  <section class="section-pad frame about-band reveal">
+    <div class="about-section-head">
+      <span class="editorial-kicker editorial-kicker--blue">PHILOSOPHY · 01 — 03</span>
+      <h2 class="display-md">为什么取名「静」。</h2>
     </div>
 
     <div class="philosophy-grid">
-      {aboutPhilosophy.map((item) => (
-        <article class="philosophy-card squircle hop">
-          <span class="mono-label phil-num">{item.num}</span>
+      {aboutPhilosophy.map((item, idx) => (
+        <article class="philosophy-card">
+          <span class="phil-num tabular-nums" style={`background:${capSlabs[idx % capSlabs.length]};`}>#{item.num}</span>
           <h3>{item.title}</h3>
           <p>{item.detail}</p>
         </article>
@@ -76,68 +85,78 @@ import {
     </div>
   </section>
 
-  <!-- 3. Interactive Digital Twin Q&A -->
+  <!-- 4. Interactive Digital Twin Q&A -->
   <AskMeCard />
 
-  <!-- 4. Vertical Spine Timeline -->
-  <section class="section-pad container-medium reveal">
-    <span class="pill pill-outline">TRAJECTORY · 阶段轨迹</span>
-    <h2 class="display-md" style="margin: 12px 0 26px;">走过的工程与研究阶段。</h2>
+  <!-- 5. Vertical Timeline -->
+  <section class="section-pad frame about-band reveal">
+    <div class="about-section-head">
+      <span class="editorial-kicker editorial-kicker--blue">TRAJECTORY · 阶段轨迹</span>
+      <h2 class="display-md">走过的工程与研究阶段。</h2>
+    </div>
 
-    <div class="timeline-spine">
+    <div class="timeline-list">
       {timeline.map((item) => (
-        <div class="timeline-item">
-          <span class="timeline-node" aria-hidden="true"></span>
-          <div class="timeline-card squircle hop">
-            <div class="timeline-top">
-              <span class="mono-label">{item.period}</span>
-              <span class="pill pill-yellow">{item.tag}</span>
-            </div>
+        <article class="timeline-row">
+          <div class="timeline-period">
+            <span class="mono-label tabular-nums">{item.period}</span>
+            <span class="pill pill-outline">{item.tag}</span>
+          </div>
+          <div class="timeline-body">
             <h3>{item.title}</h3>
             <p>{item.detail}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- 5. 4-Pillar Capability Bento Grid -->
-  <section class="section-pad container-wide reveal">
-    <span class="pill pill-outline">CAPABILITIES · 能力方向</span>
-    <h2 class="display-md" style="margin: 12px 0 24px;">日常顺手的技术栈与实战领域。</h2>
-
-    <div class="cap-bento">
-      {aboutCapabilities.map((cap) => (
-        <article class="cap-tile squircle hop">
-          <div class="cap-tile__head">
-            <span class="cap-dot" style={`background:${cap.color};`}></span>
-            <h3>{cap.title}</h3>
-          </div>
-          <p>{cap.detail}</p>
-          <div class="cap-stack">
-            {cap.stack.map((tech) => (
-              <span class="pill pill-outline">{tech}</span>
-            ))}
           </div>
         </article>
       ))}
     </div>
   </section>
 
-  <!-- 6. Contact Section -->
-  <section class="section-pad container-medium reveal" id="contact">
-    <div class="contact-box bg-diamond-grid squircle">
-      <span class="pill pill-orange">CONTACT · 联系与交流</span>
-      <h2 class="display-md" style="margin: 14px 0 10px;">保持联系，欢迎写信交流。</h2>
-      <p class="text-muted" style="max-width: 520px; margin: 0 0 24px;">
-        无论是探讨 Agent 与 RAG 工程架构、语音交互实验、独立网页设计，还是单纯交换博客友链，都很欢迎来信。
-      </p>
+  <!-- 6. 4-Pillar Capability Grid -->
+  <section class="section-pad frame about-band reveal">
+    <div class="about-section-head">
+      <span class="editorial-kicker editorial-kicker--blue">CAPABILITIES · 能力方向</span>
+      <h2 class="display-md">日常顺手的技术栈与实战领域。</h2>
+    </div>
 
-      <div class="contact-actions">
-        <button type="button" class="btn btn-black squircle" id="aboutCopyEmailBtn" data-email={siteMeta.email}>
-          复制邮箱：{siteMeta.email}
-        </button>
-        <a href={`mailto:${siteMeta.email}`} class="btn btn-outline squircle">直接发送邮件 ↗</a>
+    <div class="cap-bento">
+      {aboutCapabilities.map((cap, idx) => (
+        <article class="cap-tile">
+          <div class="cap-tile__bar" style={`background:${capSlabs[idx % capSlabs.length]};`} aria-hidden="true"></div>
+          <div class="cap-tile__body">
+            <div class="cap-tile__head">
+              <span class="mono-label text-muted tabular-nums">0{idx + 1}</span>
+              <h3>{cap.title}</h3>
+            </div>
+            <p>{cap.detail}</p>
+            <div class="cap-stack">
+              {cap.stack.map((tech) => (
+                <span class="mono-label cap-tech">#{tech}</span>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 7. Contact Section -->
+  <section class="section-pad frame about-band about-band--last reveal" id="contact">
+    <div class="contact-box">
+      <div class="contact-top">
+        <div>
+          <span class="editorial-kicker editorial-kicker--blue">CONTACT · 联系与交流</span>
+          <h2 class="display-md" style="margin: 10px 0 12px;">保持联系，欢迎写信交流。</h2>
+          <p class="text-muted contact-desc">
+            无论是探讨 Agent 与 RAG 工程架构、语音交互实验、独立网页设计，还是单纯交换博客友链，都很欢迎来信。
+          </p>
+        </div>
+
+        <div class="contact-actions">
+          <button type="button" class="btn btn-blue" id="aboutCopyEmailBtn" data-email={siteMeta.email}>
+            复制邮箱：{siteMeta.email}
+          </button>
+          <a href={`mailto:${siteMeta.email}`} class="btn btn-outline">直接发送邮件 ↗</a>
+        </div>
       </div>
 
       <div class="social-cards">
@@ -146,10 +165,17 @@ import {
             href={s.href}
             target={s.href.startsWith('http') ? '_blank' : undefined}
             rel={s.href.startsWith('http') ? 'noreferrer' : undefined}
-            class="social-tile squircle hop"
+            class="social-tile group"
           >
-            <strong>{s.label}</strong>
-            <span class="mono-label text-muted">{s.handle}</span>
+            <div>
+              <strong>{s.label}</strong>
+              <span class="mono-label text-muted">{s.handle}</span>
+            </div>
+            <span class="circle-arrow circle-arrow--sm" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
           </a>
         ))}
       </div>
@@ -175,100 +201,72 @@ import {
 </script>
 
 <style>
-  .about-hero {
-    padding: 46px 0 26px;
+  .about-bio-section {
+    padding: 48px 0 64px;
   }
 
-  .about-card {
-    position: relative;
+  .about-profile-grid {
     display: grid;
-    grid-template-columns: 250px 1fr;
-    gap: 36px;
-    align-items: center;
-    padding: 36px 36px 40px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-card);
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
   }
 
-  .about-dim-pill {
+  .about-side-panel {
+    position: relative;
+    padding: 0 10px 10px 0;
+  }
+
+  .about-side-slab {
     position: absolute;
-    left: 50%;
-    bottom: -13px;
-    transform: translateX(-50%);
-    padding: 2px 10px;
-    border-radius: 6px;
-    background: var(--accent-selection);
-    color: var(--surface);
-    font-size: 0.66rem;
-    font-weight: 600;
-    white-space: nowrap;
-    z-index: 5;
+    top: 10px;
+    left: 10px;
+    right: 0;
+    bottom: 0;
+    background: var(--cat-arch);
+    z-index: 0;
   }
 
-  .about-avatar-col {
+  .about-side-card {
+    position: relative;
+    z-index: 1;
+    padding: 24px 20px;
+    background: var(--surface-card);
+    border: 1px solid var(--hairline);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 24px 18px;
-    border-radius: var(--radius-lg);
-    background: var(--surface-stone);
-    text-align: center;
+    gap: 18px;
   }
 
-  .about-avatar {
-    width: 104px;
-    height: 104px;
-    border-radius: 50%;
-    border: 6px solid var(--accent-purple);
-    background: var(--ink);
-    color: var(--surface);
-    font-family: var(--font-display);
-    font-size: 2.5rem;
-    font-weight: 600;
+  .about-side-meta {
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
     display: grid;
-    place-items: center;
-  }
-
-  .about-status-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--surface-card);
-    color: var(--ink-soft);
-    font-size: 0.7rem;
-  }
-
-  .about-status-chip i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #16a34a;
-  }
-
-  .about-role {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 500;
-    color: var(--ink-soft);
-    margin: 10px 0 14px;
+    gap: 7px;
   }
 
   .about-bio {
-    font-size: 0.98rem;
-    color: var(--ink-muted);
-    line-height: 1.78;
-    margin: 0 0 14px;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    line-height: 1.85;
+    margin: 0 0 18px;
   }
 
   .about-focus-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
-    margin: 18px 0 22px;
+    gap: 8px 14px;
+    margin: 22px 0 28px;
+    padding: 14px 0;
+    border-top: 1px solid var(--hairline-subtle);
+    border-bottom: 1px solid var(--hairline-subtle);
+  }
+
+  .about-tag {
+    color: var(--tabito-blue);
+    font-size: 0.78rem;
   }
 
   .about-ctas {
@@ -277,210 +275,230 @@ import {
     gap: 10px;
   }
 
-  /* Philosophy Strip */
-  .section-head-row {
-    margin-bottom: 22px;
+  .about-band {
+    border-top: 1px solid var(--hairline);
   }
 
+  .about-band--last {
+    padding-bottom: 96px;
+  }
+
+  .about-section-head {
+    margin-bottom: 32px;
+    display: grid;
+    gap: 8px;
+  }
+
+  /* Philosophy */
   .philosophy-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 24px;
   }
 
   .philosophy-card {
     background: var(--surface-card);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    padding: 24px;
-    box-shadow: var(--shadow-card);
+    padding: 26px 24px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .phil-num {
     display: inline-block;
     width: fit-content;
-    padding: 3px 9px;
-    border-radius: 8px;
-    background: var(--surface-stone);
+    padding: 4px 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
     color: var(--ink);
-    font-weight: 600;
   }
 
   .philosophy-card h3 {
     font-family: var(--font-display);
     font-size: 1.18rem;
-    margin: 2px 0 0;
+    margin: 4px 0 0;
   }
 
   .philosophy-card p {
     margin: 0;
     font-size: 0.9rem;
     color: var(--ink-muted);
-    line-height: 1.7;
+    line-height: 1.75;
   }
 
-  /* Vertical Spine Timeline */
-  .timeline-spine {
-    position: relative;
+  /* Timeline */
+  .timeline-list {
     display: grid;
-    gap: 18px;
-    padding-left: 26px;
+    border-top: 1px solid var(--hairline);
   }
 
-  .timeline-spine::before {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 12px;
-    bottom: 12px;
-    width: 1.5px;
-    background: var(--hairline-strong);
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 28px;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .timeline-item {
-    position: relative;
-  }
-
-  .timeline-node {
-    position: absolute;
-    left: -25px;
-    top: 24px;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: var(--surface-card);
-    border: 3px solid var(--accent-purple);
-  }
-
-  .timeline-card {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
-    padding: 22px 24px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .timeline-top {
+  .timeline-period {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ink-muted);
   }
 
-  .timeline-card h3 {
+  .timeline-body h3 {
     font-family: var(--font-display);
     font-size: 1.18rem;
     margin: 0 0 8px;
   }
 
-  .timeline-card p {
+  .timeline-body p {
     margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.75;
     color: var(--ink-muted);
-    font-size: 0.94rem;
-    line-height: 1.7;
   }
 
-  /* 4-Pillar Capability Bento */
+  /* Capability Grid */
   .cap-bento {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
+    gap: 22px;
   }
 
   .cap-tile {
     background: var(--surface-card);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr);
+  }
+
+  .cap-tile__body {
     padding: 24px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    box-shadow: var(--shadow-card);
   }
 
   .cap-tile__head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
-  }
-
-  .cap-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
   }
 
   .cap-tile__head h3 {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.16rem;
     margin: 0;
   }
 
   .cap-tile p {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--ink-muted);
-    line-height: 1.7;
+    line-height: 1.74;
     flex: 1;
   }
 
   .cap-stack {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    padding-top: 10px;
+    gap: 6px 12px;
+    padding-top: 12px;
     border-top: 1px solid var(--hairline-subtle);
   }
 
+  .cap-tech {
+    font-size: 0.72rem;
+    color: var(--ink-tertiary);
+  }
+
+  /* Contact */
   .contact-box {
-    padding: 40px;
-    border-radius: var(--radius-xl);
+    padding: 36px;
+    background: var(--surface-panel);
     border: 1px solid var(--hairline);
-    box-shadow: var(--shadow-vignette);
+    display: grid;
+    gap: 28px;
+  }
+
+  .contact-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .contact-desc {
+    max-width: 54ch;
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.75;
   }
 
   .contact-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 24px;
   }
 
   .social-cards {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
 
   .social-tile {
-    padding: 14px 16px;
-    border-radius: var(--radius-md);
-    background: var(--surface-card);
+    padding: 16px 18px;
+    background: var(--surface);
     border: 1px solid var(--hairline);
-    display: grid;
-    gap: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.2s ease;
   }
 
-  @media (max-width: 900px) {
-    .philosophy-grid {
-      grid-template-columns: 1fr;
-    }
+  .social-tile:hover {
+    border-color: var(--tabito-blue);
   }
 
-  @media (max-width: 860px) {
-    .about-card {
-      grid-template-columns: 1fr;
-      padding: 24px;
-    }
+  .social-tile strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .about-profile-grid,
+    .philosophy-grid,
     .cap-bento {
       grid-template-columns: 1fr;
     }
+
+    .timeline-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
     .social-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .social-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-box {
+      padding: 24px 20px;
     }
   }
 </style>

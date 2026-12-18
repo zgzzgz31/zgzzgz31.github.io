@@ -5,10 +5,10 @@
 /* Progressive Scroll Reveal — safely gated on html.js-ready */
 html.js-ready .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(18px);
   transition:
-    opacity 0.8s var(--ease-out),
-    transform 0.8s var(--ease-out);
+    opacity 0.72s var(--ease-out),
+    transform 0.72s var(--ease-out);
 }
 
 html.js-ready .reveal.is-visible {
@@ -16,73 +16,36 @@ html.js-ready .reveal.is-visible {
   transform: translateY(0);
 }
 
-/* Spring Hop Hover */
+/* Subtle Architectural Lift */
 .hop {
-  transition: transform 0.28s var(--ease-hop), box-shadow 0.25s ease;
+  transition: transform 0.26s var(--ease-out), border-color 0.2s ease, box-shadow 0.24s ease;
 }
 
 .hop:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
-/* Infinite Horizontal Marquee */
-@keyframes marquee-scroll {
+/* Seamless Left-to-Right Skyline Scroll (Traveler walks LEFT into the breeze) */
+@keyframes skyline-drift-right {
   0% {
-    transform: translateX(0);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(0%, 0, 0);
   }
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 34s linear infinite;
-}
-
-.marquee-track--slow {
-  animation-duration: 46s;
-}
-
-.marquee-container:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Subtle Moodboard Float */
-@keyframes float-gentle {
-  0%, 100% {
-    transform: translateY(0px) rotate(var(--tilt, 0deg));
+/* Subtle Cloud Drift */
+@keyframes cloud-drift-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
   }
-  50% {
-    transform: translateY(-6px) rotate(var(--tilt, 0deg));
+  100% {
+    transform: translate3d(0%, 0, 0);
   }
 }
 
-.float-card {
-  animation: float-gentle 6.5s ease-in-out infinite;
-}
-
-/* Testimonial Horizontal Throw */
-@keyframes slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(26px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-throw {
-  animation: slide-in-right 0.45s var(--ease-out);
-}
-
-/* ==========================================================================
-   DesignBookmark-Inspired AI Micro-Interactions (v1.1)
-   ========================================================================== */
-
+/* AI Reader & Lab Micro-Interactions */
 @keyframes shimmer-sweep {
   0% {
     background-position: 200% 0;
@@ -94,15 +57,6 @@ html.js-ready .reveal.is-visible {
 
 .shimmer-text {
   background: linear-gradient(90deg, var(--ink-muted) 20%, var(--ink) 50%, var(--ink-muted) 80%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer-sweep 1.4s linear infinite;
-}
-
-.shimmer-text--dark {
-  background: linear-gradient(90deg, rgba(247, 247, 242, 0.42) 20%, #f7f7f2 50%, rgba(247, 247, 242, 0.42) 80%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -128,8 +82,8 @@ html.js-ready .reveal.is-visible {
 @keyframes stream-word-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
-    filter: blur(4px);
+    transform: translateY(4px);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
@@ -141,7 +95,7 @@ html.js-ready .reveal.is-visible {
 .stream-word {
   display: inline;
   opacity: 0;
-  animation: stream-word-in 0.34s var(--ease-out) forwards;
+  animation: stream-word-in 0.28s var(--ease-out) forwards;
   will-change: transform, opacity, filter;
 }
 
@@ -151,7 +105,7 @@ html.js-ready .reveal.is-visible {
     opacity: 0.45;
   }
   40% {
-    transform: translateY(-5px) scale(1.08);
+    transform: translateY(-4px) scale(1.08);
     opacity: 1;
   }
 }
@@ -164,10 +118,10 @@ html.js-ready .reveal.is-visible {
 
 .goo-dots i {
   display: block;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--tabito-blue);
   animation: goo-hop 1.05s ease-in-out infinite;
 }
 
@@ -181,8 +135,8 @@ html.js-ready .reveal.is-visible {
 
 @keyframes citation-flash-kf {
   0% {
-    background-color: rgba(166, 138, 255, 0.36);
-    box-shadow: 0 0 0 6px rgba(166, 138, 255, 0.2);
+    background-color: rgba(0, 138, 200, 0.22);
+    box-shadow: 0 0 0 6px rgba(0, 138, 200, 0.14);
   }
   100% {
     background-color: transparent;
@@ -191,7 +145,7 @@ html.js-ready .reveal.is-visible {
 }
 
 .citation-flash {
-  border-radius: 8px;
+  border-radius: 2px;
   animation: citation-flash-kf 1.8s var(--ease-out) forwards;
 }
 
@@ -200,32 +154,30 @@ html.js-ready .reveal.is-visible {
   html {
     scroll-behavior: auto;
   }
+
   html.js-ready .reveal {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .marquee-track,
-  .float-card,
-  .animate-throw,
+
   .shimmer-text,
-  .shimmer-text--dark,
   .ai-dot-pulse,
   .goo-dots i {
     animation: none;
   }
+
   .shimmer-text {
     color: var(--ink);
   }
-  .shimmer-text--dark {
-    color: #f7f7f2;
-  }
+
   .stream-word {
     opacity: 1;
     animation: none;
     filter: none;
     transform: none;
   }
+
   .hop:hover,
   .btn:hover {
     transform: none;

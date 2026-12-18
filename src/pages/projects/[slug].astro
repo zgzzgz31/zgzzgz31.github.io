@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectVisual from '@/components/ProjectVisual.astro';
+import { getProjectCategoryTheme } from '@/utils/categoryTheme';
 import { siteMeta } from '@/data/site';
 
 export async function getStaticPaths() {
@@ -10,72 +11,91 @@ export async function getStaticPaths() {
     params: { slug: project.id },
     props: {
       project,
+      workIndex: index + 1,
+      totalCount: projects.length,
       nextProject: projects[(index + 1) % projects.length] ?? null,
     },
   }));
 }
 
-const { project, nextProject } = Astro.props;
-const { Content } = await render(project);
+const { project, workIndex, totalCount, nextProject } = Astro.props;
+const { Content, headings } = await render(project);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const theme = getProjectCategoryTheme(project.data.category);
+const workNumStr = `#W-${String(workIndex).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
 ---
 
 <BaseLayout title={`${project.data.title} · 项目拆解 · ${siteMeta.brand}`} description={project.data.description}>
   <article class="proj-detail">
-    <header class="container-medium proj-detail-head">
-      <nav class="breadcrumbs mono-label text-muted" aria-label="面包屑导航">
-        <a href="/">首页</a>
-        <span>/</span>
-        <a href="/projects">项目</a>
-        <span>/</span>
-        <span>{project.data.title}</span>
-      </nav>
+    <!-- Category Low-Saturation Color Block Archive Header -->
+    <header class="archive-header" style={`--archive-tint: ${theme.bgVar};`}>
+      <div class="frame archive-header__inner">
+        <div class="archive-header__top">
+          <nav class="breadcrumbs mono-label" aria-label="面包屑导航">
+            <a href="/">首页</a>
+            <span>/</span>
+            <a href="/projects">作品</a>
+            <span>/</span>
+            <span>{project.data.title}</span>
+          </nav>
 
-      <div class="proj-detail-badges">
-        <span class:list={['pill', `pill-${project.data.accent}`]}>{project.data.category}</span>
-        <span class="pill">{project.data.status}</span>
-        <span class="mono-label text-muted">{project.data.year}</span>
-        <span class="mono-label text-muted proj-views-meta tabular-nums">
-          · 浏览 <strong data-visit-metric="page_pv">--</strong> 次
-        </span>
-      </div>
+          <div class="proj-head-links">
+            {project.data.demoUrl && (
+              <a
+                href={project.data.demoUrl}
+                target={project.data.demoUrl.startsWith('http') ? '_blank' : undefined}
+                rel={project.data.demoUrl.startsWith('http') ? 'noreferrer' : undefined}
+                class="btn btn-blue btn-sm"
+              >
+                在线演示 ↗
+              </a>
+            )}
+            {project.data.repoUrl && (
+              <a
+                href={project.data.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                class="btn btn-black btn-sm"
+              >
+                GitHub 仓库 ↗
+              </a>
+            )}
+          </div>
+        </div>
 
-      <h1 class="display-lg">{project.data.title}</h1>
-      <p class="proj-detail-sub">{project.data.subtitle}</p>
-      <p class="text-muted proj-detail-desc">{project.data.description}</p>
+        <div class="archive-header__stamp">
+          <span class="archive-issue tabular-nums">{workNumStr}</span>
+          <span class="archive-en">{theme.en}</span>
+        </div>
 
-      <div class="proj-detail-actions">
-        {project.data.demoUrl && (
-          <a
-            href={project.data.demoUrl}
-            target={project.data.demoUrl.startsWith('http') ? '_blank' : undefined}
-            rel={project.data.demoUrl.startsWith('http') ? 'noreferrer' : undefined}
-            class="btn btn-black squircle"
-          >
-            <span>在线演示 / Demo</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
-        {project.data.repoUrl && (
-          <a
-            href={project.data.repoUrl}
-            target="_blank"
-            rel="noreferrer"
-            class:list={['btn', project.data.demoUrl ? 'btn-outline' : 'btn-black', 'squircle']}
-          >
-            <span>GitHub 仓库</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        )}
+        <h1 class="archive-title">{project.data.title}</h1>
+        <p class="archive-sub">{project.data.subtitle}</p>
+        <p class="archive-desc">{project.data.description}</p>
+
+        <div class="archive-meta-grid">
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 年份 ]</span>
+            <span class="archive-meta-val tabular-nums">{project.data.year}</span>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 分类 ]</span>
+            <span class="archive-meta-val">{project.data.category}</span>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 状态 ]</span>
+            <span class="archive-meta-val">{project.data.status}</span>
+          </div>
+          <div class="archive-meta-cell">
+            <span class="mono-label archive-meta-key">[ 浏览 ]</span>
+            <span class="archive-meta-val tabular-nums"><strong data-visit-metric="page_pv">--</strong> 次</span>
+          </div>
+        </div>
       </div>
     </header>
 
-    <section class="container-wide proj-stage-wrap">
-      <div class="proj-stage-box selection-frame squircle" data-stage-theme="light">
-        <span class="selection-handle tl"></span>
-        <span class="selection-handle tr"></span>
-        <span class="selection-handle bl"></span>
-        <span class="selection-handle br"></span>
-
+    <!-- Visual Showcase + Metrics Strip -->
+    <section class="frame proj-stage-wrap">
+      <div class="proj-stage-box" data-stage-theme="light">
         <button
           type="button"
           class="proj-detail-stage-btn"
@@ -84,57 +104,84 @@ const { Content } = await render(project);
           title="切换明暗预览舞台"
         >
           <svg class="icon-moon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8 5.5 5.5 0 1 0 13.2 10.2Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" />
           </svg>
           <svg class="icon-sun" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
-            <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="8" cy="8" r="2.8" stroke="currentColor" stroke-width="1.45" />
+            <path d="M8 1.6V3M8 13V14.4M1.6 8H3M13 8H14.4M3.5 3.5L4.5 4.5M11.5 11.5L12.5 12.5M12.5 3.5L11.5 4.5M4.5 11.5L3.5 12.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
           </svg>
         </button>
 
         <ProjectVisual visualKey={project.data.visualKey} />
-
-        {project.data.stickyNote && (
-          <div class:list={['sticky-note', `sticky-note--${project.data.accent}`, 'proj-detail-sticky']}>
-            “{project.data.stickyNote}”
-          </div>
-        )}
       </div>
 
-      <div class="proj-metrics-strip squircle">
+      {project.data.stickyNote && (
+        <blockquote class="proj-quote">
+          <span class="mono-label proj-quote__kicker">ENGINEERING NOTE</span>
+          <p>“{project.data.stickyNote}”</p>
+        </blockquote>
+      )}
+
+      <div class="proj-metrics-strip">
         {project.data.metrics.map((m) => (
           <div class="proj-metric-cell">
             <strong class="tabular-nums">{m.value}</strong>
-            <span>{m.label}</span>
+            <span class="mono-label">{m.label}</span>
           </div>
         ))}
         <div class="proj-metric-cell">
           <div class="proj-stack-list">
             {project.data.stack.map((s) => (
-              <span class="pill pill-outline">{s}</span>
+              <span class="mono-label proj-stack-tag">#{s}</span>
             ))}
           </div>
-          <span>核心技术栈</span>
+          <span class="mono-label">CORE STACK</span>
         </div>
       </div>
     </section>
 
-    <section class="container-medium">
-      <div class="proj-body-card squircle">
+    <!-- Desktop Left Sticky Vertical TOC Rail + Case Study Prose -->
+    <section class="frame proj-content-layout">
+      <aside class="proj-toc-rail" aria-label="项目章节目录">
+        <div class="vertical-rail-head">
+          <span class="vertical-contents-label" aria-hidden="true">CONTENTS</span>
+          <span class="vertical-rail-line" aria-hidden="true"></span>
+        </div>
+        {tocHeadings.length > 0 && (
+          <nav class="rail-toc">
+            <ul class="toc-list">
+              {tocHeadings.map((h, i) => (
+                <li class:list={[`toc-depth-${h.depth}`]}>
+                  <a href={`#${h.slug}`} data-proj-toc={h.slug}>
+                    {h.depth === 2 && <span class="toc-num mono-label tabular-nums">{String(i + 1).padStart(2, '0')}</span>}
+                    <span>{h.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </aside>
+
+      <div class="proj-prose-col">
         <div class="prose">
           <Content />
         </div>
-      </div>
 
-      {nextProject && nextProject.id !== project.id && (
-        <a href={`/projects/${nextProject.id}`} class="next-proj squircle hop">
-          <div>
-            <span class="mono-label text-muted">NEXT PROJECT · 下一个项目</span>
-            <strong>{nextProject.data.title} — {nextProject.data.subtitle}</strong>
-          </div>
-          <span>查看拆解 ↗</span>
-        </a>
-      )}
+        {nextProject && nextProject.id !== project.id && (
+          <a href={`/projects/${nextProject.id}`} class="next-proj group">
+            <div>
+              <span class="mono-label text-muted">NEXT WORK · 下一个作品</span>
+              <strong>{nextProject.data.title} — {nextProject.data.subtitle}</strong>
+            </div>
+            <span class="circle-arrow circle-arrow--blue" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+        )}
+      </div>
     </section>
   </article>
 </BaseLayout>
@@ -146,79 +193,169 @@ const { Content } = await render(project);
     if (!box) return;
     box.dataset.stageTheme = box.dataset.stageTheme === 'dark' ? 'light' : 'dark';
   });
+
+  const tocLinks = document.querySelectorAll<HTMLAnchorElement>('[data-proj-toc]');
+  const headings = Array.from(document.querySelectorAll<HTMLElement>('.prose h2, .prose h3'));
+  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            tocLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.projToc === id));
+          }
+        });
+      },
+      { rootMargin: '-18% 0px -70% 0px' }
+    );
+    headings.forEach((h) => obs.observe(h));
+  }
 </script>
 
 <style>
   .proj-detail {
-    padding: 36px 0 84px;
+    padding-bottom: 92px;
+  }
+
+  .archive-header {
+    background: var(--archive-tint);
+    border-bottom: 1px solid var(--hairline);
+    padding: 40px 0 46px;
+  }
+
+  .archive-header__inner {
+    max-width: 1120px;
+  }
+
+  .archive-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
   }
 
   .breadcrumbs {
     display: flex;
     gap: 8px;
-    margin-bottom: 18px;
+    color: var(--ink-muted);
   }
 
-  .proj-detail-badges {
+  .breadcrumbs a:hover {
+    color: var(--tabito-blue);
+  }
+
+  .proj-head-links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 8px;
+  }
+
+  .archive-header__stamp {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
     margin-bottom: 14px;
   }
 
-  .proj-views-meta strong {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .proj-detail-sub {
-    margin: 12px 0 8px;
+  .archive-issue {
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .archive-en {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.76rem;
+    letter-spacing: 0.2em;
+    color: var(--tabito-blue);
+  }
+
+  .archive-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+
+  .archive-sub {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
     font-weight: 500;
+    color: var(--ink);
   }
 
-  .proj-detail-desc {
-    margin: 0 0 22px;
-    font-size: 1rem;
+  .archive-desc {
+    margin: 0 0 28px;
+    max-width: 68ch;
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--ink-soft);
   }
 
-  .proj-detail-actions {
+  .archive-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 24px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .archive-meta-cell {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 32px;
+    flex-direction: column;
+    gap: 5px;
   }
 
+  .archive-meta-key {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+  }
+
+  .archive-meta-val {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Visual Showcase */
   .proj-stage-wrap {
-    margin-bottom: 32px;
+    max-width: 1120px;
+    padding-top: 36px;
   }
 
   .proj-stage-box {
     position: relative;
-    padding: 12px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-card);
+    padding: 10px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-subtle);
     transition: background-color 0.25s ease;
   }
 
   .proj-stage-box[data-stage-theme='dark'] {
-    background: #141413;
+    background: #111315;
   }
 
   .proj-detail-stage-btn {
     position: absolute;
-    top: 22px;
-    right: 22px;
+    top: 20px;
+    right: 20px;
     z-index: 6;
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(28, 28, 26, 0.14);
-    background: rgba(255, 255, 255, 0.88);
-    color: #1c1c1a;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0a0a0a;
     display: grid;
     place-items: center;
   }
@@ -228,9 +365,9 @@ const { Content } = await render(project);
   }
 
   .proj-stage-box[data-stage-theme='dark'] .proj-detail-stage-btn {
-    background: rgba(28, 28, 26, 0.9);
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #f4f2ec;
+    background: rgba(23, 26, 30, 0.92);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #f2f4f7;
   }
 
   .proj-stage-box[data-stage-theme='dark'] .proj-detail-stage-btn .icon-moon {
@@ -241,23 +378,35 @@ const { Content } = await render(project);
     display: block;
   }
 
-  .proj-detail-sticky {
-    position: absolute;
-    right: 22px;
-    bottom: -16px;
-    max-width: 280px;
-    transform: rotate(2deg);
-    z-index: 4;
+  .proj-quote {
+    margin: 20px 0 0;
+    padding: 16px 20px;
+    border-left: 3px solid var(--tabito-blue);
+    background: var(--surface-subtle);
+  }
+
+  .proj-quote__kicker {
+    display: block;
+    color: var(--tabito-blue);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 4px;
+  }
+
+  .proj-quote p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
   }
 
   .proj-metrics-strip {
-    margin-top: 24px;
+    margin-top: 20px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
-    padding: 20px 24px;
-    background: var(--surface-stone);
-    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    background: var(--surface-panel);
     border: 1px solid var(--hairline);
   }
 
@@ -265,66 +414,152 @@ const { Content } = await render(project);
     display: block;
     font-family: var(--font-display);
     font-size: 1.75rem;
+    font-weight: 700;
     letter-spacing: -0.03em;
+    color: var(--tabito-blue);
     margin-bottom: 4px;
   }
 
   .proj-metric-cell > span {
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     color: var(--ink-muted);
   }
 
   .proj-stack-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px 8px;
     margin-bottom: 6px;
   }
 
-  .proj-body-card {
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
-    padding: 36px 40px;
-    box-shadow: var(--shadow-card);
+  .proj-stack-tag {
+    font-size: 0.72rem;
+    color: var(--ink);
+  }
+
+  /* Left Sticky Vertical TOC + Prose */
+  .proj-content-layout {
+    max-width: 1120px;
+    padding-top: 48px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 52px;
+    align-items: start;
+  }
+
+  .proj-toc-rail {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .vertical-rail-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .vertical-contents-label {
+    writing-mode: vertical-rl;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    color: var(--tabito-blue);
+  }
+
+  .vertical-rail-line {
+    display: block;
+    width: 1px;
+    height: 44px;
+    background: var(--hairline-strong);
+  }
+
+  .rail-toc {
+    border-left: 1px solid var(--hairline);
+    padding-left: 14px;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .toc-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    transition: color 0.16s ease;
+  }
+
+  .toc-num {
+    font-size: 0.66rem;
+    color: var(--ink-tertiary);
+    flex-shrink: 0;
+  }
+
+  .toc-depth-3 a {
+    padding-left: 14px;
+    font-size: 0.76rem;
+  }
+
+  .toc-list a:hover,
+  .toc-list a.is-active {
+    color: var(--tabito-blue);
+    font-weight: 600;
+  }
+
+  .proj-prose-col {
+    min-width: 0;
   }
 
   .next-proj {
-    margin-top: 28px;
-    padding: 22px 26px;
-    background: var(--ink);
-    color: var(--surface);
-    border-radius: var(--radius-lg);
+    margin-top: 48px;
+    padding: 24px 28px;
+    background: var(--surface-panel);
+    border: 1px solid var(--hairline);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    transition: border-color 0.2s ease;
   }
 
-  .next-proj .text-muted {
-    color: inherit;
-    opacity: 0.72;
+  .next-proj:hover {
+    border-color: var(--tabito-blue);
   }
 
   .next-proj strong {
     display: block;
-    margin-top: 4px;
+    margin-top: 6px;
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 1.12rem;
+    color: var(--ink);
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 960px) {
+    .proj-content-layout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .proj-toc-rail {
+      display: none;
+    }
+
+    .archive-meta-grid,
     .proj-metrics-strip {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .proj-detail-sticky {
-      position: static;
-      margin-top: 12px;
-      transform: none;
-      max-width: none;
-    }
-    .proj-body-card {
-      padding: 24px 20px;
     }
   }
 </style>

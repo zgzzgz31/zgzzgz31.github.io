@@ -10,18 +10,26 @@ const labReadAlongLines = [
 ---
 
 <BaseLayout title={`组件实验室 /Lab · ${siteMeta.brand}`} description="灵感源自 DesignBookmark 的 AI 与微交互组件活体演示实验室。">
-  <section class="page-head frame">
-    <span class="pill pill-purple">INTERACTION LAB · 04 LIVE PROTOTYPES</span>
-    <h1 class="display-lg" style="margin-top: 14px;">AI 与微交互组件实验室。</h1>
-    <p class="text-muted page-sub">
-      把文章里写过的弹簧曲线、粒子球体与 AI 伴读原语做成可以直接上手把玩的活体舞台，每张卡片右上角都支持独立切换日/夜画布。
-    </p>
+  <section class="mag-page-head frame">
+    <div class="mag-page-head__grid">
+      <div>
+        <span class="mag-page-head__en">INTERACTION LAB · 04 LIVE PROTOTYPES</span>
+        <h1 class="display-lg">AI 与微交互组件实验室</h1>
+        <p class="mag-page-head__sub">
+          把文章里写过的弹簧曲线、粒子球体与 AI 伴读原语做成可以直接上手把玩的活体舞台，每张卡片右上角都支持独立切换日/夜画布。
+        </p>
+      </div>
+      <div class="mag-page-head__stat">
+        <span class="mag-page-head__num tabular-nums">04</span>
+        <span class="mono-label text-muted">LIVE DEMOS</span>
+      </div>
+    </div>
   </section>
 
-  <section class="container-wide" style="padding-bottom: 92px;">
+  <section class="frame lab-section">
     <div class="lab-grid">
       <!-- Card 1: Thinking Sphere -->
-      <article class="lab-card squircle" data-lab-theme="dark">
+      <article class="lab-card" data-lab-theme="dark">
         <div class="lab-stage">
           <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Thinking Sphere 明暗舞台">
             <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
@@ -31,10 +39,10 @@ const labReadAlongLines = [
 
           <div class="lab-sphere-bar">
             <div class="lab-color-dots">
-              <button type="button" class="lc-dot is-active" style="background:#8e86cc;" data-sphere-color="#8e86cc" aria-label="静谧暮紫"></button>
-              <button type="button" class="lc-dot" style="background:#6c98c2;" data-sphere-color="#6c98c2" aria-label="钢蓝"></button>
-              <button type="button" class="lc-dot" style="background:#c97859;" data-sphere-color="#c97859" aria-label="陶土橙"></button>
-              <button type="button" class="lc-dot" style="background:#b89c52;" data-sphere-color="#b89c52" aria-label="暖砂金"></button>
+              <button type="button" class="lc-dot is-active" style="background:#008ac8;" data-sphere-color="#008ac8" aria-label="旅途钴蓝"></button>
+              <button type="button" class="lc-dot" style="background:#38aee6;" data-sphere-color="#38aee6" aria-label="晴空亮蓝"></button>
+              <button type="button" class="lc-dot" style="background:#8fb098;" data-sphere-color="#8fb098" aria-label="青瓷绿"></button>
+              <button type="button" class="lc-dot" style="background:#c4a5a8;" data-sphere-color="#c4a5a8" aria-label="灰雾粉"></button>
             </div>
             <button type="button" class="lab-mini-btn" id="labSpherePulseBtn">触发思考聚拢 ✦</button>
           </div>
@@ -50,7 +58,7 @@ const labReadAlongLines = [
       </article>
 
       <!-- Card 2: Prompt Box + Goo Thinking -->
-      <article class="lab-card squircle" data-lab-theme="light">
+      <article class="lab-card" data-lab-theme="light">
         <div class="lab-stage lab-stage--center">
           <button type="button" class="lab-theme-btn" data-lab-toggle aria-label="切换 Prompt Box 明暗舞台">
             <span class="lt-sun">☀</span><span class="lt-moon">☾</span>
@@ -186,14 +194,14 @@ const labReadAlongLines = [
   const labCanvas = document.getElementById('labSphereCanvas') as HTMLCanvasElement | null;
   const pulseBtn = document.getElementById('labSpherePulseBtn');
   const colorDots = document.querySelectorAll<HTMLButtonElement>('[data-sphere-color]');
-  let labColor = '#8e86cc';
+  let labColor = '#008ac8';
   let labPulse = 0;
 
   colorDots.forEach((dot) => {
     dot.addEventListener('click', () => {
       colorDots.forEach((d) => d.classList.remove('is-active'));
       dot.classList.add('is-active');
-      labColor = dot.dataset.sphereColor ?? '#8e86cc';
+      labColor = dot.dataset.sphereColor ?? '#008ac8';
       labPulse = 0.85;
       redrawLabSphere?.();
     });
@@ -456,49 +464,41 @@ const labReadAlongLines = [
 </script>
 
 <style>
-  .page-head {
-    padding: 52px 0 36px;
-    text-align: center;
-  }
-
-  .page-sub {
-    max-width: 620px;
-    margin: 14px auto 0;
+  .lab-section {
+    padding-top: 40px;
+    padding-bottom: 96px;
   }
 
   .lab-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    gap: 24px;
   }
 
   .lab-card {
     background: var(--surface-card);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-xl);
     padding: 14px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    box-shadow: var(--shadow-card);
   }
 
   .lab-stage {
     position: relative;
     height: 290px;
-    border-radius: var(--radius-lg);
     overflow: hidden;
     padding: 20px;
-    background: #f2f1ed;
-    color: #1c1c1a;
-    border: 1px solid rgba(28, 28, 26, 0.08);
+    background: #f5f6f7;
+    color: #0a0a0a;
+    border: 1px solid #e5e7eb;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-stage {
-    background: #0d0d0d;
-    color: #f7f7f2;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #111315;
+    color: #f2f4f7;
+    border-color: rgba(242, 244, 247, 0.12);
   }
 
   .lab-stage--center {
@@ -515,18 +515,18 @@ const labReadAlongLines = [
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(28, 28, 26, 0.14);
-    background: rgba(255, 255, 255, 0.88);
-    color: #1c1c1a;
+    border: 1px solid rgba(10, 10, 10, 0.16);
+    background: rgba(255, 255, 255, 0.92);
+    color: #0a0a0a;
     display: grid;
     place-items: center;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-theme-btn {
-    background: rgba(34, 34, 32, 0.9);
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #f7f7f2;
+    background: rgba(23, 26, 30, 0.92);
+    border-color: rgba(242, 244, 247, 0.2);
+    color: #f2f4f7;
   }
 
   .lab-card[data-lab-theme='light'] .lt-sun,
@@ -573,17 +573,22 @@ const labReadAlongLines = [
   }
 
   .lab-card[data-lab-theme='light'] .lc-dot.is-active {
-    border-color: #1c1c1a;
+    border-color: #0a0a0a;
   }
 
   .lab-mini-btn {
     padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(26, 26, 25, 0.85);
-    color: #f7f7f2;
-    font-size: 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(17, 19, 21, 0.88);
+    color: #f2f4f7;
+    font-size: 0.76rem;
     font-weight: 500;
+  }
+
+  .lab-mini-btn:hover {
+    border-color: #008ac8;
+    background: #008ac8;
+    color: #ffffff;
   }
 
   /* Prompt Box Demo */
@@ -599,21 +604,20 @@ const labReadAlongLines = [
     align-items: center;
     gap: 10px;
     padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
-    color: #1c1c1a;
-    border: 1px solid rgba(28, 28, 26, 0.08);
+    background: #ffffff;
+    color: #0a0a0a;
+    border: 1px solid #e5e7eb;
     width: fit-content;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-goo-row {
-    background: rgba(26, 26, 25, 0.92);
-    color: #f7f7f2;
-    border-color: rgba(255, 255, 255, 0.12);
+    background: #171a1e;
+    color: #f2f4f7;
+    border-color: rgba(242, 244, 247, 0.14);
   }
 
   .lab-card[data-lab-theme='light'] .shimmer-text {
-    background: linear-gradient(90deg, #6c6a64 20%, #1c1c1a 50%, #6c6a64 80%);
+    background: linear-gradient(90deg, #5a5e66 20%, #0a0a0a 50%, #5a5e66 80%);
     background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -621,7 +625,7 @@ const labReadAlongLines = [
   }
 
   .lab-card[data-lab-theme='dark'] .shimmer-text {
-    background: linear-gradient(90deg, rgba(247, 247, 242, 0.48) 20%, #f7f7f2 50%, rgba(247, 247, 242, 0.48) 80%);
+    background: linear-gradient(90deg, rgba(242, 244, 247, 0.48) 20%, #f2f4f7 50%, rgba(242, 244, 247, 0.48) 80%);
     background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -636,18 +640,16 @@ const labReadAlongLines = [
     display: flex;
     align-items: flex-end;
     gap: 10px;
-    padding: 10px 10px 10px 16px;
-    border-radius: 22px;
+    padding: 10px 10px 10px 14px;
     background: #ffffff;
-    border: 1px solid rgba(28, 28, 26, 0.14);
-    color: #1c1c1a;
-    box-shadow: var(--shadow-card);
+    border: 1px solid #cbd1d9;
+    color: #0a0a0a;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-prompt-box {
-    background: #1a1a19;
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #f7f7f2;
+    background: #171a1e;
+    border-color: rgba(242, 244, 247, 0.16);
+    color: #f2f4f7;
   }
 
   .lab-textarea {
@@ -663,11 +665,7 @@ const labReadAlongLines = [
   }
 
   .lab-textarea::placeholder {
-    color: #7d7b74;
-  }
-
-  .lab-card[data-lab-theme='dark'] .lab-textarea::placeholder {
-    color: #9b978e;
+    color: #868a92;
   }
 
   .lab-send-btn {
@@ -675,34 +673,27 @@ const labReadAlongLines = [
     height: 32px;
     border-radius: 50%;
     border: 0;
-    background: #e9e6de;
-    color: #6c6a64;
+    background: #eff1f2;
+    color: #5a5e66;
     display: grid;
     place-items: center;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-send-btn {
-    background: #2c2b28;
-    color: #9b978e;
+    background: #232830;
+    color: #9ba3ae;
   }
 
   .lab-send-btn.is-ready,
   .lab-send-btn.is-streaming {
-    background: #1c1c1a;
+    background: #008ac8;
     color: #ffffff;
-  }
-
-  .lab-card[data-lab-theme='dark'] .lab-send-btn.is-ready,
-  .lab-card[data-lab-theme='dark'] .lab-send-btn.is-streaming {
-    background: #f7f7f2;
-    color: #1a1a19;
   }
 
   .lab-send-btn .icon-stop {
     display: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
+    width: 9px;
+    height: 9px;
     background: currentColor;
   }
 
@@ -714,16 +705,15 @@ const labReadAlongLines = [
     width: 100%;
     max-width: 400px;
     padding: 16px 18px;
-    border-radius: 18px;
-    background: #1a1a19;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f7f7f2;
+    background: #171a1e;
+    border: 1px solid rgba(242, 244, 247, 0.14);
+    color: #f2f4f7;
   }
 
   .lab-card[data-lab-theme='light'] .lab-notes-card {
     background: #ffffff;
-    border-color: rgba(28, 28, 26, 0.12);
-    color: #1c1c1a;
+    border-color: #d9dee4;
+    color: #0a0a0a;
   }
 
   .lab-notes-head {
@@ -735,15 +725,14 @@ const labReadAlongLines = [
 
   .lab-notes-badge {
     padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(166, 138, 255, 0.22);
-    color: #d9cdff;
+    background: rgba(56, 174, 230, 0.2);
+    color: #9fdbf7;
     font-size: 0.72rem;
   }
 
   .lab-card[data-lab-theme='light'] .lab-notes-badge {
-    background: #ebe9f4;
-    color: #383361;
+    background: rgba(0, 138, 200, 0.1);
+    color: #006694;
   }
 
   .lab-ghost-editor {
@@ -766,26 +755,24 @@ const labReadAlongLines = [
   }
 
   .lg-typed { color: transparent; }
-  .lg-rest { color: rgba(247, 247, 242, 0.36); }
-  .lab-card[data-lab-theme='light'] .lg-rest { color: #8c8982; }
+  .lg-rest { color: rgba(242, 244, 247, 0.36); }
+  .lab-card[data-lab-theme='light'] .lg-rest { color: #868a92; }
 
   .lg-tab {
     margin-left: 6px;
     padding: 1px 6px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.14);
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    transition: transform 0.18s var(--ease-hop);
   }
 
   .lab-card[data-lab-theme='light'] .lg-tab {
-    background: #e9e6de;
-    color: #3a3935;
+    background: #eff1f2;
+    color: #1f2328;
   }
 
   .lg-tab[hidden] { display: none; }
-  .lg-tab.is-accepted { transform: translateY(2px) scale(0.92); }
+  .lg-tab.is-accepted { background: #008ac8; color: #ffffff; }
 
   .lab-ghost-input {
     position: relative;
@@ -801,7 +788,7 @@ const labReadAlongLines = [
 
   .lab-ghost-tip {
     margin: 0;
-    opacity: 0.65;
+    opacity: 0.68;
   }
 
   /* Citation + Read Along Demo */
@@ -821,42 +808,40 @@ const labReadAlongLines = [
   .lab-cite-chip {
     display: inline-flex;
     padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(28, 28, 26, 0.22);
+    border: 1px solid #cbd1d9;
     background: #ffffff;
-    color: #1c1c1a;
+    color: #0a0a0a;
     font-size: 0.72rem;
     font-weight: 600;
     margin-inline: 2px;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-cite-chip {
-    background: #242320;
-    border-color: rgba(255, 255, 255, 0.18);
-    color: #f7f7f2;
+    background: #1b1f24;
+    border-color: rgba(242, 244, 247, 0.2);
+    color: #f2f4f7;
   }
 
   .lab-cite-chip.is-active {
-    background: #6e67a8;
-    border-color: #57508f;
-    color: #fcfbf8;
+    background: #008ac8;
+    border-color: #008ac8;
+    color: #ffffff;
   }
 
   .lab-ra-box {
     position: relative;
     padding: 8px;
-    border-radius: 14px;
     background: #ffffff;
-    border: 1px solid rgba(28, 28, 26, 0.12);
-    color: #1c1c1a;
+    border: 1px solid #d9dee4;
+    color: #0a0a0a;
     display: grid;
     gap: 4px;
   }
 
   .lab-card[data-lab-theme='dark'] .lab-ra-box {
-    background: #1a1a19;
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #f7f7f2;
+    background: #171a1e;
+    border-color: rgba(242, 244, 247, 0.14);
+    color: #f2f4f7;
   }
 
   .lab-ra-pill {
@@ -865,10 +850,9 @@ const labReadAlongLines = [
     right: 8px;
     top: 0;
     height: 30px;
-    border-radius: 9px;
-    background: rgba(166, 138, 255, 0.22);
-    border: 1px solid rgba(123, 84, 245, 0.35);
-    transition: transform 0.34s var(--ease-hop), height 0.25s ease;
+    background: rgba(0, 138, 200, 0.12);
+    border-left: 2px solid #008ac8;
+    transition: transform 0.34s var(--ease-out), height 0.25s ease;
     pointer-events: none;
   }
 
@@ -898,12 +882,12 @@ const labReadAlongLines = [
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding: 0 6px 4px;
+    padding: 4px 4px 4px;
   }
 
   .lab-foot h2 {
     font-family: var(--font-display);
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     margin: 0 0 4px;
   }
 
