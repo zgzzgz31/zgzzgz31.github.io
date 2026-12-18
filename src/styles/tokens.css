@@ -78,9 +78,9 @@
   --container-medium: 880px;
   --container-narrow: 720px;
   --gutter: 24px;
-  --nav-ticker-h: 20px;
+  --nav-ticker-h: 0px;
   --nav-bar-h: 60px;
-  --nav-total-h: 80px;
+  --nav-total-h: 60px;
 
   --space-1: 8px;
   --space-2: 12px;

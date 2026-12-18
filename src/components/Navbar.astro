@@ -1,29 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
-import { siteMeta, tickerItems } from '@/data/site';
+import { siteMeta } from '@/data/site';
 
 interface Props {
   currentPath?: string;
 }
 
 const { currentPath = '/' } = Astro.props;
-
-const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 2);
-
-const formatTickerDate = (d: Date) =>
-  d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }).replace('/', '.');
-
-const liveTickerItems = [
-  ...latestPosts.map((p) => ({
-    handle: siteMeta.handle,
-    action: '最新文章',
-    target: p.data.title,
-    time: formatTickerDate(p.data.pubDate),
-  })),
-  ...tickerItems,
-];
 
 const isActive = (href: string) => {
   if (href === '/') return currentPath === '/';
@@ -47,32 +29,6 @@ const secondaryNav = [
 ---
 
 <header class="site-header">
-  <!-- 20px Live Activity Ticker Strip (plnty.app signature) -->
-  <div class="ticker-bar marquee-container" aria-label="近期动态">
-    <div class="ticker-track marquee-track">
-      {liveTickerItems.map((item) => (
-        <span class="ticker-item">
-          <span class="ticker-dot" aria-hidden="true"></span>
-          <strong>{item.handle}</strong>
-          <span>{item.action}</span>
-          <em>{item.target}</em>
-          <span class="ticker-sep">·</span>
-          <span>{item.time}</span>
-        </span>
-      ))}
-      {liveTickerItems.map((item) => (
-        <span class="ticker-item" aria-hidden="true">
-          <span class="ticker-dot"></span>
-          <strong>{item.handle}</strong>
-          <span>{item.action}</span>
-          <em>{item.target}</em>
-          <span class="ticker-sep">·</span>
-          <span>{item.time}</span>
-        </span>
-      ))}
-    </div>
-  </div>
-
   <!-- 60px Sticky Glass Navigation Bar -->
   <nav class="nav-shell" aria-label="主导航">
     <div class="nav-inner frame">
@@ -243,54 +199,6 @@ const secondaryNav = [
     left: 0;
     right: 0;
     z-index: 60;
-  }
-
-  /* 20px Black Ticker Bar */
-  .ticker-bar {
-    height: var(--nav-ticker-h);
-    background: var(--surface-dark);
-    color: var(--ink-ticker);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    font-size: 11.3px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-
-  .ticker-track {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    padding-inline: 16px;
-  }
-
-  .ticker-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-
-  .ticker-item strong {
-    color: #f7f7f2;
-    font-weight: 500;
-  }
-
-  .ticker-item em {
-    font-style: normal;
-    color: #d6c8a8;
-  }
-
-  .ticker-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent-purple);
-  }
-
-  .ticker-sep {
-    opacity: 0.45;
   }
 
   /* 60px Sticky Glass Nav */
